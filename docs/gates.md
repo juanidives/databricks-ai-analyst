@@ -16,8 +16,8 @@ Not run yet.
 
 ### Open questions
 
-1. KPIs by dimension. The plan offers every KPI by category, seller and payment type, but one order can have several of each. Summing orders across categories would then exceed the total, and a canceled order may have no items, so no category. Which dimensions are valid for which KPI? Answer after the data profile.
-2. Other KPI rules. Decision 0007 covers revenue and orders. Still open: what counts as canceled, mean or median delivery time, tolerance for delays, orders with two reviews, and the time window for repeat customers.
+1. KPIs by dimension. The plan offers every KPI by category, seller and payment type, but one order can have several of each. Summing orders across categories would then exceed the total, and a canceled order may have no items, so no category. Which dimensions are valid for which KPI? **Answered: decision 0016.**
+2. Other KPI rules. Decision 0007 covers revenue and orders. Still open: what counts as canceled, mean or median delivery time, tolerance for delays, orders with two reviews, and the time window for repeat customers. **Answered: decision 0016.**
 3. Who writes `pr.yml` and the first README. The plan creates a simple `pr.yml` in phase 1 and says each phase can be published on its own. The conventions let only `stage-agent` write `.github/workflows/` and `README.md`.
 4. License. The plan includes a `LICENSE` file; the conventions do not list it, and no license is chosen for the code.
 
