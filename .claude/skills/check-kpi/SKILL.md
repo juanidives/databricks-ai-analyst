@@ -9,8 +9,8 @@ Answer each item with the file that proves it. An item without proof is not pass
 
 ## KPI rules
 
-1. **B** Each of the ten KPIs has a measure: product revenue, freight revenue, orders, average order value, items per order, cancellation rate, average delivery time, on-time delivery, average review score, repeat customers.
-2. **B** Each measure follows the rule Juani decided (decision 0007 and the record for the other KPI rules). Compare the expression, not only the description.
+1. **B** Each of the ten KPIs has a measure: product revenue, freight revenue, orders, average order value, items per order, cancellation rate, delivery time (median), on-time delivery, average review score, repeat customers.
+2. **B** Each measure follows the rule Juani decided (decisions 0007 and 0016). Compare the expression, not only the description.
 3. **B** No rule is still pending in those records.
 4. Each measure has a display name, a description that states its rule, and synonyms.
 5. No KPI is defined in a second place: not in gold, not in the Genie instructions, not in Markdown.
