@@ -1,0 +1,37 @@
+# Private repository (decision 0001)
+private/
+
+# Secrets
+.env
+.env.*
+*.env
+!.env.example
+.databrickscfg
+kaggle.json
+*.pem
+*.key
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Databricks
+.databricks/
+build/
+mlruns/
+mlflow.db
+
+# Data stays in the Volume, never in Git
+data/*
+!data/README.md
+*.csv
+*.zip
+
+# Scratch and OS files
+_tmp/
+Thumbs.db
+desktop.ini
+.DS_Store

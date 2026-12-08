@@ -1,0 +1,17 @@
+[project]
+name = "databricks-ai-analyst"
+version = "0.1.0"
+description = "AI analyst agent for retail sales on Databricks Free Edition"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.uv]
+# Scripts and tests only; this project is not packaged.
+package = false

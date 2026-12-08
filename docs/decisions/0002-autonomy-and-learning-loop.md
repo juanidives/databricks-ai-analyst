@@ -1,0 +1,21 @@
+# 0002 — Autonomy and learning loop
+
+## Status
+
+Decided, 2026-12-08.
+
+## Context
+
+One person owns the project and has limited hours each week. Juani's time goes to decisions, not to approving each file.
+
+## Decision
+
+- Agents work on their own inside a stage. They stop for gate decisions, spending, approval of the question set and its answer keys, changes to a KPI rule or an approved answer key, and anything that cannot be undone.
+- Agents build the system files a stage needs without stopping. The `verifier` checks each new skill or checklist before it is used, and Juani reviews system changes in one batch at the next gate.
+- Two exceptions: the first build from the handover stops for review at the end of each block, and the git guards and permissions (`scripts/hooks/`, `.claude/settings.json`) always need Juani's OK.
+- Every work session and every gate ends with a retrospective in `private/logs/lessons.md`. Each lesson changes the file it affects.
+
+## Consequences
+
+- Juani decides at a few known points, with the evidence ready.
+- A lesson that changed no file is still open and is applied in the next session.

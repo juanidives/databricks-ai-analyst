@@ -1,0 +1,71 @@
+# Pipeline
+
+Where the project stands. The project manager keeps this file current.
+
+- Current stage: 1, Data and KPIs. System build in progress.
+- Open gate: G1.
+- Git guards: Not installed. Juani runs every git command.
+
+## Stages and gates
+
+| Stage | Weeks (estimate) | Deliverables | Gate | Criterion |
+| --- | --- | --- | --- | --- |
+| 1. Data and KPIs | 1 and 2 | Repository and bundle; bronze to gold pipeline; KPI metric views; Genie Agent configured | G1: KPIs approved | Every KPI matches a manual SQL query |
+| 2. Evaluation | 3 and 4 | 40 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test |
+| 3. Agent and app | 5 and 6 | Orchestrator agent; chat app; automated deployment; README and demo video | G3: release | README and demo ready; security audit with no critical finding |
+
+The estimate assumes 8 to 10 hours per week.
+
+## Tools
+
+| Tool | Used in | Status |
+| --- | --- | --- |
+| `CLAUDE.md` and `docs/conventions.md` | All stages | Ready |
+| `project-manager` skill | All stages | Ready |
+| `verifier` agent | All gates | Ready |
+| `security-auditor` agent | First public push, G3, and pull requests that add scripts, hooks, settings, dependencies or workflows | Ready |
+| Git guards (`scripts/hooks/`) | All stages | Built, to install after the first push |
+| Permissions (`.claude/settings.json`) | All stages | Ready |
+| Official Databricks agent skills (Claude Code plugin) | All stages | Ready (plugin 0.2.63) |
+| `stage-data` skill | Stage 1 | Build before G1 |
+| `check-kpi` checklist | G1 | Build before G1 |
+| `stage-evaluation` skill | Stage 2 | Build before G2 |
+| `check-evaluation` checklist | G2 | Build before G2 |
+| `stage-agent` skill | Stage 3 | Build before G3 |
+| `check-release` checklist | G3 | Build before G3 |
+
+The tools of a stage are built after the previous gate closes.
+
+## System build
+
+- [x] Local repositories, `pyproject.toml` and `.venv`
+- [x] `CLAUDE.md`, conventions, `project-manager` and `verifier`
+- [x] Decision records, risks, pipeline and gates
+- [x] `security-auditor`
+- [x] Git guards and permissions built
+- [x] Security audit: no critical findings (2026-12-08)
+- [ ] GitHub repositories, first push and guards installed
+- [x] Official Databricks agent skills installed
+- [ ] `stage-data` and `check-kpi`
+
+## Week 1
+
+- [ ] Create the public repository and the bundle structure
+- [ ] Download Olist and upload the CSV files to a Volume
+- [ ] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
+- [ ] Check the name of the default catalog
+- [ ] Test a simple Genie Agent on one table
+- [ ] Test Agent Bricks CLI on Free Edition (risk R1, decision 0009)
+- [ ] List the models available on the account (risk R3)
+- [ ] Decide the revenue and order rules (decision 0007)
+- [x] Confirm the dataset (decision 0004)
+
+## Later
+
+| Left for later | Reason |
+| --- | --- |
+| Review comment text | Needs semantic search or sentiment analysis and doubles the evaluation surface (decision 0011) |
+| Sales forecasting with machine learning | Moves the focus from an analytics agent to data science |
+| Real-time data | The dataset is historical and has no live feed |
+| Assistant over documents (Knowledge Assistant) | Not available on Free Edition |
+| Classic dashboard | The agent is the interface of version 1; a dashboard comes in only if time allows |
