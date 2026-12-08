@@ -1,0 +1,21 @@
+# 0015 — Owner of the raw files
+
+## Status
+
+Decided 2026-12-08. Juani approves by merging (decision 0003).
+
+## Context
+
+Dev and prod read the same raw files, uploaded once. In a bundle, each target manages its own resources, and two targets cannot own the same schema or Volume.
+
+## Decision
+
+- The `dev` target owns the `landing` schema and the `olist` Volume. The `prod` target only reads them.
+- Both are protected: the bundle refuses to destroy them.
+- The `dev` target does not use the bundle's development mode, because that mode adds the user name to every schema name.
+
+## Consequences
+
+- The raw files exist once, with one owner.
+- Prod depends on dev having been deployed at least once in the workspace.
+- Schema names are the ones in the conventions, and no personal name appears in them.

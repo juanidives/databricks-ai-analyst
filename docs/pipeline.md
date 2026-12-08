@@ -50,10 +50,10 @@ The tools of a stage are built after the previous gate closes.
 
 ## Week 1
 
-- [ ] Create the public repository and the bundle structure
-- [ ] Download Olist and upload the CSV files to a Volume
+- [x] Create the public repository and the bundle structure
+- [x] Download Olist and upload the CSV files to a Volume
 - [ ] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
-- [ ] Check the name of the default catalog
+- [x] Check the name of the default catalog: `workspace`
 - [ ] Test a simple Genie Agent on one table
 - [ ] Test Agent Bricks CLI on Free Edition (risk R1, decision 0009)
 - [ ] List the models available on the account (risk R3)
