@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    olist_etl:
+      name: olist_etl_${bundle.target}
+      catalog: ${var.catalog}
+      schema: ${var.bronze_schema}
+      serverless: true
+      continuous: false
+      root_path: ../src/olist_etl
+      libraries:
+        - glob:
+            include: ../src/olist_etl/transformations/**
+      configuration:
+        landing_path: /Volumes/${var.catalog}/landing/olist
+        bronze_schema: ${var.bronze_schema}
