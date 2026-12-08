@@ -1,0 +1,117 @@
+# Data profile
+
+Olist files in the Volume, profiled on 2026-12-08 with the queries in this folder. Values in Brazilian reais (BRL). These are facts about the data; the KPI rules are decided in decision 0007 and the record that follows it.
+
+## What matters most
+
+1. The tables fit together: no duplicate keys, no items without an order, no invalid prices or scores. The gaps are small and listed below.
+2. Orders are continuous from January 2017 to August 2018. The months outside that range hold 349 orders, 0.4% of the total.
+3. 97% of orders are delivered. The choice of statuses moves revenue by at most 2.7%.
+4. A customer almost never comes back: about 3% placed a second order, and more than a quarter of those did it only on the same day.
+5. Few orders mix sellers, categories or payment types (0.8% to 2.3%), but a careless join would still count them twice.
+
+## Rows (`01_rows.sql`)
+
+Each count equals a count of the downloaded file made outside Databricks with `count_local.py`. So do the total price (13,591,643.70) and the total freight (2,251,909.54) of `03_status.sql`.
+
+| File | Rows |
+| --- | --- |
+| order_items | 112,650 |
+| order_payments | 103,886 |
+| orders | 99,441 |
+| customers | 99,441 |
+| order_reviews | 99,224 |
+| products | 32,951 |
+| sellers | 3,095 |
+| product_category_name_translation | 71 |
+
+## Period (`02_months.sql`)
+
+| Month | Orders | Note |
+| --- | --- | --- |
+| 2016-09 | 4 | |
+| 2016-10 | 324 | Orders from 2 to 22 October only |
+| 2016-11 | 0 | Absent from the query result: no orders |
+| 2016-12 | 1 | |
+| 2017-01 to 2018-08 | 99,092 | 20 months in a row, from 800 to 7,544 orders each |
+| 2018-09 | 16 | 15 canceled or unavailable |
+| 2018-10 | 4 | All canceled or unavailable |
+
+The peak is November 2017, with 7,544 orders and 1.01 million in product value. The last order of August 2018 is from the 31st at 16:13.
+
+## Order status (`03_status.sql`)
+
+| Status | Orders | Without items | Product value | Freight |
+| --- | --- | --- | --- | --- |
+| delivered | 96,478 | 0 | 13,221,498.11 | 2,198,275.64 |
+| shipped | 1,107 | 1 | 150,727.44 | 26,401.90 |
+| canceled | 625 | 164 | 95,235.27 | 10,650.45 |
+| unavailable | 609 | 603 | 2,007.69 | 132.80 |
+| invoiced | 314 | 2 | 61,526.37 | 7,462.38 |
+| processing | 301 | 0 | 60,439.22 | 8,954.89 |
+| created | 5 | 5 | 0.00 | 0.00 |
+| approved | 2 | 0 | 209.60 | 31.48 |
+| **Total** | **99,441** | **775** | **13,591,643.70** | **2,251,909.54** |
+
+Of the 1,234 canceled or unavailable orders, 767 (62%) have no items, so they have no category and no seller.
+
+## Keys and gaps (`04_quality.sql`)
+
+| Check | Result |
+| --- | --- |
+| Duplicate keys in orders, items, payments, products, sellers | 0 |
+| `review_id` repeated | 814; unique together with `order_id` |
+| Items without a matching order, product or seller | 0 |
+| Price missing, zero or negative | 0 |
+| Items with free freight | 383 |
+| Products without category | 610, in 1,603 items |
+| Categories without an English name | 2 |
+| Orders without payment | 1 |
+| Orders without review | 768 |
+| Orders where the payment differs from items plus freight by more than 1 real | 249 |
+
+## Orders that belong to several groups (`04_quality.sql`)
+
+| An order with more than one | Orders | Share |
+| --- | --- | --- |
+| Payment type | 2,246 | 2.3% |
+| Seller | 1,278 | 1.3% |
+| Category | 786 | 0.8% |
+| Review | 547 | 0.6%; 202 of them with different scores |
+
+## Delivery (`05_delivery.sql`)
+
+Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered before the purchase.
+
+| Days from purchase to delivery | Value |
+| --- | --- |
+| Mean | 12.56 |
+| Median | 10.22 |
+| 90% delivered within | 23.10 |
+| Maximum | 209.6 |
+| Orders over 60 days | 306 |
+
+| On-time rule | On time |
+| --- | --- |
+| By exact time. Every promised date is stored as midnight, so a delivery during the promised day counts as late | 91.89% |
+| By date: any time on the promised day is on time | 93.23% |
+| By date, 1 day of tolerance | 94.08% |
+| By date, 3 days of tolerance | 95.17% |
+
+## Customers and reviews (`06_customers_reviews.sql`)
+
+`customer_id` changes with every order (99,441 values). `customer_unique_id` is the person (96,096).
+
+| Repeat customer rule | Repeat | Base | Rate |
+| --- | --- | --- | --- |
+| Two orders, any status | 2,997 | 96,096 | 3.12% |
+| Two orders, without canceled and unavailable | 2,888 | 94,990 | 3.04% |
+| Two delivered orders | 2,801 | 93,358 | 3.00% |
+| Two orders within 365 days, any status | 2,913 | 96,096 | 3.03% |
+| Orders on two different days, without canceled and unavailable | 2,065 | 94,990 | 2.17% |
+
+| Review score rule | Mean |
+| --- | --- |
+| Every review counts | 4.0864 |
+| One score per order: the mean of its reviews | 4.0868 |
+| One score per order: the latest review | 4.0864 |
