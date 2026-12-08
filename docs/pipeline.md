@@ -4,7 +4,7 @@ Where the project stands. The project manager keeps this file current.
 
 - Current stage: 1, Data and KPIs. System build in progress.
 - Open gate: G1.
-- Git guards: Not installed. Juani runs every git command.
+- Git guards: Installed (2026-12-08). Agents work on branches; Juani merges.
 
 ## Stages and gates
 
@@ -24,7 +24,7 @@ The estimate assumes 8 to 10 hours per week.
 | `project-manager` skill | All stages | Ready |
 | `verifier` agent | All gates | Ready |
 | `security-auditor` agent | First public push, G3, and pull requests that add scripts, hooks, settings, dependencies or workflows | Ready |
-| Git guards (`scripts/hooks/`) | All stages | Built, to install after the first push |
+| Git guards (`scripts/hooks/`) | All stages | Ready |
 | Permissions (`.claude/settings.json`) | All stages | Ready |
 | Official Databricks agent skills (Claude Code plugin) | All stages | Ready (plugin 0.2.63) |
 | `stage-data` skill | Stage 1 | Build before G1 |
@@ -44,7 +44,7 @@ The tools of a stage are built after the previous gate closes.
 - [x] `security-auditor`
 - [x] Git guards and permissions built
 - [x] Security audit: no critical findings (2026-12-08)
-- [ ] GitHub repositories, first push and guards installed
+- [x] GitHub repositories, first push and guards installed
 - [x] Official Databricks agent skills installed
 - [ ] `stage-data` and `check-kpi`
 
