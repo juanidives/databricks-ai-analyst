@@ -1,0 +1,67 @@
+bundle:
+  name: databricks-ai-analyst
+  engine: direct
+
+include:
+  - resources/*.yml
+
+# Databricks only needs the code.
+sync:
+  exclude:
+    - private/**
+    - .claude/**
+    - docs/**
+    - data/**
+    - scripts/hooks/**
+
+variables:
+  catalog:
+    description: Default catalog of the Free Edition workspace
+    default: workspace
+  bronze_schema:
+    description: Faithful copy of the CSV files
+  silver_schema:
+    description: Clean, typed data
+  gold_schema:
+    description: Star schema
+  semantic_schema:
+    description: Metric views
+
+targets:
+  # No development mode: it would add the user name to every schema name.
+  dev:
+    default: true
+    variables:
+      bronze_schema: dev_bronze
+      silver_schema: dev_silver
+      gold_schema: dev_gold
+      semantic_schema: dev_semantic
+    # The raw files are uploaded once and read by both targets, so only dev owns them (decision 0015).
+    resources:
+      schemas:
+        landing:
+          catalog_name: ${var.catalog}
+          name: landing
+          comment: Raw files, exactly as downloaded
+          lifecycle:
+            prevent_destroy: true
+      volumes:
+        olist:
+          catalog_name: ${var.catalog}
+          schema_name: ${resources.schemas.landing.name}
+          name: olist
+          comment: Olist CSV files, exactly as downloaded (CC BY-NC-SA 4.0)
+          volume_type: MANAGED
+          lifecycle:
+            prevent_destroy: true
+
+  # Deployed for the first time at G3.
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      bronze_schema: prd_bronze
+      silver_schema: prd_silver
+      gold_schema: prd_gold
+      semantic_schema: prd_semantic

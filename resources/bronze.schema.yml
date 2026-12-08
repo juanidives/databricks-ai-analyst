@@ -1,0 +1,6 @@
+resources:
+  schemas:
+    bronze:
+      catalog_name: ${var.catalog}
+      name: ${var.bronze_schema}
+      comment: Faithful copy of the Olist CSV files
