@@ -13,7 +13,7 @@ Writes only in `databricks.yml`, `resources/`, `src/`, `tests/` and `data/README
 
 - Load `databricks-core` and the skill of each step (table below). They hold the technical know-how; this file holds the order and the rules.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
-- Read decisions 0004 to 0007, 0010 and 0011, and the open questions of G1 in `docs/gates.md`.
+- Read decisions 0004 to 0007, 0010, 0011, 0015 and 0016, and the open questions of G1 in `docs/gates.md`.
 
 ## Steps
 
@@ -64,7 +64,7 @@ Juani decides; you prepare. For each open rule (decision 0007 and G1 questions 1
 
 Also propose which dimensions are valid for which KPI. Where an order can belong to several categories, sellers or payment types, say what would be counted twice.
 
-Show the English wording, then hand the decisions to the project manager for decision 0007 and a new record for the other rules. No measure is written before its rule is decided.
+Show the English wording, then hand the decisions to the project manager for decisions 0007 and 0016. No measure is written before its rule is decided.
 
 ### 4 and 5. Pipeline
 
