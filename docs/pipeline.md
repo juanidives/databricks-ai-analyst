@@ -52,12 +52,12 @@ The tools of a stage are built after the previous gate closes.
 
 - [x] Create the public repository and the bundle structure
 - [x] Download Olist and upload the CSV files to a Volume
-- [ ] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
+- [x] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
 - [x] Check the name of the default catalog: `workspace`
 - [ ] Test a simple Genie Agent on one table
 - [ ] Test Agent Bricks CLI on Free Edition (risk R1, decision 0009)
 - [ ] List the models available on the account (risk R3)
-- [ ] Decide the revenue and order rules (decision 0007)
+- [x] Decide the KPI rules (decisions 0007 and 0016)
 - [x] Confirm the dataset (decision 0004)
 
 ## Later

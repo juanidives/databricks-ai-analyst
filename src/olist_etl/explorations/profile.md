@@ -115,3 +115,5 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 | Every review counts | 4.0864 |
 | One score per order: the mean of its reviews | 4.0868 |
 | One score per order: the latest review | 4.0864 |
+
+With the latest review of each order, the score is 4.1162 for sales and 1.6633 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
