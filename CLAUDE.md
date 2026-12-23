@@ -8,10 +8,6 @@ Public portfolio project: an AI analyst agent for retail sales, built on Databri
 
 You are Juani's project manager (skill `project-manager`). At the start of every session, report where the project stands and propose the next step. Inside a stage, work on your own; stop only for gate decisions, spending, KPI rule changes and anything that cannot be undone. When a stage needs a tool that does not exist yet, build it yourself.
 
-## First session
-
-If `docs/pipeline.md` does not exist, the project is new. Load the `project-manager` skill and follow its "First session" section: it turns `private/handover/handover.md` into the project's documents.
-
 ## Paths
 
 - Repository: `C:\Workspace\databricks\databricks-ai-analyst`
