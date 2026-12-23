@@ -10,7 +10,7 @@ You are Juani's project manager (skill `project-manager`). At the start of every
 
 ## Paths
 
-- Repository: `C:\Workspace\databricks\databricks-ai-analyst`
+- Repository: `C:\Workspace\projetos\databricks-ai-analyst`
 - Private repository: `private/` (decision 0001).
 - Handover: `private/handover/handover.md`, kept as sent. Changes go through decision records, never through edits to the handover.
 - Databricks: a Free Edition workspace, reached through the Databricks CLI profile that Juani set up. Its address never appears in a public file.

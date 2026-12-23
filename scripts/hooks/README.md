@@ -56,7 +56,7 @@ When an agent finishes and files changed that day, `retro_check.py` asks for the
 After a pull request that changes `scripts/hooks/` is merged, in VS Code open **Terminal → New Terminal**, then:
 
 ```powershell
-cd C:\Workspace\databricks\databricks-ai-analyst
+cd C:\Workspace\projetos\databricks-ai-analyst
 git switch main
 git pull --ff-only
 py -3 scripts/hooks/install_guards.py
