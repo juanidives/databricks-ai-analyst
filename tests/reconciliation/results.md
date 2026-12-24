@@ -4,10 +4,10 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 
 ## Silver and gold against the CSV files
 
-- Date: 2026-12-23
-- Commit: `b985398`, deployed to `dev`
+- Date: 2026-12-24
+- Commit: `8532361`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
-- Result: 38 of 38 checks match
+- Result: 41 of 41 checks match
 
 The expected side is computed in plain Python from the files, without the pipeline's SQL ([gold_against_csv.py](gold_against_csv.py)). Gold is compared row by row, in every column. Silver is compared in rows, distinct keys and total paid.
 
@@ -37,6 +37,8 @@ The only difference in rows is in the category names: silver adds two English na
 | distinct keys: gold fct_order_items | 112,650 | 112,650 | yes |
 | rows: gold dim_customer | 99,441 | 99,441 | yes |
 | distinct keys: gold dim_customer | 99,441 | 99,441 | yes |
+| rows: gold dim_person | 94,990 | 94,990 | yes |
+| distinct keys: gold dim_person | 94,990 | 94,990 | yes |
 | rows: gold dim_seller | 3,095 | 3,095 | yes |
 | distinct keys: gold dim_seller | 3,095 | 3,095 | yes |
 | rows: gold dim_product | 32,951 | 32,951 | yes |
@@ -51,5 +53,6 @@ The only difference in rows is in the category names: silver adds two English na
 | identical rows: gold fct_orders | 99,441 | 99,441 | yes |
 | identical rows: gold fct_order_items | 112,650 | 112,650 | yes |
 | identical rows: gold dim_customer | 99,441 | 99,441 | yes |
+| identical rows: gold dim_person | 94,990 | 94,990 | yes |
 | identical rows: gold dim_seller | 3,095 | 3,095 | yes |
 | identical rows: gold dim_product | 32,951 | 32,951 | yes |
