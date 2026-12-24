@@ -1,12 +1,12 @@
 """Compare silver and gold with the original CSV files. Run by the quality_checks job; any difference fails it.
 
-The expected side is computed in plain Python from the files, without Spark and without the pipeline's SQL.
+Gold is compared row by row. The expected rows are built in plain Python from the files, without the pipeline's SQL.
 Arguments: landing folder, silver schema, gold schema.
 """
 import csv
 import sys
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from pyspark.sql import SparkSession
@@ -22,7 +22,7 @@ def read(name):
 
 
 def query(sql):
-    return spark.sql(sql.format(silver=SILVER, gold=GOLD)).collect()
+    return [tuple(row) for row in spark.sql(sql.format(silver=SILVER, gold=GOLD)).collect()]
 
 
 def check(name, expected, actual):
@@ -80,52 +80,50 @@ check("total freight (BRL)", sum(Decimal(r["freight_value"]) for r in items), fr
 check("total paid (BRL)", sum(Decimal(r["payment_value"]) for r in payments),
       query("SELECT sum(payment_value) FROM {silver}.order_payments")[0][0])
 
-# Price by category: the join to the products and to the English names.
-english = {r["product_category_name"]: r["product_category_name_english"] for r in categories}
-english["pc_gamer"] = "gaming_computers"
-english["portateis_cozinha_e_preparadores_de_alimentos"] = "portable_kitchen_and_food_preparation"
-category = {r["product_id"]: english.get(r["product_category_name"], "unknown") for r in products}
-expected = defaultdict(Decimal)
-for r in items:
-    expected[category[r["product_id"]]] += Decimal(r["price"])
-actual = {r[0]: r[1] for r in query(
-    "SELECT category, sum(price) FROM {gold}.fct_order_items JOIN {gold}.dim_product USING (product_id) GROUP BY category")}
-check("categories with sold items", len(expected), len(actual))
-check("categories with a different total price", 0, sum(expected.get(c) != actual.get(c) for c in {*expected, *actual}))
-
 # Payment type of each order: the highest amount wins, then alphabetical order.
 paid = defaultdict(lambda: defaultdict(Decimal))
 for r in payments:
     paid[r["order_id"]][r["payment_type"]] += Decimal(r["payment_value"])
-main = {o: min(types, key=lambda t: (-types[t], t)) for o, types in paid.items()}
-expected = Counter(main.get(r["order_id"], "unknown") for r in orders)
-actual = {r[0]: r[1] for r in query("SELECT main_payment_type, count(*) FROM {gold}.fct_orders GROUP BY 1")}
-for payment_type in sorted({*expected, *actual}):
-    check(f"orders by payment type: {payment_type}", expected.get(payment_type, 0), actual.get(payment_type, 0))
+payment_type = {order: min(types, key=lambda t: (-types[t], t)) for order, types in paid.items()}
 
 # Review score of each order: the latest answer.
-latest = {}
-for r in reviews:
-    answer = (r["review_answer_timestamp"], int(r["review_score"]))
-    latest[r["order_id"]] = max(latest.get(r["order_id"], answer), answer)
-expected = Counter(score for _, score in latest.values())
-actual = {r[0]: r[1] for r in query(
-    "SELECT review_score, count(*) FROM {gold}.fct_orders WHERE review_score IS NOT NULL GROUP BY 1")}
-for score in sorted({*expected, *actual}):
-    check(f"orders by review score: {score}", expected.get(score, 0), actual.get(score, 0))
+score = {r["order_id"]: int(r["review_score"]) for r in sorted(reviews, key=lambda r: r["review_answer_timestamp"])}
 
-# Delivery: seconds from purchase to delivery, and calendar days after the promise.
-seconds = late = dated = 0
-for r in orders:
-    if r["order_delivered_customer_date"]:
-        delivered = datetime.fromisoformat(r["order_delivered_customer_date"])
-        dated += 1
-        seconds += int((delivered - datetime.fromisoformat(r["order_purchase_timestamp"])).total_seconds())
-        late += (delivered.date() - datetime.fromisoformat(r["order_estimated_delivery_date"]).date()).days
-row = query("SELECT count(delivery_days), sum(CAST(round(delivery_days * 86400) AS BIGINT)), sum(days_late) FROM {gold}.fct_orders")[0]
-check("orders with a delivery date", dated, row[0])
-check("seconds from purchase to delivery, all orders", seconds, row[1])
-check("days after the promise, all orders (negative is early)", late, row[2])
+english = {r["product_category_name"]: r["product_category_name_english"] for r in categories}
+english["pc_gamer"] = "gaming_computers"
+english["portateis_cozinha_e_preparadores_de_alimentos"] = "portable_kitchen_and_food_preparation"
+
+
+def order_row(r):
+    bought, delivered = r["order_purchase_timestamp"], r["order_delivered_customer_date"]
+    promised = r["order_estimated_delivery_date"][:10]
+    seconds = days_late = None
+    if delivered:
+        seconds = int((datetime.fromisoformat(delivered) - datetime.fromisoformat(bought)).total_seconds())
+        days_late = (date.fromisoformat(delivered[:10]) - date.fromisoformat(promised)).days
+    return (r["order_id"], r["customer_id"], r["order_status"], bought, bought[:10], delivered or None, promised,
+            seconds, days_late, payment_type.get(r["order_id"], "unknown"), score.get(r["order_id"]))
+
+
+# Every column of every gold row.
+for table, columns, expected in [
+    ("fct_orders",
+     "order_id, customer_id, order_status, CAST(purchased_at AS STRING), CAST(purchase_date AS STRING), "
+     "CAST(delivered_at AS STRING), CAST(promised_date AS STRING), CAST(round(delivery_days * 86400) AS BIGINT), "
+     "days_late, main_payment_type, review_score",
+     map(order_row, orders)),
+    ("fct_order_items", "order_id, order_item_id, product_id, seller_id, price, freight_value",
+     ((r["order_id"], int(r["order_item_id"]), r["product_id"], r["seller_id"],
+       Decimal(r["price"]), Decimal(r["freight_value"])) for r in items)),
+    ("dim_customer", "customer_id, customer_unique_id, customer_state",
+     ((r["customer_id"], r["customer_unique_id"], r["customer_state"]) for r in customers)),
+    ("dim_seller", "seller_id, seller_state", ((r["seller_id"], r["seller_state"]) for r in sellers)),
+    ("dim_product", "product_id, category",
+     ((r["product_id"], english.get(r["product_category_name"], "unknown")) for r in products)),
+]:
+    expected = Counter(expected)
+    identical = expected & Counter(query(f"SELECT {columns} FROM {{gold}}.{table}"))
+    check(f"identical rows: gold {table}", expected.total(), identical.total())
 
 print("| Check | CSV files | Tables | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:
