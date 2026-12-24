@@ -1,0 +1,20 @@
+resources:
+  jobs:
+    access_checks:
+      name: access_checks_${bundle.target}
+      description: Reads gold as a manager, as the Board and as a stranger. For dev only, because it changes the access of the person who runs it and then puts it back.
+      tasks:
+        - task_key: access_rules
+          environment_key: default
+          spark_python_task:
+            python_file: ../tests/access/access_rules.py
+            parameters:
+              - ${var.catalog}
+              - ${var.bronze_schema}
+              - ${var.silver_schema}
+              - ${var.gold_schema}
+              - ${var.access_schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
