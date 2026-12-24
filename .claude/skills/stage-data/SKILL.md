@@ -83,15 +83,15 @@ Show the English wording, then hand the decisions to the project manager for dec
 - Gold reads silver, never gold: a refresh through a filtered table saves only what the person who runs the pipeline may see.
 - The `access_rules` job runs before the first pipeline update of a target. After a change in `src/access/` or in a gold table, run `access_checks`, in `dev` only and never at the same time as `quality_checks`: it changes the role of the person who runs it.
 - Never print, copy or commit the access list or the mask key, and never give permission on the access schema or its functions. `databricks bundle run` prints the workspace address: copy only the table of results.
+- Nobody outside the data team gets permission in `dev`, in any layer. Business users read gold and the metric views in `prod` only, from G3 on, after a test with a second login.
 
 ### 6. Metric views and reconciliation
 
 - `src/semantic/*.metric_view.yaml` is the KPI dictionary. Each measure has a display name, a description with its rule, and synonyms. No second dictionary anywhere: not in gold, not in the Genie instructions, not in Markdown.
 - `src/semantic/create_metric_views.py` applies the YAML, run by `resources/metric_views.job.yml`.
 - Repeat customers reads `dim_person`, which counts each person before the access filter.
-- Extend `access_checks` with the metric views: a manager and the Board get the same number for the same state. Before anyone gets permission on a metric view, repeat it with a second login.
+- Extend `access_checks` with the metric views: a manager and the Board get the same number for the same state.
 - No materialization of a metric view: Databricks does not support it over tables with a row filter.
-- No dimension with an order number, an exact time or a customer code (decision 0017).
 - One metric view per grain when a single one would count something twice.
 - Only dimensions that are valid for the KPI.
 - The manual query of each KPI is written from the decision record and reads silver, never gold and never the metric view. That is what makes it a test.
@@ -104,7 +104,7 @@ Show the English wording, then hand the decisions to the project manager for dec
 - The agent is a bundle resource, `resources/sales_analyst.genie_space.yml` (decision 0005: direct engine, CLI 1.10 or later).
 - `src/genie/sales_analyst/`: `space.yml`, `tables.yml` and one file per query in `sql_examples/`. Each example uses the measures and never rewrites a KPI.
 - The project manager writes the first `scripts/prebuild.py`, which assembles these files into `build/`. Stage 2 adds the questions to it.
-- The agent sees only the metric views: business users get no permission on gold (decision 0017). When a question needs more, add it to a metric view.
+- The agent sees the metric views, so its answers follow the KPI rules. Add a gold table only when a question needs it, and say which.
 - Instructions in plain business English: the period of the data, the currency, what is out of scope, and to say so instead of guessing.
 - Smoke test with five simple questions. This is not the evaluation: the question set is written in stage 2, before any tuning.
 

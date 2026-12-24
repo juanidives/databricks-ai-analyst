@@ -39,16 +39,16 @@ Answer each item with the file that proves it. An item without proof is not pass
 
 ## Genie Agent
 
-19. The configuration is in `src/genie/sales_analyst/`, and it reads only metric views of the semantic schema (decision 0017).
+19. The configuration is in `src/genie/sales_analyst/`, and its tables exist in the semantic or gold schema.
 20. The instructions state the period of the data, the currency and what is out of scope, and tell the agent to say so instead of guessing.
 21. No SQL example redefines a KPI: it uses the measure.
 22. **B** Nothing in the configuration comes from a question held back for the final test.
 
 ## Access and customer data
 
-23. **B** `tests/access/results.md` shows that a manager gets only their states, that the Board gets the total, that a person outside the list gets nothing, and that only the technical role sees original customer codes. It names a date and a commit, and covers the gold tables and the metric views. It includes a test with a second login, or nobody but the owner has permission on the metric views.
+23. **B** `tests/access/results.md` shows that a manager gets only their states, that the Board gets the total, that a person outside the list gets nothing, and that only the technical role sees original customer codes. It names a date and a commit, and covers the gold tables and the metric views.
 24. **B** No postal code, city or review text of a customer goes beyond bronze, and no e-mail of the access list is in the repository.
-25. **B** Nobody but the owner has permission to read or run anything in landing, bronze, silver, gold, the access schema or its functions, and no metric view offers an order number, an exact time or a customer code.
+25. **B** Nobody outside the data team has permission in `dev`, in any layer, gold and metric views included (decision 0017).
 
 ## Can it be explained
 
