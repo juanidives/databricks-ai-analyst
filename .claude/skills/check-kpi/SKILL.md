@@ -19,7 +19,7 @@ Answer each item with the file that proves it. An item without proof is not pass
 
 6. **B** `tests/reconciliation/results.md` shows every KPI against its manual query, for the total, one month and one customer state, and every line matches: counts exactly, money to the cent, rates and averages to 4 decimals.
 7. **B** Each manual query reads silver, not gold and not the metric view, and follows the decision record.
-8. **B** Gold matches the CSV files in rows and in total price and freight. Every difference is explained by a written cleaning rule.
+8. **B** Gold matches the CSV files row by row and in total price and freight. Every difference is explained by a written cleaning rule.
 9. The results name a date and a commit, and no file in `src/olist_etl/transformations/` or `src/semantic/` changed after that commit. If you cannot tell, ask the project manager.
 
 ## Double counting

@@ -71,9 +71,10 @@ Show the English wording, then hand the decisions to the project manager for dec
 - One pipeline, one SQL file per table, in `src/olist_etl/transformations/`.
 - Bronze: a faithful copy. Every column as text, no filter, plus the source file name.
 - Silver: types, trimmed text, one row per key. Each cleaning rule has a one-line comment with its reason. Reject rows only with an expectation that counts them.
-- Gold: a star schema. State the grain of each table in its comment. Payments and reviews keep their own grain: joining them to items would multiply revenue.
+- Gold: a star schema. State the grain of each table in its comment. Before any join, each order gets one payment type and one review score (decision 0016): joining payments or reviews as they are would multiply revenue.
 - Every gold table and column has a comment in business words. Genie reads them.
-- `tests/reconciliation/`: gold against the CSV files, in rows and in total price and freight. Every difference is explained by a cleaning rule written in silver. `resources/quality_checks.job.yml` runs these checks.
+- `tests/reconciliation/`: gold against the CSV files, row by row and in total price and freight. Totals alone miss values swapped between rows. Every difference is explained by a cleaning rule written in silver. `resources/quality_checks.job.yml` runs these checks.
+- A completed pipeline run is not proof: run `quality_checks` after it. When a run fails, Databricks retries it automatically, and the retry can fill gold from silver tables that are still empty. Wait for the retry to end, run the pipeline again, then run `quality_checks`.
 
 ### 6. Metric views and reconciliation
 
