@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    metric_views:
+      name: metric_views_${bundle.target}
+      description: Creates the official KPIs from the YAML files in src/semantic. Run it after the pipeline, and after any change in a KPI.
+      tasks:
+        - task_key: create_metric_views
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/semantic/create_metric_views.py
+            parameters:
+              - ${workspace.file_path}/src/semantic
+              - ${var.catalog}.${var.gold_schema}
+              - ${var.catalog}.${var.semantic_schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"

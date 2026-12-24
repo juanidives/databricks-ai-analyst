@@ -1,0 +1,26 @@
+version: 1.1
+# Apart from sales because it looks at the whole history of a person, so a month, a category or a seller makes no sense (decision 0016).
+comment: >-
+  Official rate of repeat customers, over the whole history. One row per person, not per order.
+  It can be read by customer state only.
+source: ${gold_schema}.dim_person
+
+dimensions:
+  - name: customer_state
+    expr: customer_state
+    display_name: Customer state
+    comment: >-
+      Brazilian state of the latest sale of the person, two letters (SP is São Paulo), so each person counts once.
+      Each person sees only the states they have access to.
+    synonyms: [state, market, customer region]
+
+measures:
+  # try_divide: a person without access to any state sees no customers, and a division by zero would stop the query.
+  - name: repeat_customer_rate
+    expr: try_divide(COUNT(*) FILTER (WHERE purchase_days >= 2), COUNT(*))
+    display_name: Repeat customers
+    comment: >-
+      People with sales on two or more different days, divided by people with at least one sale, from 0 to 1. No time limit.
+      Two orders on the same day are one purchase split in two, not a return.
+    synonyms: [repeat rate, returning customers, repurchase rate, customer retention, loyalty]
+    format: {type: percentage, decimal_places: {type: exact, places: 2}}
