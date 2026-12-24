@@ -1,0 +1,18 @@
+resources:
+  jobs:
+    quality_checks:
+      name: quality_checks_${bundle.target}
+      description: Compares the tables with the original CSV files. Fails when a line does not match.
+      tasks:
+        - task_key: gold_against_csv
+          environment_key: default
+          spark_python_task:
+            python_file: ../tests/reconciliation/gold_against_csv.py
+            parameters:
+              - /Volumes/${var.catalog}/landing/olist
+              - ${var.catalog}.${var.silver_schema}
+              - ${var.catalog}.${var.gold_schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
