@@ -3,9 +3,9 @@
 Evidence for decision 0017: what each role sees in gold.
 
 - Date: 2026-12-24
-- Commit: `adfe1fe`, deployed to `dev`
+- Commit: `a4a6da1`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
-- Result: 42 of 42 checks match
+- Result: 41 of 41 checks match
 
 [access_rules.py](access_rules.py) gives the person who runs it one role after another and reads the gold tables each time. The expected side is what the technical role sees, already compared with the CSV files in [the reconciliation results](../reconciliation/results.md).
 
@@ -53,5 +53,4 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | typing mistakes refused by the list | 3 | 3 | yes |
 | access put back as it was | 1 | 1 | yes |
 | postal code, city or review text of a customer in silver and gold | 0 | 0 | yes |
-| permissions to read below the metric views, given to others | 0 | 0 | yes |
-| permissions on the access schema and its functions, given to others | 0 | 0 | yes |
+| permissions in dev given to anyone else | 0 | 0 | yes |

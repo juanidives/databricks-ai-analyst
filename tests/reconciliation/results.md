@@ -5,7 +5,7 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 ## Silver and gold against the CSV files
 
 - Date: 2026-12-24
-- Commit: `8532361`, deployed to `dev`
+- Commit: `a901541`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 41 of 41 checks match
 
