@@ -123,7 +123,7 @@ try:
 finally:
     set_access([(role, state or None) for role, state in before])
 
-check("access put back as it was", len(before), sum(row in before for row in my_access()))
+check("access put back as it was", 1, int(my_access() == before))
 check("postal code, city or review text of a customer in silver and gold", 0, value(
     f"SELECT count(*) FROM information_schema.columns WHERE table_schema IN ('{SILVER}', '{GOLD}') "
     "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
