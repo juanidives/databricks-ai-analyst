@@ -3,13 +3,13 @@
 Evidence for decision 0017: what each role sees in gold.
 
 - Date: 2026-12-24
-- Commit: `8532361`, deployed to `dev`
+- Commit: `dda3fc3`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
-- Result: 40 of 40 checks match
+- Result: 42 of 42 checks match
 
 [access_rules.py](access_rules.py) gives the person who runs it one role after another and reads the gold tables each time. The expected side is what the technical role sees, already compared with the CSV files in [the reconciliation results](../reconciliation/results.md).
 
-Not covered yet: a second login, and the same questions through a metric view and the Genie Agent, which do not exist yet.
+Not covered yet: a second login, which is the only way to prove that the filter follows the reader and not the owner; and the same questions through a metric view and the Genie Agent, which do not exist yet.
 
 | Check | Expected | Actual | Match |
 | --- | --- | --- | --- |
@@ -50,6 +50,8 @@ Not covered yet: a second login, and the same questions through a metric view an
 | not in the list: rows of fct_order_items | 0 | 0 | yes |
 | not in the list: rows of dim_customer | 0 | 0 | yes |
 | not in the list: rows of dim_person | 0 | 0 | yes |
+| typing mistakes refused by the list | 3 | 3 | yes |
 | access put back as it was | 1 | 1 | yes |
-| customer postal code or city columns in silver and gold | 0 | 0 | yes |
+| postal code, city or review text of a customer in silver and gold | 0 | 0 | yes |
 | permissions to read below the metric views, given to others | 0 | 0 | yes |
+| permissions on the access schema and its functions, given to others | 0 | 0 | yes |
