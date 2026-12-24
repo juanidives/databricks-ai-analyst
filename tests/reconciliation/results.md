@@ -5,7 +5,7 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 ## KPIs against manual SQL
 
 - Date: 2026-12-24
-- Commit: `d5eccfb`, deployed to `dev`
+- Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 26,119 of 26,119 values match
 
@@ -64,7 +64,7 @@ The same comparison for every group of every dimension: each month, state, payme
 ## Silver and gold against the CSV files
 
 - Date: 2026-12-24
-- Commit: `d5eccfb`, deployed to `dev`
+- Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 41 of 41 checks match
 

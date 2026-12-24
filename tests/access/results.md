@@ -3,7 +3,7 @@
 Evidence for decision 0017: what each role sees in gold and in the metric views.
 
 - Date: 2026-12-24
-- Commit: `d5eccfb`, deployed to `dev`
+- Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 82 of 82 checks match
 
