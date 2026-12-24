@@ -13,7 +13,7 @@ Answer each item with the file that proves it. An item without proof is not pass
 2. **B** Each measure follows the rule Juani decided (decisions 0007 and 0016). Compare the expression, not only the description.
 3. **B** No rule is still pending in those records.
 4. Each measure has a display name, a description that states its rule, and synonyms.
-5. No KPI is defined in a second place: not in gold, not in the Genie instructions, not in Markdown.
+5. No KPI is defined in a second place: not in gold, not in the Genie instructions, not in Markdown. The one exception is `dim_person` (decision 0017).
 
 ## Reconciliation
 
@@ -39,12 +39,18 @@ Answer each item with the file that proves it. An item without proof is not pass
 
 ## Genie Agent
 
-19. The configuration is in `src/genie/sales_analyst/`, and its tables exist in the semantic or gold schema.
+19. The configuration is in `src/genie/sales_analyst/`, and it reads only metric views of the semantic schema (decision 0017).
 20. The instructions state the period of the data, the currency and what is out of scope, and tell the agent to say so instead of guessing.
 21. No SQL example redefines a KPI: it uses the measure.
 22. **B** Nothing in the configuration comes from a question held back for the final test.
 
+## Access and customer data
+
+23. **B** `tests/access/results.md` shows that a manager gets only their states, that the Board gets the total, that a person outside the list gets nothing, and that only the technical role sees original customer codes. It names a date and a commit, and covers the gold tables and the metric views. It includes a test with a second login, or nobody but the owner has permission on the metric views.
+24. **B** No postal code, city or review text of a customer goes beyond bronze, and no e-mail of the access list is in the repository.
+25. **B** Nobody but the owner has permission to read or run anything in landing, bronze, silver, gold, the access schema or its functions, and no metric view offers an order number, an exact time or a customer code.
+
 ## Can it be explained
 
-23. Each choice in the pipeline and the metric views has a reason a business reader would follow. List any piece that is more complex than the number it produces needs.
-24. The open questions of G1 in `docs/gates.md` are answered or moved to a later gate with a reason.
+26. Each choice in the pipeline and the metric views has a reason a business reader would follow. List any piece that is more complex than the number it produces needs.
+27. The open questions of G1 in `docs/gates.md` are answered or moved to a later gate with a reason.
