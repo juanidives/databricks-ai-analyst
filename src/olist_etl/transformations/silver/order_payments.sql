@@ -1,4 +1,5 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.order_payments (
+  -- A row without its keys cannot be counted or joined.
   CONSTRAINT has_keys EXPECT (order_id IS NOT NULL AND payment_sequential IS NOT NULL) ON VIOLATION FAIL UPDATE,
   -- The payment type of an order is the one with the highest amount, so both must be there. Zero is valid.
   CONSTRAINT has_type_and_amount EXPECT (

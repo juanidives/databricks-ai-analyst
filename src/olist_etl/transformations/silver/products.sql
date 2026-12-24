@@ -1,4 +1,5 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.products (
+  -- A row without its keys cannot be counted or joined.
   CONSTRAINT has_key EXPECT (product_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
   -- Known gap, counted and kept: gold shows these products as 'unknown' (decision 0016).
   CONSTRAINT has_category EXPECT (product_category_name IS NOT NULL)

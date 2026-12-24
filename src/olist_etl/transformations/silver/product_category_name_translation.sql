@@ -1,4 +1,5 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.product_category_name_translation (
+  -- A translation needs both names.
   CONSTRAINT has_names EXPECT (
     product_category_name IS NOT NULL AND product_category_name_english IS NOT NULL
   ) ON VIOLATION FAIL UPDATE

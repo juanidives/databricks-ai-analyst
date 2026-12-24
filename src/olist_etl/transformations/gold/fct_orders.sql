@@ -4,11 +4,11 @@ CREATE OR REFRESH MATERIALIZED VIEW ${gold_schema}.fct_orders (
   customer_id STRING COMMENT 'Customer record of this order. Links to dim_customer',
   order_status STRING COMMENT 'Last known status: created, approved, processing, invoiced, shipped, delivered, canceled or unavailable',
   purchased_at TIMESTAMP COMMENT 'Date and time of the purchase, local time',
-  purchase_date DATE COMMENT 'Day of the purchase. The month of an order is the month of this date',
+  purchase_date DATE COMMENT 'Day of the purchase',
   delivered_at TIMESTAMP COMMENT 'Date and time the customer received the order, local time. Empty when there is no delivery date',
   promised_date DATE COMMENT 'Delivery day promised to the customer at the purchase',
   delivery_days DOUBLE COMMENT 'Days from purchase to delivery, with decimals. Empty when there is no delivery date',
-  days_late INT COMMENT 'Calendar days between the promised day and the delivery. Zero is the promised day, negative is early, positive is late',
+  days_late INT COMMENT 'Calendar days between the promised day and the delivery. Zero is the promised day, negative is early, positive is late. Empty when there is no delivery date',
   main_payment_type STRING COMMENT 'Payment type with the highest amount paid in the order. A tie takes the first in alphabetical order. unknown when the order has no payment',
   review_score INT COMMENT 'Score from 1 (worst) to 5 (best) of the latest review of the order. Empty when there is no review'
 )

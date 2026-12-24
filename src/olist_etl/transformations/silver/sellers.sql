@@ -1,5 +1,7 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.sellers (
+  -- A row without its keys cannot be counted or joined.
   CONSTRAINT has_key EXPECT (seller_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
+  -- Sales can be read by seller state, so a missing one would leave items out.
   CONSTRAINT has_state EXPECT (seller_state IS NOT NULL) ON VIOLATION FAIL UPDATE
 )
 COMMENT 'One row per seller.'

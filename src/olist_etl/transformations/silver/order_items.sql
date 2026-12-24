@@ -1,4 +1,5 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.order_items (
+  -- A row without its keys cannot be counted or joined.
   CONSTRAINT has_keys EXPECT (
     order_id IS NOT NULL AND order_item_id IS NOT NULL AND product_id IS NOT NULL AND seller_id IS NOT NULL
   ) ON VIOLATION FAIL UPDATE,
