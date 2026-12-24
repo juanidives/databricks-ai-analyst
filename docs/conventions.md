@@ -5,11 +5,11 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Principles
 
 1. Each piece of data has one home. No copies "just in case".
-2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace.
+2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exception for the access list and the mask key: decision 0017).
 3. Anything an agent must read is a real file in the repository (md, yaml, sql, json, csv).
 4. Raw data is never edited. The Olist files stay in the Volume exactly as downloaded.
 5. Every structural change is written down as a decision record.
-6. Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept (exception for blocking rules: decision 0001).
+6. Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept (exceptions: blocking rules, decision 0001; access tables, decision 0017).
 7. The handover, the retrospectives and the security reports live only in `private/`, a private repository (decision 0001).
 
 ## Language

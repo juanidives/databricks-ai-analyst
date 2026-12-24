@@ -53,7 +53,7 @@ The purchases of a person are counted in the whole country before the filter. Th
 - Gold tables read silver, never gold. A refresh saves only what the person who runs the pipeline may see, so a table built on a filtered one could lose rows.
 - The `access_rules` job runs before the first pipeline update, because the gold tables need its functions.
 - The access list and the mask key are the exception to "nothing lives only in the workspace": the repository creates them empty and cannot restore them. The bundle refuses to destroy their schema. Without the list nobody sees customer data; with a new key every masked code changes.
-- Public files name the tables of the access list and of the mask key, because the code that creates them is public. Their content is never published.
+- Public files name the tables of the access list and of the mask key, because the code that creates them is public. This is an exception to "public files never name where secrets are kept" (decision 0001). Their content is never published.
 - The chat app must query with the identity of the person who asks. With a shared identity the filter would have no effect.
 - Order numbers and the exact purchase time are not masked. Someone who reads them could find the order in the public files, so the mask is a second barrier and the first one is gold closed to business users. The metric views never offer an order number, an exact time or a customer code.
 - A very small group, such as one state in one month and one category, can still point to one person. The minimum group size is an open question of G1.
