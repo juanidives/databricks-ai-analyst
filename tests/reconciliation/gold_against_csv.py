@@ -38,6 +38,17 @@ sellers = read("olist_sellers_dataset")
 products = read("olist_products_dataset")
 categories = read("product_category_name_translation")
 
+state = {r["customer_id"]: r["customer_state"] for r in customers}
+order_state = {r["order_id"]: state[r["customer_id"]] for r in orders}
+
+# People with at least one sale: the state of the latest one, and the different days with a purchase.
+person = {r["customer_id"]: r["customer_unique_id"] for r in customers}
+purchases = defaultdict(list)
+for r in orders:
+    if r["order_status"] not in ("canceled", "unavailable"):
+        purchases[person[r["customer_id"]]].append((r["order_purchase_timestamp"], r["order_id"]))
+people = [(who, order_state[max(bought)[1]], len({day[:10] for day, _ in bought})) for who, bought in purchases.items()]
+
 # Rows, and one row per key. The only expected difference: silver adds two English category names.
 tables = [
     ("{silver}.orders", len(orders), "order_id"),
@@ -51,6 +62,7 @@ tables = [
     ("{gold}.fct_orders", len(orders), "order_id"),
     ("{gold}.fct_order_items", len(items), "order_id, order_item_id"),
     ("{gold}.dim_customer", len(customers), "customer_id"),
+    ("{gold}.dim_person", len(people), "customer_unique_id"),
     ("{gold}.dim_seller", len(sellers), "seller_id"),
     ("{gold}.dim_product", len(products), "product_id"),
 ]
@@ -101,22 +113,23 @@ def order_row(r):
     if delivered:
         seconds = int((datetime.fromisoformat(delivered) - datetime.fromisoformat(bought)).total_seconds())
         days_late = (date.fromisoformat(delivered[:10]) - date.fromisoformat(promised)).days
-    return (r["order_id"], r["customer_id"], r["order_status"], bought, bought[:10], delivered or None, promised,
-            seconds, days_late, payment_type.get(r["order_id"], "unknown"), score.get(r["order_id"]))
+    return (r["order_id"], r["customer_id"], state[r["customer_id"]], r["order_status"], bought, bought[:10],
+            delivered or None, promised, seconds, days_late, payment_type.get(r["order_id"], "unknown"), score.get(r["order_id"]))
 
 
 # Every column of every gold row.
 for table, columns, expected in [
     ("fct_orders",
-     "order_id, customer_id, order_status, CAST(purchased_at AS STRING), CAST(purchase_date AS STRING), "
+     "order_id, customer_id, customer_state, order_status, CAST(purchased_at AS STRING), CAST(purchase_date AS STRING), "
      "CAST(delivered_at AS STRING), CAST(promised_date AS STRING), CAST(round(delivery_days * 86400) AS BIGINT), "
      "days_late, main_payment_type, review_score",
      map(order_row, orders)),
-    ("fct_order_items", "order_id, order_item_id, product_id, seller_id, price, freight_value",
-     ((r["order_id"], int(r["order_item_id"]), r["product_id"], r["seller_id"],
+    ("fct_order_items", "order_id, order_item_id, product_id, seller_id, customer_state, price, freight_value",
+     ((r["order_id"], int(r["order_item_id"]), r["product_id"], r["seller_id"], order_state[r["order_id"]],
        Decimal(r["price"]), Decimal(r["freight_value"])) for r in items)),
     ("dim_customer", "customer_id, customer_unique_id, customer_state",
      ((r["customer_id"], r["customer_unique_id"], r["customer_state"]) for r in customers)),
+    ("dim_person", "customer_unique_id, customer_state, purchase_days", people),
     ("dim_seller", "seller_id, seller_state", ((r["seller_id"], r["seller_state"]) for r in sellers)),
     ("dim_product", "product_id, category",
      ((r["product_id"], english.get(r["product_category_name"], "unknown")) for r in products)),

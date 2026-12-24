@@ -1,0 +1,16 @@
+resources:
+  jobs:
+    access_rules:
+      name: access_rules_${bundle.target}
+      description: Creates the access list and the functions that filter the states and mask the customer codes. Run it before the first pipeline update.
+      tasks:
+        - task_key: create_access_rules
+          environment_key: default
+          spark_python_task:
+            python_file: ../src/access/create_access_rules.py
+            parameters:
+              - ${var.catalog}.${var.access_schema}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"

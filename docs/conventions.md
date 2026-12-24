@@ -5,11 +5,11 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Principles
 
 1. Each piece of data has one home. No copies "just in case".
-2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace.
+2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exception for the access list and the mask key: decision 0017).
 3. Anything an agent must read is a real file in the repository (md, yaml, sql, json, csv).
 4. Raw data is never edited. The Olist files stay in the Volume exactly as downloaded.
 5. Every structural change is written down as a decision record.
-6. Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept (exception for blocking rules: decision 0001).
+6. Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept (exceptions: blocking rules, decision 0001; access tables, decision 0017).
 7. The handover, the retrospectives and the security reports live only in `private/`, a private repository (decision 0001).
 
 ## Language
@@ -51,6 +51,7 @@ databricks-ai-analyst/               public repository
 │       └── check-release/           G3 checklist
 ├── resources/                       one YAML file per Databricks resource
 ├── src/
+│   ├── access/                      access list, filter and mask (decision 0017)
 │   ├── olist_etl/
 │   │   ├── transformations/         pipeline SQL, one file per table
 │   │   └── explorations/            data profile, kept out of production
@@ -60,7 +61,9 @@ databricks-ai-analyst/               public repository
 ├── evaluation/
 │   ├── questions.yaml               questions, phrasings, set and SQL answer key
 │   └── results/                     score of each round
-├── tests/reconciliation/            gold against CSV, KPI against manual SQL
+├── tests/
+│   ├── access/                      what each role sees
+│   └── reconciliation/              gold against CSV, KPI against manual SQL
 ├── agent/                           phase 3: agentbricks init project, own environment
 ├── scripts/
 │   ├── prebuild.py                  assembles the Genie JSON with the round's questions
@@ -85,7 +88,7 @@ A folder is created only when its stage needs it. Folders never start with a num
 
 ## Unity Catalog layout
 
-Dev and prod are two bundle targets in the same Free Edition workspace, separated by schema. The raw files are uploaded once and serve both.
+Dev and prod are two bundle targets in the same Free Edition workspace, separated by schema. The raw files are uploaded once and serve both. Business users only ever read `prod`; `dev` is for the data team alone (decision 0017).
 
 | Layer | dev | prod | Holds |
 | --- | --- | --- | --- |
@@ -94,6 +97,7 @@ Dev and prod are two bundle targets in the same Free Edition workspace, separate
 | Silver | `dev_silver` | `prd_silver` | Clean, typed data |
 | Gold | `dev_gold` | `prd_gold` | Star schema |
 | Semantic | `dev_semantic` | `prd_semantic` | Metric views |
+| Access | `dev_access` | `prd_access` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
 
 All schemas live in the default Free Edition catalog.
 
