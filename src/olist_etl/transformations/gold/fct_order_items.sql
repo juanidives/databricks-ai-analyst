@@ -9,7 +9,7 @@ CREATE OR REFRESH MATERIALIZED VIEW ${gold_schema}.fct_order_items (
   price DECIMAL(10, 2) COMMENT 'Price of the item in Brazilian reais (BRL), without freight',
   freight_value DECIMAL(10, 2) COMMENT 'Freight of the item in Brazilian reais (BRL). Zero is free freight'
 )
-COMMENT 'One row per item of an order, whatever the status of the order. An order with three items has three rows. Each person sees only the customer states they have access to.'
+COMMENT 'One row per item of an order, whatever the status of the order. An order with three items has three rows. Official KPIs come from the metric views: this table also holds items of canceled and unavailable orders, which are not sales. Each person sees only the customer states they have access to.'
 WITH ROW FILTER ${access_schema}.can_see_state ON (customer_state)
 AS SELECT
   i.order_id,

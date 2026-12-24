@@ -29,7 +29,7 @@ if "delta.constraints.valid_role" not in {row.key for row in spark.sql(f"SHOW TB
     )
     """)
 
-# The key never leaves this table. Without it, anyone could rebuild the masked codes from the public Olist files.
+# The key never leaves this table. Without it, anyone who knows an original code could work out the masked one.
 spark.sql(f"""
 CREATE TABLE IF NOT EXISTS {ACCESS}.mask_key (key STRING NOT NULL COMMENT 'Secret text mixed into every masked code')
 COMMENT 'One row. Changing it changes every masked code.'

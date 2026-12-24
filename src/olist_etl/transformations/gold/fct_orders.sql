@@ -14,7 +14,7 @@ CREATE OR REFRESH MATERIALIZED VIEW ${gold_schema}.fct_orders (
   main_payment_type STRING COMMENT 'Payment type with the highest amount paid in the order. A tie takes the first in alphabetical order. unknown when the order has no payment',
   review_score INT COMMENT 'Score from 1 (worst) to 5 (best) of the latest review of the order. Empty when there is no review'
 )
-COMMENT 'One row per order, whatever its status: purchase, delivery, payment type and review score. Each person sees only the customer states they have access to.'
+COMMENT 'One row per order, whatever its status: purchase, delivery, payment type and review score. Official KPIs come from the metric views: this table also holds canceled and unavailable orders, which are not sales. Each person sees only the customer states they have access to.'
 WITH ROW FILTER ${access_schema}.can_see_state ON (customer_state)
 AS
 WITH paid_by_type AS (

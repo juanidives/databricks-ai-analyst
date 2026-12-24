@@ -129,18 +129,27 @@ check("postal code, city or review text of a customer in silver and gold", 0, va
     "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
 # The owner needs no permission, so any line here is someone else.
 me = value("SELECT current_user()")
-objects = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
-for schema in ("landing", BRONZE, SILVER, GOLD, ACCESS):
-    objects.append(f"SCHEMA {schema}")
-    objects += [f"TABLE {schema}.{table}" for (table,) in
-                query(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'")]
-check("permissions to read below the metric views, given to others", 0,
-      sum(row[0] != me and not row[1].startswith("USE") for name in objects for row in query(f"SHOW GRANTS ON {name}")))
-# With permission to run mask_code, anyone could mask the public Olist codes and match them with gold.
+
+
+def given_to_others(objects, allowed):
+    return sum(row[0] != me and row[1] not in allowed for name in objects for row in query(f"SHOW GRANTS ON {name}"))
+
+
+def schema_and_tables(schema):
+    return [f"SCHEMA {schema}", *(f"TABLE {schema}.{table}" for (table,) in query(
+        f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'"))]
+
+
+closed = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
+for schema in ("landing", BRONZE, SILVER):
+    closed += schema_and_tables(schema)
+check("permissions on landing, bronze and silver, given to others", 0, given_to_others(closed, ["USE CATALOG"]))
+check("permissions on gold beyond reading, given to others", 0,
+      given_to_others(schema_and_tables(GOLD), ["USE CATALOG", "USE SCHEMA", "SELECT"]))
+# With permission to run mask_code, anyone who knows an original code could find that person in gold.
 functions = [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
-check("permissions on the access schema and its functions, given to others", 0,
-      sum(row[0] != me and row[1] != "USE CATALOG"
-          for name in [f"SCHEMA {ACCESS}", *functions] for row in query(f"SHOW GRANTS ON {name}")))
+check("permissions on the access list, the key and the functions, given to others", 0,
+      given_to_others([*schema_and_tables(ACCESS), *functions], ["USE CATALOG"]))
 
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:
