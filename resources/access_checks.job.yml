@@ -16,6 +16,7 @@ targets:
                   - ${var.bronze_schema}
                   - ${var.silver_schema}
                   - ${var.gold_schema}
+                  - ${var.semantic_schema}
                   - ${var.access_schema}
           environments:
             - environment_key: default

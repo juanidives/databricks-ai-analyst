@@ -3,13 +3,13 @@
 Run by the access_checks job, in dev only: it changes the access of the person who runs it and puts it back at the end.
 If it is killed halfway, run the access_rules job again to get the technical role back.
 The output holds counts only, never an e-mail or a customer code.
-Arguments: catalog, then the bronze, silver, gold and access schemas.
+Arguments: catalog, then the bronze, silver, gold, semantic and access schemas.
 """
 import sys
 
 from pyspark.sql import SparkSession
 
-CATALOG, BRONZE, SILVER, GOLD, ACCESS = sys.argv[1:6]
+CATALOG, BRONZE, SILVER, GOLD, SEMANTIC, ACCESS = sys.argv[1:7]
 if not ACCESS.startswith("dev_"):
     sys.exit("This test changes who sees what, so it only runs in dev")
 
@@ -127,29 +127,18 @@ check("access put back as it was", 1, int(my_access() == before))
 check("postal code, city or review text of a customer in silver and gold", 0, value(
     f"SELECT count(*) FROM information_schema.columns WHERE table_schema IN ('{SILVER}', '{GOLD}') "
     "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
-# The owner needs no permission, so any line here is someone else.
+
+# Dev is for the data team alone, gold and metric views included. The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
-
-
-def given_to_others(objects, allowed):
-    return sum(row[0] != me and row[1] not in allowed for name in objects for row in query(f"SHOW GRANTS ON {name}"))
-
-
-def schema_and_tables(schema):
-    return [f"SCHEMA {schema}", *(f"TABLE {schema}.{table}" for (table,) in query(
-        f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'"))]
-
-
-closed = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
-for schema in ("landing", BRONZE, SILVER):
-    closed += schema_and_tables(schema)
-check("permissions on landing, bronze and silver, given to others", 0, given_to_others(closed, ["USE CATALOG"]))
-check("permissions on gold beyond reading, given to others", 0,
-      given_to_others(schema_and_tables(GOLD), ["USE CATALOG", "USE SCHEMA", "SELECT"]))
+objects = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
+for schema in ("landing", BRONZE, SILVER, GOLD, SEMANTIC, ACCESS):
+    objects.append(f"SCHEMA {schema}")
+    objects += [f"TABLE {schema}.{table}" for (table,) in
+                query(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'")]
 # With permission to run mask_code, anyone who knows an original code could find that person in gold.
-functions = [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
-check("permissions on the access list, the key and the functions, given to others", 0,
-      given_to_others([*schema_and_tables(ACCESS), *functions], ["USE CATALOG"]))
+objects += [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
+check("permissions in dev given to anyone else", 0, sum(
+    row[0] != me and row[1] != "USE CATALOG" for name in objects for row in query(f"SHOW GRANTS ON {name}")))
 
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:
