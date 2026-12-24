@@ -18,19 +18,20 @@ The files have no column for a name, a tax number or a street, and the dataset d
 
 ### Who sees what
 
-| Role | Metric views and gold | Customer codes | Landing, bronze and silver |
-| --- | --- | --- | --- |
-| Manager | Their states, listed by name | Masked | No access |
-| Board | Every state | Masked | No access |
-| Technical (data team) | Every state | Original | Full access |
-| Not in the list | No customer data | None | No access |
+| Role | Metric views and gold in `prod` | Customer codes | Landing, bronze and silver | Anything in `dev` |
+| --- | --- | --- | --- | --- |
+| Manager | Their states, listed by name | Masked | No access | No access |
+| Board | Every state | Masked | No access | No access |
+| Technical (data team) | Every state | Original | Full access | Full access |
+| Not in the list | No customer data | None | No access | No access |
 
+- Business users only ever read `prod`. `dev` belongs to the data team in every layer, gold and metric views included: its numbers can change or break at any moment.
 - Access follows the state of the **customer**, not of the seller: 64% of the orders with items have a seller from another state.
-- Business users can query the metric views and the gold tables, read only. The state filter and the masks apply in both.
+- In `prod`, business users can query the metric views and the gold tables, read only. The state filter and the masks apply in both.
 - The metric views give the official KPIs. Gold is for free analysis, and it also holds canceled orders.
 - Landing, bronze and silver stay with the data team. They hold the original customer codes, and landing and bronze also hold postal code, city and review text.
 - Every business user gets the same permission. The access list decides which states each person sees.
-- Permission is given only after a second login proves that the filter follows the reader.
+- The first permission is given only after a second login proves, in `prod`, that the filter follows the reader.
 - The access list lives only in Databricks, because it holds e-mails. The widest role of a person wins, so the old rows are deleted before a new role is added.
 - Nobody gets permission on the access schema or its functions. Databricks applies the filter and the mask without it, and with it anyone who knows an original code could find that person in gold.
 
@@ -52,8 +53,8 @@ The purchases of a person are counted in the whole country before the filter. Th
 
 ## Consequences
 
-- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. So far only SQL is tested ([access results](../../tests/access/results.md), 2026-12-24), by changing the role of the person who runs the test. The permissions enter the bundle after the test with a second login.
-- A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million. The descriptions of the gold tables say so.
+- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. So far only SQL is tested ([access results](../../tests/access/results.md), 2026-12-24), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
+- A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), 2026-12-08). The descriptions of the gold tables say so.
 - `customer_state` is repeated in `fct_orders` and `fct_order_items`, because the filter needs it there.
 - `dim_person` holds one row per person who bought. It is the one place where gold applies KPI definitions: what a sale is (decision 0007) and the state of the latest sale (decision 0016). After the filter it would be too late to apply them.
 - Gold tables read silver, never gold. A refresh saves only what the person who runs the pipeline may see, so a table built on a filtered one could lose rows.

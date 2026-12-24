@@ -50,7 +50,7 @@ Not run yet.
 
 ### Open questions
 
-None yet.
+1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven?
 
 ### Decision
 

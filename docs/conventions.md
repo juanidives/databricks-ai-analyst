@@ -88,7 +88,7 @@ A folder is created only when its stage needs it. Folders never start with a num
 
 ## Unity Catalog layout
 
-Dev and prod are two bundle targets in the same Free Edition workspace, separated by schema. The raw files are uploaded once and serve both.
+Dev and prod are two bundle targets in the same Free Edition workspace, separated by schema. The raw files are uploaded once and serve both. Business users only ever read `prod`; `dev` is for the data team alone (decision 0017).
 
 | Layer | dev | prod | Holds |
 | --- | --- | --- | --- |
