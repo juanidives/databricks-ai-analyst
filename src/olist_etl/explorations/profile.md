@@ -117,3 +117,16 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 | One score per order: the latest review | 4.0864 |
 
 With the latest review of each order, the score is 4.1162 for sales and 1.6633 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
+
+## Customer data (`08_customer_data.sql`)
+
+Added on 2026-12-24, for decision 0017.
+
+| How easily a field points to one person | Total | With one person |
+| --- | --- | --- |
+| Postal code prefixes | 14,994 | 3,095 |
+| Cities | 4,310 | 1,295 |
+
+The 3,095 prefixes match the number of sellers only by coincidence.
+
+Of the 98,666 orders with items, 63,313 (64%) have a seller from a state that is not the customer's.
