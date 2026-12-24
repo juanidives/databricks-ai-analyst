@@ -2,10 +2,69 @@
 
 Evidence for gate G1. Amounts in Brazilian reais (BRL).
 
+## KPIs against manual SQL
+
+- Date: 2026-12-24
+- Commit: `d5eccfb`, deployed to `dev`
+- Command: `databricks bundle run quality_checks -t dev --profile <profile>`
+- Result: 26,119 of 26,119 values match
+
+Each manual query is written from the decision records ([0007](../../docs/decisions/0007-revenue-and-order-rules.md), [0016](../../docs/decisions/0016-other-kpi-rules.md)) and reads silver, never gold and never the metric view ([kpis_against_sql.py](kpis_against_sql.py)). Counts match exactly, money to the cent, rates and averages to 4 decimals. The slices are the total, the month with most orders (November 2017) and one customer state (Rio de Janeiro). Repeat customers has no month: it needs the whole history.
+
+| KPI | Slice | Metric view | Manual query | Match |
+| --- | --- | --- | --- | --- |
+| product_revenue | total | 13,494,400.74 | 13,494,400.74 | yes |
+| freight_revenue | total | 2,241,126.29 | 2,241,126.29 | yes |
+| orders | total | 98,207 | 98,207 | yes |
+| average_order_value | total | 137.4077 | 137.4077 | yes |
+| items_per_order | total | 1.1415 | 1.1415 | yes |
+| delivery_time | total | 10.2175 | 10.2175 | yes |
+| on_time_delivery_rate | total | 0.9323 | 0.9323 | yes |
+| average_review_score | total | 4.0864 | 4.0864 | yes |
+| cancellation_rate | total | 0.0124 | 0.0124 | yes |
+| repeat_customer_rate | total | 0.0217 | 0.0217 | yes |
+| product_revenue | 2017-11-01 | 1,003,862.14 | 1,003,862.14 | yes |
+| freight_revenue | 2017-11-01 | 168,329.54 | 168,329.54 | yes |
+| orders | 2017-11-01 | 7,423 | 7,423 | yes |
+| average_order_value | 2017-11-01 | 135.2367 | 135.2367 | yes |
+| items_per_order | 2017-11-01 | 1.1621 | 1.1621 | yes |
+| delivery_time | 2017-11-01 | 12.6987 | 12.6987 | yes |
+| on_time_delivery_rate | 2017-11-01 | 0.8760 | 0.8760 | yes |
+| average_review_score | 2017-11-01 | 3.9107 | 3.9107 | yes |
+| cancellation_rate | 2017-11-01 | 0.0160 | 0.0160 | yes |
+| product_revenue | RJ | 1,811,623.42 | 1,811,623.42 | yes |
+| freight_revenue | RJ | 304,044.14 | 304,044.14 | yes |
+| orders | RJ | 12,698 | 12,698 | yes |
+| average_order_value | RJ | 142.6700 | 142.6700 | yes |
+| items_per_order | RJ | 1.1426 | 1.1426 | yes |
+| delivery_time | RJ | 12.0416 | 12.0416 | yes |
+| on_time_delivery_rate | RJ | 0.8789 | 0.8789 | yes |
+| average_review_score | RJ | 3.8774 | 3.8774 | yes |
+| cancellation_rate | RJ | 0.0120 | 0.0120 | yes |
+| repeat_customer_rate | RJ | 0.0247 | 0.0247 | yes |
+
+The same comparison for every group of every dimension: each month, state, payment type, category and seller. An order without items, such as most canceled ones, is in the group `no items`.
+
+| Metric view | Dimension | Groups | Values compared | Values that match |
+| --- | --- | --- | --- | --- |
+| sales | total | 1 | 8 | 8 |
+| sales | order_month | 25 | 200 | 200 |
+| sales | customer_state | 27 | 216 | 216 |
+| sales | payment_type | 6 | 48 | 48 |
+| sales | category | 75 | 600 | 600 |
+| sales | seller_state | 24 | 192 | 192 |
+| sales | seller | 3,096 | 24,768 | 24,768 |
+| cancellations | total | 1 | 1 | 1 |
+| cancellations | order_month | 25 | 25 | 25 |
+| cancellations | customer_state | 27 | 27 | 27 |
+| cancellations | payment_type | 6 | 6 | 6 |
+| customers | total | 1 | 1 | 1 |
+| customers | customer_state | 27 | 27 | 27 |
+
 ## Silver and gold against the CSV files
 
 - Date: 2026-12-24
-- Commit: `a901541`, deployed to `dev`
+- Commit: `d5eccfb`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 41 of 41 checks match
 
