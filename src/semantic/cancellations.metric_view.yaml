@@ -1,5 +1,6 @@
 version: 1.1
-# Apart from sales because it has no category and no seller: 62% of canceled and unavailable orders have no items (decision 0016).
+# Kept separate from the sales view because it has no category and no seller:
+# 62% of canceled and unavailable orders have no items (decision 0016).
 comment: >-
   Official cancellation rate. It covers every order, whatever its status.
   It has no category and no seller, because most canceled and unavailable orders have no items.

@@ -92,14 +92,16 @@ measures:
     expr: try_divide(MEASURE(product_revenue), MEASURE(orders))
     display_name: Average order value
     comment: >-
-      Product revenue divided by orders, in BRL, without freight. By category or seller, it uses only the items of that group
-      and the orders that have them.
+      Product revenue divided by orders, in BRL, without freight. By category, seller or seller state, it uses only the items
+      of that group and the orders that have them.
     synonyms: [AOV, average ticket, average basket value]
     format: {type: currency, currency_code: BRL, decimal_places: {type: exact, places: 2}}
   - name: items_per_order
     expr: try_divide(COUNT(order_item_id) FILTER (WHERE is_sale), MEASURE(orders))
     display_name: Items per order
-    comment: Items in sales divided by orders. By category or seller, it uses only the items of that group and the orders that have them.
+    comment: >-
+      Items in sales divided by orders. By category, seller or seller state, it uses only the items of that group
+      and the orders that have them.
     synonyms: [basket size, units per order, items per basket]
     format: {type: number, decimal_places: {type: exact, places: 2}}
   # The source has one row per item. In these three, partition takes one value per order first, so an order with

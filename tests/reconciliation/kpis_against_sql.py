@@ -92,7 +92,7 @@ def manual_customers(dimension):
     return f"""
 WITH people AS (
   SELECT c.customer_unique_id, 'total' AS total,
-    max_by(c.customer_state, o.order_purchase_timestamp) AS customer_state,
+    max_by(c.customer_state, struct(o.order_purchase_timestamp, o.order_id)) AS customer_state,
     count(DISTINCT to_date(o.order_purchase_timestamp)) AS days
   FROM {SILVER}.orders AS o JOIN {SILVER}.customers AS c ON c.customer_id = o.customer_id
   WHERE o.order_status NOT IN ('canceled', 'unavailable')
@@ -136,7 +136,9 @@ chosen, coverage, failed = [], [], []
 for (view, kpis, dimension, _), left, right in zip(comparisons, official, manual):
     empty = [None] * len(kpis)
     equal = 0
-    for slice_ in sorted(left.keys() | right.keys()):
+    # A chosen slice that is missing on both sides counts as different.
+    expected = {slice_ for name, slice_ in SLICES if name == dimension}
+    for slice_ in sorted(left.keys() | right.keys() | expected):
         for kpi, a, b in zip(kpis, left.get(slice_, empty), right.get(slice_, empty)):
             match = slice_ in left and slice_ in right and same(kpi, a, b)
             equal += match
