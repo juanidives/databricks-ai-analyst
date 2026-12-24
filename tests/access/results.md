@@ -3,7 +3,7 @@
 Evidence for decision 0017: what each role sees in gold.
 
 - Date: 2026-12-24
-- Commit: `dda3fc3`, deployed to `dev`
+- Commit: `adfe1fe`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 42 of 42 checks match
 
