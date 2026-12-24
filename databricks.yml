@@ -26,6 +26,8 @@ variables:
     description: Star schema
   semantic_schema:
     description: Metric views
+  access_schema:
+    description: Access list, and the functions that filter and mask
 
 targets:
   # No development mode: it would add the user name to every schema name.
@@ -36,6 +38,7 @@ targets:
       silver_schema: dev_silver
       gold_schema: dev_gold
       semantic_schema: dev_semantic
+      access_schema: dev_access
     # The raw files are uploaded once and read by both targets, so only dev owns them (decision 0015).
     resources:
       schemas:
@@ -65,3 +68,4 @@ targets:
       silver_schema: prd_silver
       gold_schema: prd_gold
       semantic_schema: prd_semantic
+      access_schema: prd_access

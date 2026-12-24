@@ -1,7 +1,7 @@
 CREATE OR REFRESH MATERIALIZED VIEW ${silver_schema}.orders (
   -- A row without its keys cannot be counted or joined.
   CONSTRAINT has_keys EXPECT (order_id IS NOT NULL AND customer_id IS NOT NULL) ON VIOLATION FAIL UPDATE,
-  -- The purchase date gives the month of every KPI.
+  -- The purchase date gives the month of the KPIs and the purchase days of repeat customers.
   CONSTRAINT has_purchase_time EXPECT (order_purchase_timestamp IS NOT NULL) ON VIOLATION FAIL UPDATE,
   -- A new status would count as a sale without anyone deciding it (decision 0007), so the pipeline stops.
   CONSTRAINT known_status EXPECT (order_status IN (

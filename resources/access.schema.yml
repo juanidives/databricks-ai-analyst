@@ -1,0 +1,6 @@
+resources:
+  schemas:
+    access:
+      catalog_name: ${var.catalog}
+      name: ${var.access_schema}
+      comment: Who sees which customer state. Holds e-mails, so it is never shared
