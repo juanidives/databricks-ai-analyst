@@ -5,7 +5,7 @@ targets:
       jobs:
         access_checks:
           name: access_checks_${bundle.target}
-          description: Reads gold as a manager, as the Board and as a stranger. It changes the access of the person who runs it and then puts it back.
+          description: Reads gold and the metric views as a manager, as the Board and as a stranger. It changes the access of the person who runs it and then puts it back.
           tasks:
             - task_key: check_access
               environment_key: default
