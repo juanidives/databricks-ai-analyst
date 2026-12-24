@@ -40,6 +40,19 @@ def set_access(rows):
                   {"role": role, "state": state})
 
 
+def my_access():
+    return sorted(query(f"SELECT role, coalesce(customer_state, '') FROM {ACCESS}.user_access "
+                        "WHERE user_email = current_user()"))
+
+
+def refused(role, state):
+    try:
+        set_access([(role, state)])
+    except Exception as error:
+        return "valid_role" in str(error)
+    return False
+
+
 def rows_by_state():
     return {table: dict(query(f"SELECT customer_state, count(*) FROM {GOLD}.{table} GROUP BY customer_state"))
             for table in FILTERED}
@@ -63,8 +76,8 @@ def broken_links():
     return value(f"SELECT count(*) FROM {GOLD}.fct_orders LEFT ANTI JOIN {GOLD}.dim_customer USING (customer_id)")
 
 
-before = query(f"SELECT role, customer_state FROM {ACCESS}.user_access WHERE user_email = current_user()")
-if ("technical", None) not in before:
+before = my_access()
+if ("technical", "") not in before:
     sys.exit("Run the access_rules job first: this test starts from the technical role")
 
 try:
@@ -104,14 +117,16 @@ try:
     seen = rows_by_state()
     for table in FILTERED:
         check(f"not in the list: rows of {table}", 0, sum(seen[table].values()))
-finally:
-    set_access(before)
 
-check("access put back as it was", len(before),
-      value(f"SELECT count(*) FROM {ACCESS}.user_access WHERE user_email = current_user()"))
-check("customer postal code or city columns in silver and gold", 0, value(
+    mistakes = [("Manager", "RJ"), ("manager", None), ("board", "RJ")]
+    check("typing mistakes refused by the list", len(mistakes), sum(refused(*mistake) for mistake in mistakes))
+finally:
+    set_access([(role, state or None) for role, state in before])
+
+check("access put back as it was", len(before), sum(row in before for row in my_access()))
+check("postal code, city or review text of a customer in silver and gold", 0, value(
     f"SELECT count(*) FROM information_schema.columns WHERE table_schema IN ('{SILVER}', '{GOLD}') "
-    "AND column_name IN ('customer_zip_code_prefix', 'customer_city')"))
+    "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
 # The owner needs no permission, so any line here is someone else.
 me = value("SELECT current_user()")
 objects = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
@@ -121,6 +136,11 @@ for schema in ("landing", BRONZE, SILVER, GOLD, ACCESS):
                 query(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'")]
 check("permissions to read below the metric views, given to others", 0,
       sum(row[0] != me and not row[1].startswith("USE") for name in objects for row in query(f"SHOW GRANTS ON {name}")))
+# With permission to run mask_code, anyone could mask the public Olist codes and match them with gold.
+functions = [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
+check("permissions on the access schema and its functions, given to others", 0,
+      sum(row[0] != me and row[1] != "USE CATALOG"
+          for name in [f"SCHEMA {ACCESS}", *functions] for row in query(f"SHOW GRANTS ON {name}")))
 
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:

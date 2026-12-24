@@ -21,6 +21,14 @@ CREATE TABLE IF NOT EXISTS {ACCESS}.user_access (
 COMMENT 'Who sees which customer state. A person who is not here sees no customer data.'
 """)
 
+# A typing mistake must not open more than intended: a board row with a state would show every state.
+if "delta.constraints.valid_role" not in {row.key for row in spark.sql(f"SHOW TBLPROPERTIES {ACCESS}.user_access").collect()}:
+    spark.sql(f"""
+    ALTER TABLE {ACCESS}.user_access ADD CONSTRAINT valid_role CHECK (
+      (role = 'manager' AND customer_state IS NOT NULL) OR (role IN ('board', 'technical') AND customer_state IS NULL)
+    )
+    """)
+
 # The key never leaves this table. Without it, anyone could rebuild the masked codes from the public Olist files.
 spark.sql(f"""
 CREATE TABLE IF NOT EXISTS {ACCESS}.mask_key (key STRING NOT NULL COMMENT 'Secret text mixed into every masked code')
@@ -29,7 +37,7 @@ COMMENT 'One row. Changing it changes every masked code.'
 if spark.table(f"{ACCESS}.mask_key").isEmpty():
     spark.createDataFrame([(secrets.token_hex(32),)], "key STRING").write.mode("append").saveAsTable(f"{ACCESS}.mask_key")
 
-# Whoever runs this job runs the pipeline too, and a refresh saves only what that person may see.
+# Whoever runs this job also runs the checks of gold, which need every state and the original codes.
 spark.sql(f"""
 MERGE INTO {ACCESS}.user_access AS a
 USING (SELECT current_user() AS user_email, 'technical' AS role) AS me
