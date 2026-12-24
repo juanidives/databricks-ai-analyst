@@ -51,6 +51,7 @@ databricks-ai-analyst/               public repository
 │       └── check-release/           G3 checklist
 ├── resources/                       one YAML file per Databricks resource
 ├── src/
+│   ├── access/                      access list, filter and mask (decision 0017)
 │   ├── olist_etl/
 │   │   ├── transformations/         pipeline SQL, one file per table
 │   │   └── explorations/            data profile, kept out of production
@@ -60,7 +61,9 @@ databricks-ai-analyst/               public repository
 ├── evaluation/
 │   ├── questions.yaml               questions, phrasings, set and SQL answer key
 │   └── results/                     score of each round
-├── tests/reconciliation/            gold against CSV, KPI against manual SQL
+├── tests/
+│   ├── access/                      what each role sees
+│   └── reconciliation/              gold against CSV, KPI against manual SQL
 ├── agent/                           phase 3: agentbricks init project, own environment
 ├── scripts/
 │   ├── prebuild.py                  assembles the Genie JSON with the round's questions
@@ -94,6 +97,7 @@ Dev and prod are two bundle targets in the same Free Edition workspace, separate
 | Silver | `dev_silver` | `prd_silver` | Clean, typed data |
 | Gold | `dev_gold` | `prd_gold` | Star schema |
 | Semantic | `dev_semantic` | `prd_semantic` | Metric views |
+| Access | `dev_access` | `prd_access` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
 
 All schemas live in the default Free Edition catalog.
 
