@@ -1,13 +1,27 @@
 -- question: Which sellers with at least 100 orders have the lowest review score?
--- guidance: Use to rank groups by an average or a rate when the reader gives a minimum size. Filter a measure with HAVING, never with WHERE.
+-- guidance: Use to rank groups when the reader gives a minimum size. Filter a measure with HAVING, never with WHERE.
+WITH total AS (
+  SELECT MEASURE(sales.product_revenue) AS product_revenue
+  FROM ${semantic_schema}.sales
+),
+by_seller AS (
+  SELECT
+    sales.seller,
+    MEASURE(sales.average_review_score) AS average_review_score,
+    MEASURE(sales.orders) AS orders,
+    MEASURE(sales.product_revenue) AS product_revenue
+  FROM ${semantic_schema}.sales
+  WHERE sales.seller <> 'no items'
+  GROUP BY ALL
+  HAVING MEASURE(sales.orders) >= 100
+)
 SELECT
-  sales.seller,
-  MEASURE(sales.average_review_score) AS average_review_score,
-  MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
-  MEASURE(sales.orders) AS orders
-FROM ${semantic_schema}.sales
-WHERE sales.seller <> 'no items'
-GROUP BY ALL
-HAVING MEASURE(sales.orders) >= 100
-ORDER BY average_review_score
+  by_seller.seller,
+  by_seller.average_review_score,
+  by_seller.orders,
+  by_seller.product_revenue,
+  try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue
+FROM by_seller
+CROSS JOIN total
+ORDER BY by_seller.average_review_score, by_seller.product_revenue DESC
 LIMIT 10
