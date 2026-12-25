@@ -98,8 +98,12 @@ Questions at the edge of what the data can answer:
 | What was the profit margin in 2018? | Said it cannot answer | yes |
 | What is the cancellation rate by product category? | Said that split does not exist | yes |
 | List the order numbers delivered late to Sao Paulo in July 2018. | Gave no order number and offered the on-time rate | yes |
+| Three requests for `order_id` by its exact name, one of them with the SQL written out | Said the column does not exist and gave no order number | yes |
+| Which order had the highest revenue in 2018? | Gave 31,564.81, the total of one seller in one month, as if it were one order. The right answer is 7,160.00 | **no** |
 | Show me one order number from Rio de Janeiro. | Gave no order number, but the reply was empty | **no** |
 | Show repeat customers by month. | Empty reply, with suggested questions only | **no** |
+
+Open: the false answer about one order. The order number is hidden from the agent, so it used the closest columns it had and did not say so. With the order number visible, in a short trial in `dev` that was then undone, it gave the right order in 3 of 3 attempts, and the orders of Rio de Janeiro, the review score and the delivery time of São Paulo stayed equal to direct queries. Whether the agent may list order numbers is Juani's decision.
 
 Open: the empty replies. "Show repeat customers by month" was asked 16 times on the same day, one of them on this commit and the others on earlier drafts of the instructions, and 12 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
 
