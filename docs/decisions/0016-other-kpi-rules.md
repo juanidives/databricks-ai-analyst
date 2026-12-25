@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-08, after the data profile. The section "Details" was drafted by the project manager and is approved when Juani merges it. Three details were added on 2026-12-25, after the metric views were built: the display of delivery time, the group `no items` and the state of a person. Completes decision 0007 and answers G1 questions 1 and 2.
+Decided by Juani, 2026-12-08, after the data profile. The section "Details" was drafted by the project manager and is approved when Juani merges it. Three details were added on 2026-12-25, after the metric views were built: the display of delivery time, the group `no items` and the state of a person in repeat customers. Completes decision 0007 and answers G1 questions 1 and 2.
 
 ## Context
 
@@ -39,7 +39,7 @@ An order with two sellers counts once for each of them, and once in the total. T
 - The latest review is the one with the latest `review_answer_timestamp`. No order has a tie.
 - The review score covers every order with a review, whatever its status: a customer who did not get the product also has an opinion. Canceled and unavailable orders average 1.66; without them the score would be 4.12 instead of 4.09.
 - By category, seller or seller state, items per order and average order value use only the items of that group, divided by the orders that have them. An order without items goes to a group called `no items`. In that group, product revenue, freight revenue and average order value are empty, and items per order is 0.
-- A person is a `customer_unique_id` and counts in the state they are from. The files have no home address, only the customer state of each order. 94,953 of the 94,990 people have the same state in all their sales. The other 37 count in the state of their latest sale, the most recent one known. If two latest sales ever share a second and have different states, the `order_id` that comes last in alphabetical order wins. Today there is no such case ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25).
+- A person is a `customer_unique_id`. For repeat customers, each person counts once, in the state they are from. Every other KPI uses the state of each order. The files have no home address, only the location given with each order. 94,953 of the 94,990 people have the same state in all their sales. The other 37 count in the state of their latest sale, the most recent one known. If two latest sales ever share a second and have different states, the `order_id` that comes last in alphabetical order wins. Today there is no such case ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25).
 - When two payment types tie, the first in alphabetical order wins. An order without payment is `unknown`, and so is a product without category.
 - Every month stays in the totals. Comparisons over time use January 2017 to August 2018, the months with continuous orders.
 

@@ -132,7 +132,7 @@ Two sales in the same second are most likely one checkout that Olist records as 
 
 In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common; the other 254 share one, so a split by seller does not explain every case.
 
-The files have no home address, only the customer state of each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, 2026-12-25). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
+The files have no home address, only the location given with each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, 2026-12-25). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
 
 ## Customer data (`08_customer_data.sql`)
 
