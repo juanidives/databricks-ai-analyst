@@ -120,6 +120,18 @@ With the latest review of each order, the score is 4.1162 for sales and 1.6633 f
 
 Added on 2026-12-25: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
 
+Two sales in the same second are most likely one checkout that Olist records as several orders. The files have no cart number to prove it, but the sales of a person less than a minute apart look like one purchase (`10_split_purchases.sql`, 2026-12-25):
+
+| Time since the person's previous sale | Pairs of sales | Same payment type | Approved within a minute of each other | Share a seller |
+| --- | --- | --- | --- | --- |
+| Same second | 283 | 283 | 226 | 118 |
+| 1 to 59 seconds | 475 | 475 | 388 | 136 |
+| 1 to 9 minutes | 62 | 61 | 26 | 41 |
+| 10 minutes to 24 hours | 145 | 135 | 17 | 81 |
+| More than 24 hours | 2,252 | 1,834 | 1 | 556 |
+
+In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common.
+
 ## Customer data (`08_customer_data.sql`)
 
 Added on 2026-12-24, for decision 0017.
