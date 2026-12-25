@@ -53,7 +53,7 @@ The purchases of a person are counted in the whole country before the filter. Th
 
 ## Consequences
 
-- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. So far only SQL is tested ([access results](../../tests/access/results.md), 2026-12-24), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
+- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. So far SQL and the metric views are tested ([access results](../../tests/access/results.md), 2026-12-24), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
 - A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), 2026-12-08). The descriptions of the gold tables say so.
 - `customer_state` is repeated in `fct_orders` and `fct_order_items`, because the filter needs it there.
 - `dim_person` holds one row per person who bought. It is the one place where gold applies KPI definitions: what a sale is (decision 0007) and the state of the latest sale (decision 0016). After the filter it would be too late to apply them.

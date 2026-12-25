@@ -92,11 +92,13 @@ Show the English wording, then hand the decisions to the project manager for dec
 - Repeat customers reads `dim_person`, which counts each person before the access filter.
 - Extend `access_checks` with the metric views: a manager and the Board get the same number for the same state.
 - No materialization of a metric view: Databricks does not support it over tables with a row filter.
-- One metric view per grain when a single one would count something twice.
-- Only dimensions that are valid for the KPI.
+- One metric view per set of valid dimensions (decision 0016). A KPI then cannot be asked by a dimension where it is not valid: the column does not exist.
+- By category, seller or seller state, each order counts once in each group. A median or a mean over item rows gives a wrong number without any error: use a measure with `partition: {include: [order_id], outer_aggregate: ...}`.
+- Divide with `try_divide`. A person without access sees no rows, and a division by zero would give them an error instead of an empty answer.
 - The manual query of each KPI is written from the decision record and reads silver, never gold and never the metric view. That is what makes it a test.
-- Compare the total, one month and one customer state. Counts match exactly, money to the cent, and rates and averages to 4 decimals.
+- Compare every group of every dimension, and show the total, one month and one customer state in the results. Counts match exactly, money to the cent, and rates and averages to 4 decimals.
 - Save the result in `tests/reconciliation/results.md`: date, commit, KPI, slice, metric view value, manual value, match. The verifier cannot run SQL; this file is its evidence. Run it again after any change in `src/olist_etl/transformations/` or `src/semantic/`.
+- After a change in `src/semantic/`, run `metric_views`, then `quality_checks`, then `access_checks`.
 - A mismatch is never fixed by changing the manual query until the cause is known and written down.
 
 ### 7. Genie Agent
