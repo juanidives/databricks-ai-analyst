@@ -1,0 +1,135 @@
+version: 1.1
+comment: >-
+  Official KPIs of sales, delivery and reviews, in Brazilian reais (BRL).
+  A sale is an order that is not canceled or unavailable.
+  An order with items of two categories, sellers or seller states counts once in each of them and once in the total,
+  so take the total from the measure and never from the sum of the groups.
+
+# Orders come first, so a sale without items still counts as an order.
+source: |-
+  SELECT
+    o.order_id,
+    o.order_status,
+    o.order_status NOT IN ('canceled', 'unavailable') AS is_sale,
+    o.purchase_date,
+    o.customer_state,
+    o.main_payment_type,
+    o.delivery_days,
+    o.days_late,
+    o.review_score,
+    i.order_item_id,
+    i.price,
+    i.freight_value,
+    coalesce(p.category, 'no items') AS category,
+    coalesce(i.seller_id, 'no items') AS seller_id,
+    coalesce(s.seller_state, 'no items') AS seller_state
+  FROM ${gold_schema}.fct_orders AS o
+  LEFT JOIN ${gold_schema}.fct_order_items AS i ON i.order_id = o.order_id
+  LEFT JOIN ${gold_schema}.dim_product AS p ON p.product_id = i.product_id
+  LEFT JOIN ${gold_schema}.dim_seller AS s ON s.seller_id = i.seller_id
+
+dimensions:
+  - name: order_month
+    expr: CAST(date_trunc('MONTH', purchase_date) AS DATE)
+    display_name: Order month
+    comment: >-
+      First day of the month of the purchase. Orders are continuous from January 2017 to August 2018:
+      compare months only inside that period.
+    synonyms: [month, purchase month, period]
+  - name: customer_state
+    expr: customer_state
+    display_name: Customer state
+    comment: Brazilian state of the customer, two letters (SP is São Paulo). Each person sees only the states they have access to.
+    synonyms: [state, market, customer region]
+  - name: payment_type
+    expr: main_payment_type
+    display_name: Payment type
+    comment: Payment type with the highest amount paid in the order. unknown when the order has no payment.
+    synonyms: [payment method, form of payment]
+  - name: category
+    expr: category
+    display_name: Product category
+    comment: Product category in English, for example health_beauty. unknown when the product has no category, no items when the order has no items.
+    synonyms: [product category, department]
+  - name: seller_state
+    expr: seller_state
+    display_name: Seller state
+    comment: Brazilian state of the seller, two letters. Not the state of the customer. no items when the order has no items.
+    synonyms: [seller region, origin state]
+  - name: seller
+    expr: seller_id
+    display_name: Seller
+    comment: Seller code. Olist does not publish the name. no items when the order has no items.
+    synonyms: [seller code, merchant, vendor]
+  # The three measures with a partition need it, to count each order once.
+  - name: order_id
+    expr: order_id
+    display_name: Order number
+    comment: Order number. Use it only to list single orders.
+    synonyms: [order code]
+
+measures:
+  - name: product_revenue
+    expr: SUM(price) FILTER (WHERE is_sale)
+    display_name: Product revenue
+    comment: Sum of item prices in sales, in BRL. Freight is not included. Canceled and unavailable orders do not count.
+    synonyms: [revenue, sales, sales value, turnover, gross sales]
+    format: {type: currency, currency_code: BRL, decimal_places: {type: exact, places: 2}}
+  - name: freight_revenue
+    expr: SUM(freight_value) FILTER (WHERE is_sale)
+    display_name: Freight revenue
+    comment: Sum of item freight in sales, in BRL. A separate KPI, never part of product revenue.
+    synonyms: [freight, shipping revenue, shipping cost, delivery fee]
+    format: {type: currency, currency_code: BRL, decimal_places: {type: exact, places: 2}}
+  - name: orders
+    expr: COUNT(DISTINCT order_id) FILTER (WHERE is_sale)
+    display_name: Orders
+    comment: Number of different sales. Canceled and unavailable orders do not count; orders on their way do.
+    synonyms: [number of orders, order count, sales count, number of sales]
+    format: {type: number, decimal_places: {type: exact, places: 0}}
+  # try_divide: a month with only canceled orders has no sales, and a division by zero would stop the query.
+  - name: average_order_value
+    expr: try_divide(MEASURE(product_revenue), MEASURE(orders))
+    display_name: Average order value
+    comment: >-
+      Product revenue divided by orders, in BRL, without freight. By category, seller or seller state, it uses only the items
+      of that group and the orders that have them.
+    synonyms: [AOV, average ticket, average basket value]
+    format: {type: currency, currency_code: BRL, decimal_places: {type: exact, places: 2}}
+  - name: items_per_order
+    expr: try_divide(COUNT(order_item_id) FILTER (WHERE is_sale), MEASURE(orders))
+    display_name: Items per order
+    comment: >-
+      Items in sales divided by orders. By category, seller or seller state, it uses only the items of that group
+      and the orders that have them.
+    synonyms: [basket size, units per order, items per basket]
+    format: {type: number, decimal_places: {type: exact, places: 2}}
+  # The source has one row per item. In these three, partition takes one value per order first, so an order with
+  # three items does not weigh three times.
+  - name: delivery_time
+    expr: ANY_VALUE(delivery_days) FILTER (WHERE order_status = 'delivered')
+    partition: {include: [order_id], outer_aggregate: MEDIAN}
+    display_name: Delivery time (days)
+    comment: >-
+      Median days from purchase to delivery, over delivered orders with a delivery date. Half of the orders arrive in this time or less.
+      It is the median and not the mean, because a few orders took up to 210 days.
+    synonyms: [median delivery time, days to deliver, lead time, shipping time]
+    format: {type: number, decimal_places: {type: exact, places: 2}}
+  - name: on_time_delivery_rate
+    expr: ANY_VALUE(CAST(days_late <= 0 AS INT)) FILTER (WHERE order_status = 'delivered')
+    partition: {include: [order_id], outer_aggregate: AVG}
+    display_name: On-time delivery
+    comment: >-
+      Share of delivered orders that arrived on or before the promised day, with no tolerance, from 0 to 1.
+      It compares days, not times. Orders without a delivery date do not count.
+    synonyms: [on-time rate, delivered on time, OTD, punctuality]
+    format: {type: percentage, decimal_places: {type: exact, places: 2}}
+  - name: average_review_score
+    expr: ANY_VALUE(review_score)
+    partition: {include: [order_id], outer_aggregate: AVG}
+    display_name: Average review score
+    comment: >-
+      Mean score from 1 (worst) to 5 (best), with one score per order: the latest review.
+      It covers every order with a review, canceled and unavailable orders included.
+    synonyms: [review score, rating, customer satisfaction, average rating]
+    format: {type: number, decimal_places: {type: exact, places: 2}}

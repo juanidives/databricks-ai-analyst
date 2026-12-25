@@ -2,7 +2,8 @@ resources:
   jobs:
     quality_checks:
       name: quality_checks_${bundle.target}
-      description: Compares the tables with the original CSV files. Fails when a line does not match.
+      description: Compares the tables with the original CSV files, and the KPIs with manual queries. Fails when a line does not match.
+      # The two tasks do not depend on each other, so they run at the same time.
       tasks:
         - task_key: gold_against_csv
           environment_key: default
@@ -12,6 +13,13 @@ resources:
               - /Volumes/${var.catalog}/landing/olist
               - ${var.catalog}.${var.silver_schema}
               - ${var.catalog}.${var.gold_schema}
+        - task_key: kpis_against_sql
+          environment_key: default
+          spark_python_task:
+            python_file: ../tests/reconciliation/kpis_against_sql.py
+            parameters:
+              - ${var.catalog}.${var.silver_schema}
+              - ${var.catalog}.${var.semantic_schema}
       environments:
         - environment_key: default
           spec:

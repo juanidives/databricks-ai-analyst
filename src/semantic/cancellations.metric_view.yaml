@@ -1,0 +1,37 @@
+version: 1.1
+# Kept separate from the sales view because it has no category and no seller:
+# 62% of canceled and unavailable orders have no items (decision 0016).
+comment: >-
+  Official cancellation rate. It covers every order, whatever its status.
+  It has no category and no seller, because most canceled and unavailable orders have no items.
+source: ${gold_schema}.fct_orders
+
+dimensions:
+  - name: order_month
+    expr: CAST(date_trunc('MONTH', purchase_date) AS DATE)
+    display_name: Order month
+    comment: >-
+      First day of the month of the purchase, not of the cancellation. Orders are continuous from January 2017 to August 2018:
+      compare months only inside that period.
+    synonyms: [month, purchase month, period]
+  - name: customer_state
+    expr: customer_state
+    display_name: Customer state
+    comment: Brazilian state of the customer, two letters (SP is São Paulo). Each person sees only the states they have access to.
+    synonyms: [state, market, customer region]
+  - name: payment_type
+    expr: main_payment_type
+    display_name: Payment type
+    comment: Payment type with the highest amount paid in the order. unknown when the order has no payment.
+    synonyms: [payment method, form of payment]
+
+measures:
+  # try_divide: a person without access to any state sees no orders, and a division by zero would stop the query.
+  - name: cancellation_rate
+    expr: try_divide(COUNT(*) FILTER (WHERE order_status IN ('canceled', 'unavailable')), COUNT(*))
+    display_name: Cancellation rate
+    comment: >-
+      Orders with status canceled or unavailable, divided by all orders, whatever their status, from 0 to 1.
+      In both cases the customer did not get the product.
+    synonyms: [canceled orders rate, share of canceled orders, cancelation rate, lost orders rate]
+    format: {type: percentage, decimal_places: {type: exact, places: 2}}
