@@ -122,6 +122,10 @@
       "Read(~/.git-credentials)"
     ],
     "ask": [
+      "Edit(./databricks.yml)",
+      "Edit(./scripts/**)",
+      "Edit(./pyproject.toml)",
+      "Edit(./uv.lock)",
       "Edit(./scripts/hooks/**)",
       "Write(./scripts/hooks/**)",
       "Edit(./.claude/settings.json)",
