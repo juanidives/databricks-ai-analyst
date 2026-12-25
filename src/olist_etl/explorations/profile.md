@@ -118,6 +118,8 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 
 With the latest review of each order, the score is 4.1162 for sales and 1.6633 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
 
+Added on 2026-12-25: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
+
 ## Customer data (`08_customer_data.sql`)
 
 Added on 2026-12-24, for decision 0017.
