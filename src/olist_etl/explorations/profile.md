@@ -162,3 +162,12 @@ Added on 2026-12-25, for G1 question 5. How many answers of the agent would rest
 | Seller and month | 16,308 | 5,520 | 11,280 | 69.2% | 21.3% |
 
 The smallest state has 44 customers. The orders without items count as one category.
+
+Few customers does not mean few sales (`13_small_sellers.sql`, 2026-12-25). Sales only, all the period:
+
+| Sellers with | Sellers | Product revenue | Share of revenue | Highest revenue of one seller | Its place among 3,053 | Above the median seller |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fewer than 5 customers | 1,272 | 553,207.50 | 4.1% | 24,075.00 | 106 | 148 |
+| 5 customers or more | 1,781 | 12,941,193.24 | 95.9% | 229,237.63 | 1 | 1,378 |
+
+The seller in place 106 has 4 orders from 4 customers. Of the 1,272 sellers with fewer than 5 customers, 1,270 also have fewer than 5 orders; no other seller does.
