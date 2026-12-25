@@ -5,7 +5,8 @@ bundle:
 include:
   - resources/*.yml
 
-# Assembles the Genie Agent before every validate and deploy, so an old version is never deployed.
+# Assembles the Genie Agent, so an old version is never deployed. It runs on your machine every time the CLI loads
+# this bundle, not only on validate and deploy: read the changes of an unknown branch before any command.
 experimental:
   scripts:
     preinit: uv run --locked python scripts/prebuild.py

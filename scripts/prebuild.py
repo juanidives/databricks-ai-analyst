@@ -1,6 +1,6 @@
 """Assemble the Genie Agent from src/genie/sales_analyst into one JSON file per target, in build/.
 
-The bundle runs it before every validate and deploy, so the agent in Databricks is always the one in the repository.
+The bundle runs it every time it is loaded, so the agent in Databricks is always the one in the repository.
 The JSON cannot hold bundle variables, so the schema names are read from databricks.yml and written here.
 """
 import hashlib

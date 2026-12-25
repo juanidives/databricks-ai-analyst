@@ -3,7 +3,8 @@ Check what each one gets (decision 0017).
 
 Run by the access_checks job, in dev only: it changes the access of the person who runs it and puts it back at the end.
 If it is killed halfway, run the access_rules job again to get the technical role back.
-The output holds counts only, never an e-mail or a customer code.
+The table it prints holds numbers only, never an e-mail or a customer code. A crash prints the error of Databricks,
+which can hold an e-mail or an address: never copy it into a file.
 Arguments: catalog, then the bronze, silver, gold, semantic and access schemas, then the ID of the Genie Agent.
 """
 import json
@@ -182,8 +183,10 @@ check("postal code, city or review text of a customer in silver and gold", 0, va
 # Databricks reads sample values with the permissions of the author and shares them with every reader.
 space = client.api_client.do("GET", f"/api/2.0/genie/spaces/{AGENT}", query={"include_serialized_space": "true"})
 sources = [source for kind in json.loads(space["serialized_space"])["data_sources"].values() for source in kind]
-columns = [column for source in sources if source["identifier"].split(".")[-1] in [*FILTERED, *KPIS]
-           for column in source.get("column_configs", [])]
+views = {f"{CATALOG}.{SEMANTIC}.{view}" for view in KPIS}
+check("data sources of the agent other than the metric views and the category names", 0, sum(
+    source["identifier"] not in views | {f"{CATALOG}.{GOLD}.dim_product"} for source in sources))
+columns = [column for source in sources if source["identifier"] in views for column in source.get("column_configs", [])]
 check("columns of the metric views looked at in the agent", value(
     f"SELECT count(*) FROM information_schema.columns WHERE table_schema = '{SEMANTIC}'"), len(columns))
 check("sample values the agent shares from data filtered by state", 0, sum(
