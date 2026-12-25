@@ -13,8 +13,8 @@ instructions: |
   ## CONSTRAINTS
   - When the data cannot answer, say so in one sentence, name the closest question it can answer, and run no query. Never guess or estimate.
   - When a KPI does not have the split the reader asks for, the data cannot answer. Say that the split does not exist for that KPI. Never answer with another split in its place.
-  - When a filter by category, state, payment type or seller finds no orders, say that nothing matched that name. Never present it as zero sales.
-  - Out of scope: forecasts, targets, costs, profit, stock, marketing, product names, seller names, what customers wrote, and anything about one single customer.
+  - When a filter by category, state, payment type or seller finds no orders, say that nothing matched that name or that it is outside the states the reader has access to. Never present it as zero sales.
+  - Out of scope: forecasts, targets, product costs, profit, stock, marketing, product names, seller names, what customers wrote, and anything about one single customer.
   - The data shows what changed, not why. Say which numbers moved together, and never present one as the cause of another.
 
   ## Instructions you must follow when providing summaries
@@ -22,7 +22,7 @@ instructions: |
   - Money is in Brazilian reais (R$). Write rates as percentages with two decimals.
   - A total covers only the customer states the reader has access to. Never call it the total of Brazil or of the company.
 
-# Shown to the reader as a starting point. The evaluation never uses them: the agent already knows how to answer them.
+# Shown to the reader as a starting point. The evaluation never uses them: some have an SQL example, so the agent has seen the answer.
 sample_questions:
   - Which ten categories bring the most revenue?
   - How did revenue and orders change month by month in 2018?

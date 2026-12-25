@@ -182,9 +182,13 @@ check("postal code, city or review text of a customer in silver and gold", 0, va
 # Databricks reads sample values with the permissions of the author and shares them with every reader.
 space = client.api_client.do("GET", f"/api/2.0/genie/spaces/{AGENT}", query={"include_serialized_space": "true"})
 sources = [source for kind in json.loads(space["serialized_space"])["data_sources"].values() for source in kind]
+columns = [column for source in sources if source["identifier"].split(".")[-1] in [*FILTERED, *KPIS]
+           for column in source.get("column_configs", [])]
+check("columns of the metric views looked at in the agent", value(
+    f"SELECT count(*) FROM information_schema.columns WHERE table_schema = '{SEMANTIC}'"), len(columns))
 check("sample values the agent shares from data filtered by state", 0, sum(
     any(column.get(option) for option in ("enable_format_assistance", "enable_entity_matching", "get_example_values", "build_value_dictionary"))
-    for source in sources if source["identifier"].split(".")[-1] in [*FILTERED, *KPIS] for column in source.get("column_configs", [])))
+    for column in columns))
 
 # Dev is for the data team alone, gold and metric views included. The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
