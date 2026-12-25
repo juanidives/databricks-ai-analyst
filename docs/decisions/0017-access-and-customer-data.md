@@ -53,7 +53,7 @@ The purchases of a person are counted in the whole country before the filter. Th
 
 ## Consequences
 
-- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. So far SQL and the metric views are tested ([access results](../../tests/access/results.md), 2026-12-24), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
+- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. SQL, the metric views and the Genie Agent are tested ([access results](../../tests/access/results.md), 2026-12-25), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
 - A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), 2026-12-08). The descriptions of the gold tables say so.
 - `customer_state` is repeated in `fct_orders` and `fct_order_items`, because the filter needs it there.
 - `dim_person` holds one row per person who bought. It is the one place where gold applies KPI definitions: what a sale is (decision 0007) and the state of the latest sale (decision 0016). After the filter it would be too late to apply them.
@@ -61,5 +61,6 @@ The purchases of a person are counted in the whole country before the filter. Th
 - The `access_rules` job runs before the first pipeline update, because the gold tables need its functions.
 - The access list and the mask key are the exception to "nothing lives only in the workspace": the repository creates them empty and cannot restore them. The bundle refuses to destroy their schema. Without the list nobody sees customer data; with a new key every masked code changes.
 - Public files name the tables of the access list and of the mask key, because the code that creates them is public. This is an exception to "public files never name where secrets are kept" (decision 0001). Their content is never published.
+- The Genie Agent keeps no sample values of the metric views. Databricks reads those values with the permissions of the author and shares them with every reader ([documentation](https://docs.databricks.com/aws/en/genie-agents/tune-quality)), which would go around the filter. The agent learns the category names from `dim_product`, which has no customer data.
 - The chat app must query with the identity of the person who asks. With a shared identity the filter would have no effect.
 - A very small group, such as one state in one month and one category, can still point to one person. The minimum group size is an open question of G1, and it can only apply to the agent: gold shows order by order.

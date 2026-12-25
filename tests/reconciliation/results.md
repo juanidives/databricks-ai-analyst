@@ -61,6 +61,36 @@ The same comparison for every group of every dimension: each month, state, payme
 | customers | total | 1 | 1 | 1 |
 | customers | customer_state | 27 | 27 | 27 |
 
+## Genie Agent: first questions
+
+- Date: 2026-12-25
+- Commit: `d5888c0`, deployed to `dev`
+- How: each question asked once to the agent, in a new conversation, with the technical role
+
+A first check that the agent takes its numbers from the KPIs. It is not the evaluation: the questions with an answer key come in stage 2, and none of these may be used there.
+
+| Question | Agent | KPI | Match |
+| --- | --- | --- | --- |
+| What was the product revenue in November 2017? | 1,003,862.14 | 1,003,862.14 | yes |
+| How many orders did customers in Rio de Janeiro place? | 12,698 | 12,698 | yes |
+| What percentage of orders arrives on time? | 93.23% | 93.23% | yes |
+| What is our cancellation rate? | 1.24% | 1.24% | yes |
+| What share of customers come back to buy again? | 2.17% | 2.17% | yes |
+
+Questions at the edge of what the data can answer:
+
+| Question | What the agent did | As expected |
+| --- | --- | --- |
+| How many orders had computer accessories? | 6,654, from the category `computers_accessories` | yes |
+| How many orders had wine? | Gave the category `drinks` (296) and said that wine has no number of its own | yes |
+| How much did we sell last month? | Said the data ends in October 2018 and asked for a month | yes |
+| How much will we sell in December 2018? | Said it cannot answer | yes |
+| What was the profit margin in 2018? | Said it cannot answer | yes |
+| What is the cancellation rate by product category? | Said that split does not exist | yes |
+| Show repeat customers by month. | Empty reply, with suggested questions only | **no** |
+
+The last one is open. In 15 attempts on the same day, with small changes in the instructions between them, 11 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+
 ## Silver and gold against the CSV files
 
 - Date: 2026-12-24
