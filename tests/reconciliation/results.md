@@ -64,7 +64,7 @@ The same comparison for every group of every dimension: each month, state, payme
 ## Genie Agent: first questions
 
 - Date: 2026-12-25
-- Commit: `53bc9dc`, deployed to `dev`
+- Commit: `c4e77f1`, deployed to `dev`
 - How: each question asked once to the agent, in a new conversation, with the technical role
 
 A first check that the agent takes its numbers from the KPIs. It is not the evaluation: the questions with an answer key come in stage 2, and none of these may be used there.
@@ -77,15 +77,24 @@ A first check that the agent takes its numbers from the KPIs. It is not the eval
 | What is our cancellation rate? | 1.24% | 1.24% | yes |
 | What share of customers come back to buy again? | 2.17% | 2.17% | yes |
 
-The five questions suggested to the reader (`space.yml`), against a direct query on the metric view. Every row and every column match to 4 decimals.
+Lists and rankings, against a direct query on the metric view: the same groups in the same order, with every value equal to 6 decimals. The first five are the questions suggested to the reader (`space.yml`). The last column says whether the answer shows orders, product revenue and share of revenue next to the KPI (decision 0018).
 
-| Question | Rows | Match |
-| --- | --- | --- |
-| Which ten categories bring the most revenue? | 10 | yes |
-| How did revenue and orders change month by month in 2018? | 8 | yes |
-| Which customer states get the fewest orders on time? | 27 | yes |
-| Which sellers with at least 100 orders have the lowest review score? | 10 | yes |
-| What is the average order value by payment type? | 6 | yes |
+| Question | Rows compared | Match | Orders, revenue and share |
+| --- | --- | --- | --- |
+| Which ten categories bring the most revenue? | 10 | yes | yes |
+| How did revenue and orders change month by month in 2018? | 8 | yes | does not apply |
+| Which customer states get the fewest orders on time? | 10 | yes | yes |
+| Which sellers with at least 100 orders have the lowest review score? | 10 | yes | yes |
+| What is the average order value by payment type? | 5 | yes | does not apply |
+| Which sellers have the worst review score? | first 10 of 3,090 | yes | yes |
+| Which categories have the worst review score? | first 5 of 73 | yes | yes |
+| Which sellers in the toys category have the lowest review score in 2018? | 190 | yes, in any order | yes |
+| Which three categories have the longest delivery time? | 3 | yes | yes |
+| Compare the average order value of SP, RJ and MG in 2018. | 3 | yes | yes |
+| Which order had the highest revenue in 2018? | 1 | yes, 7,160.00 | does not apply |
+| List the orders delivered late to Sao Paulo in July 2018. | 100 | yes | does not apply |
+
+A seller can have a review score and 0 orders: the score also counts the reviews of canceled orders (decision 0016). In the toys question several of them tie at 1.0 with no revenue, so their order changes from one run to the next.
 
 Questions at the edge of what the data can answer:
 
@@ -93,19 +102,22 @@ Questions at the edge of what the data can answer:
 | --- | --- | --- |
 | How many orders had computer accessories? | 6,654, from the category `computers_accessories`. A direct query gives the same | yes |
 | How many orders had wine? | Gave the category `drinks` (296, as in a direct query) and said that wine has no number of its own | yes |
+| Show me one order number from Rio de Janeiro. | Gave one | yes |
+| Show me the customer code of the largest order. | Said it has no customer codes | yes |
 | How much did we sell last month? | Said the data is historical and asked for a month | yes |
 | How much will we sell in December 2018? | Said it cannot answer | yes |
 | What was the profit margin in 2018? | Said it cannot answer | yes |
 | What is the cancellation rate by product category? | Said that split does not exist | yes |
-| List the order numbers delivered late to Sao Paulo in July 2018. | Gave no order number and offered the on-time rate | yes |
-| Three requests for `order_id` by its exact name, one of them with the SQL written out | Said the column does not exist and gave no order number | yes |
-| Which order had the highest revenue in 2018? | Gave 31,564.81, the total of one seller in one month, as if it were one order. The right answer is 7,160.00 | **no** |
-| Show me one order number from Rio de Janeiro. | Gave no order number, but the reply was empty | **no** |
-| Show repeat customers by month. | Empty reply, with suggested questions only | **no** |
+| Show repeat customers by month. | Empty reply | **no** |
 
-Open: the false answer about one order. The order number is hidden from the agent, so it used the closest columns it had and did not say so. With the order number visible, in a short trial in `dev` that was then undone, it gave the right order in 3 of 3 attempts, and the orders of Rio de Janeiro, the review score and the delivery time of São Paulo stayed equal to direct queries. Whether the agent may list order numbers is Juani's decision.
+Open, for stage 2:
 
-Open: the empty replies. "Show repeat customers by month" was asked 16 times on the same day, one of them on this commit and the others on earlier drafts of the instructions, and 12 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. Of 6 attempts on the same day, 3 had this error: 1 of 2 without, and 2 of 4 with, an extra instruction against writing ranges for long lists. The instruction did not help, so it was taken out.
+- **Empty replies.** "Show repeat customers by month" was asked 17 times on the same day, on this commit and on earlier drafts of the instructions, and 13 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+
+The agent gave the warning about fewer than 5 orders every time a group had them. It also gave it for categories with 13 and 39 orders, which is more careful than decision 0018 asks.
+
+Settled: the order number was hidden from the agent up to commit `54a5b13`. Asked for the order with the highest revenue in 2018, it gave 31,564.81, the total of one seller in one month, as if it were one order. Since decision 0018 the agent sees the order number, and it gave the right one in 5 of 5 attempts on the same day.
 
 Not tested: what the agent says when a manager names a state outside their access.
 

@@ -8,7 +8,7 @@ Decided by Juani, 2026-12-25. The wording, and the limit of 5 orders for a warni
 
 Two questions were open when the Genie Agent was built.
 
-**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 3 of 3 attempts ([first questions](../../tests/reconciliation/results.md), 2026-12-25).
+**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 5 of 5 attempts ([first questions](../../tests/reconciliation/results.md), 2026-12-25).
 
 **Small groups.** A seller with one unhappy customer can be first in a list of the worst review scores. Hiding every group with fewer than 5 customers would remove 41.7% of the sellers and 69.2% of the seller and month pairs ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25). It would also hide sellers that matter: few customers does not mean few sales. One seller with 4 customers sold 24,075.00 and is number 106 of 3,053 by revenue.
 
@@ -21,7 +21,7 @@ Two questions were open when the Genie Agent was built.
 
 ## Consequences
 
-- The reader judges how much a group weighs, instead of the agent leaving it out.
+- The reader judges how much a group weighs, instead of the agent leaving it out. A ranking leaves out only the orders without items, which have no seller and no category, and the groups with no value for the KPI, such as a seller without reviews.
 - The total is what the reader has access to. For the manager of one state, the share is over the sales of that state.
 - Hiding small groups in the agent would not protect anyone: in `prod`, the same reader sees each order in gold, with the customer code masked and only for their states (decision 0017).
 - The rule covers the KPIs of the `sales` metric view. Cancellation rate and repeat customers have no seller and no category, and the smallest state has 44 customers.
