@@ -123,6 +123,11 @@
       "Read(~/.git-credentials)"
     ],
     "ask": [
+      "Edit(./databricks.yml)",
+      "Edit(./resources/**)",
+      "Edit(./scripts/**)",
+      "Edit(./pyproject.toml)",
+      "Edit(./uv.lock)",
       "Edit(//**/databricks-ai-analyst/databricks.yml)",
       "Edit(//**/databricks-ai-analyst/resources/**)",
       "Edit(//**/databricks-ai-analyst/scripts/**)",

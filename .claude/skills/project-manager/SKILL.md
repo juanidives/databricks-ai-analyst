@@ -50,6 +50,7 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
   - spending money;
   - approval of the question set and its answer keys, before the first benchmark round;
   - a change to a KPI rule or an approved answer key;
+  - a change to a file that can run code on Juani's computer (listed below);
   - anything that cannot be undone, including destructive Databricks commands.
 - While a gate is open, never start or offer to start the next stage, not even its tools. Do only that gate's work and the system fixes Juani asks for.
 - When a stage needs a tool that does not exist yet (see the status column in `docs/pipeline.md`), build it first. Run the `verifier` on it, then continue without waiting. List it for Juani's batch review at the next gate (decision 0002).
