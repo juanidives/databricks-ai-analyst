@@ -1,5 +1,5 @@
 -- How many answers of the agent would rest on very few customers, for each minimum group size (G1 question 5, decision 0017).
--- Read from gold with the technical role, so no state is filtered out.
+-- Read from gold with the technical role, so no state is filtered out. Parameter gold: catalog and schema of the gold tables.
 WITH sales AS (
   SELECT
     o.order_id,
@@ -8,10 +8,10 @@ WITH sales AS (
     date_trunc('MONTH', o.purchase_date) AS month,
     i.seller_id,
     p.category
-  FROM workspace.dev_gold.fct_orders AS o
-  JOIN workspace.dev_gold.dim_customer AS c ON c.customer_id = o.customer_id
-  LEFT JOIN workspace.dev_gold.fct_order_items AS i ON i.order_id = o.order_id
-  LEFT JOIN workspace.dev_gold.dim_product AS p ON p.product_id = i.product_id
+  FROM IDENTIFIER(:gold || '.fct_orders') AS o
+  JOIN IDENTIFIER(:gold || '.dim_customer') AS c ON c.customer_id = o.customer_id
+  LEFT JOIN IDENTIFIER(:gold || '.fct_order_items') AS i ON i.order_id = o.order_id
+  LEFT JOIN IDENTIFIER(:gold || '.dim_product') AS p ON p.product_id = i.product_id
   WHERE o.order_status NOT IN ('canceled', 'unavailable')
 ),
 groups AS (
