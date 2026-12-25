@@ -130,7 +130,7 @@ Two sales in the same second are most likely one checkout that Olist records as 
 | 10 minutes to 24 hours | 145 | 135 | 17 | 81 |
 | More than 24 hours | 2,252 | 1,834 | 1 | 556 |
 
-In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common.
+In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common; the other 254 share one, so a split by seller does not explain every case.
 
 ## Customer data (`08_customer_data.sql`)
 
