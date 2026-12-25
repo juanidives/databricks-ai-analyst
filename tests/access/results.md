@@ -3,9 +3,9 @@
 Evidence for decision 0017: what each role sees in gold, in the metric views and in the answers of the Genie Agent.
 
 - Date: 2026-12-25
-- Commit: `d5888c0`, deployed to `dev`
+- Commit: `53bc9dc`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
-- Result: 91 of 91 checks match
+- Result: 92 of 92 checks match
 
 [access_rules.py](access_rules.py) gives the person who runs it one role after another. Each time it reads the gold tables and the metric views, and asks the agent for the product revenue of each customer state. The expected side is what the technical role sees, already compared with the CSV files and with manual SQL in [the reconciliation results](../reconciliation/results.md). For the KPIs of one state, it is what the Board sees for that state.
 
@@ -101,6 +101,7 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | typing mistakes refused by the list | 3 | 3 | yes |
 | access put back as it was | 1 | 1 | yes |
 | postal code, city or review text of a customer in silver and gold | 0 | 0 | yes |
+| columns of the metric views looked at in the agent | 21 | 21 | yes |
 | sample values the agent shares from data filtered by state | 0 | 0 | yes |
 | permissions in dev given to anyone else | 0 | 0 | yes |
 | permissions on the agent given to anyone else than its owner and the administrators | 0 | 0 | yes |

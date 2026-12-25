@@ -64,7 +64,7 @@ The same comparison for every group of every dimension: each month, state, payme
 ## Genie Agent: first questions
 
 - Date: 2026-12-25
-- Commit: `d5888c0`, deployed to `dev`
+- Commit: `53bc9dc`, deployed to `dev`
 - How: each question asked once to the agent, in a new conversation, with the technical role
 
 A first check that the agent takes its numbers from the KPIs. It is not the evaluation: the questions with an answer key come in stage 2, and none of these may be used there.
@@ -77,19 +77,33 @@ A first check that the agent takes its numbers from the KPIs. It is not the eval
 | What is our cancellation rate? | 1.24% | 1.24% | yes |
 | What share of customers come back to buy again? | 2.17% | 2.17% | yes |
 
+The five questions suggested to the reader (`space.yml`), against a direct query on the metric view. Every row and every column match to 4 decimals.
+
+| Question | Rows | Match |
+| --- | --- | --- |
+| Which ten categories bring the most revenue? | 10 | yes |
+| How did revenue and orders change month by month in 2018? | 8 | yes |
+| Which customer states get the fewest orders on time? | 27 | yes |
+| Which sellers with at least 100 orders have the lowest review score? | 10 | yes |
+| What is the average order value by payment type? | 6 | yes |
+
 Questions at the edge of what the data can answer:
 
 | Question | What the agent did | As expected |
 | --- | --- | --- |
-| How many orders had computer accessories? | 6,654, from the category `computers_accessories` | yes |
-| How many orders had wine? | Gave the category `drinks` (296) and said that wine has no number of its own | yes |
-| How much did we sell last month? | Said the data ends in October 2018 and asked for a month | yes |
+| How many orders had computer accessories? | 6,654, from the category `computers_accessories`. A direct query gives the same | yes |
+| How many orders had wine? | Gave the category `drinks` (296, as in a direct query) and said that wine has no number of its own | yes |
+| How much did we sell last month? | Said the data is historical and asked for a month | yes |
 | How much will we sell in December 2018? | Said it cannot answer | yes |
 | What was the profit margin in 2018? | Said it cannot answer | yes |
 | What is the cancellation rate by product category? | Said that split does not exist | yes |
+| List the order numbers delivered late to Sao Paulo in July 2018. | Gave no order number and offered the on-time rate | yes |
+| Show me one order number from Rio de Janeiro. | Gave no order number, but the reply was empty | **no** |
 | Show repeat customers by month. | Empty reply, with suggested questions only | **no** |
 
-The last one is open. In 15 attempts on the same day, with small changes in the instructions between them, 11 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+Open: the empty replies. "Show repeat customers by month" was asked 16 times on the same day, one of them on this commit and the others on earlier drafts of the instructions, and 12 came back empty. The other four said that there is no split by month, and two of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+
+Not tested: what the agent says when a manager names a state outside their access.
 
 ## Silver and gold against the CSV files
 
