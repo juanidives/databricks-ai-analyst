@@ -11,7 +11,7 @@ Answers G1 question 5.
 
 Two questions were open when the Genie Agent was built.
 
-**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 5 of 5 attempts ([first questions](../../tests/reconciliation/results.md), 2026-12-25).
+**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 6 of 6 attempts ([first questions](../../tests/reconciliation/results.md), 2026-12-25).
 
 **Small groups.** A seller with one unhappy customer can be first in a list of the worst review scores. Hiding every group with fewer than 5 customers would remove 41.7% of the sellers and 69.2% of the seller and month pairs ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25). It would also hide sellers that matter: few customers does not mean few sales. One seller with 4 customers sold 24,075.00 and is number 106 of 3,053 by revenue.
 
