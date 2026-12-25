@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-08, after the data profile. The section "Details" was drafted by the project manager and is approved when Juani merges it. Completes decision 0007 and answers G1 questions 1 and 2.
+Decided by Juani, 2026-12-08, after the data profile. The section "Details" was drafted by the project manager and is approved when Juani merges it. Three details were added on 2026-12-25, after the metric views were built: the display of delivery time, the group `no items` and the tie between two latest sales. Completes decision 0007 and answers G1 questions 1 and 2.
 
 ## Context
 
@@ -35,11 +35,11 @@ An order with two sellers counts once for each of them, and once in the total. T
 
 - The month is always the month of the purchase.
 - Delivery time and on-time delivery cover orders with status `delivered` and a delivery date.
-- Delivery time is measured from the purchase time to the delivery time, so it can be a fraction of a day. On-time delivery compares days, not times.
+- Delivery time is measured from the purchase time to the delivery time, so it can be a fraction of a day. It is shown with two decimals, as a display format only: the value itself is not rounded. On-time delivery compares days, not times.
 - The latest review is the one with the latest `review_answer_timestamp`. No order has a tie.
 - The review score covers every order with a review, whatever its status: a customer who did not get the product also has an opinion. Canceled and unavailable orders average 1.66; without them the score would be 4.12 instead of 4.09.
-- By category, seller or seller state, items per order and average order value use only the items of that group, divided by the orders that have them.
-- A person is a `customer_unique_id`. For repeat customers, the state is the one of the latest sale, so each person counts once.
+- By category, seller or seller state, items per order and average order value use only the items of that group, divided by the orders that have them. An order without items goes to a group called `no items`.
+- A person is a `customer_unique_id`. For repeat customers, the state is the one of the latest sale, so each person counts once. When the latest sales of a person fall in the same second, the order number that comes last in alphabetical order wins. 260 of the 94,990 people have such a tie, always inside one state, so today the rule changes no number ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25).
 - When two payment types tie, the first in alphabetical order wins. An order without payment is `unknown`, and so is a product without category.
 - Every month stays in the totals. Comparisons over time use January 2017 to August 2018, the months with continuous orders.
 
