@@ -43,7 +43,7 @@ Answer each item with the file that proves it. An item without proof is not pass
 20. The instructions state the period of the data, the currency and what is out of scope, and tell the agent to say so instead of guessing.
 21. No SQL example redefines a KPI: it uses the measure.
 22. **B** Nothing in the configuration comes from a question held back for the final test.
-23. `tests/reconciliation/results.md` shows the answers of the agent against direct queries, in English and in Brazilian Portuguese, and names the commit of each. What failed is listed as open for stage 2, wrong sentences included. If a file in `src/genie/` changed after that commit, say which.
+23. `tests/reconciliation/results.md` shows the answers of the agent against direct queries, in English and in Brazilian Portuguese, with a smaller check in Spanish. It names the commit and the mode (Chat or Agent) of each round, and says what was not tested. What failed is listed as open for stage 2, wrong sentences included. No file in `src/genie/` changed after the last commit it names. If you cannot tell, ask the project manager.
 24. **B** Sample values are off for every metric view, and on only for columns without customer data (decision 0017).
 
 ## Access and customer data
