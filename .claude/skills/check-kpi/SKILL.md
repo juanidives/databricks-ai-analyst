@@ -43,14 +43,16 @@ Answer each item with the file that proves it. An item without proof is not pass
 20. The instructions state the period of the data, the currency and what is out of scope, and tell the agent to say so instead of guessing.
 21. No SQL example redefines a KPI: it uses the measure.
 22. **B** Nothing in the configuration comes from a question held back for the final test.
+23. `tests/reconciliation/results.md` shows the answers of the agent against direct queries, in English and in Brazilian Portuguese, and names the commit of each. What failed is listed as open for stage 2, wrong sentences included. If a file in `src/genie/` changed after that commit, say which.
+24. **B** Sample values are off for every metric view, and on only for columns without customer data (decision 0017).
 
 ## Access and customer data
 
-23. **B** `tests/access/results.md` shows that a manager gets only their states, that the Board gets the total, that a person outside the list gets nothing, and that only the technical role sees original customer codes. It names a date and a commit, and covers the gold tables and the metric views.
-24. **B** No postal code, city or review text of a customer goes beyond bronze, and no e-mail of the access list is in the repository.
-25. **B** Nobody outside the data team has permission in `dev`, in any layer, gold and metric views included (decision 0017).
+25. **B** `tests/access/results.md` shows that a manager gets only their states, that the Board gets the total, that a person outside the list gets nothing, and that only the technical role sees original customer codes. It names a date and a commit, and covers the gold tables, the metric views and the answers of the agent.
+26. **B** No postal code, city or review text of a customer goes beyond bronze, and no e-mail of the access list is in the repository.
+27. **B** Nobody outside the data team has permission in `dev`, in any layer, gold and metric views included (decision 0017).
 
 ## Can it be explained
 
-26. Each choice in the pipeline and the metric views has a reason a business reader would follow. List any piece that is more complex than the number it produces needs.
-27. The open questions of G1 in `docs/gates.md` are answered or moved to a later gate with a reason.
+28. Each choice in the pipeline and the metric views has a reason a business reader would follow. List any piece that is more complex than the number it produces needs.
+29. The open questions of G1 in `docs/gates.md` are answered or moved to a later gate with a reason.

@@ -108,7 +108,15 @@ Show the English wording, then hand the decisions to the project manager for dec
 - The project manager writes the first `scripts/prebuild.py`, which assembles these files into `build/`. Stage 2 adds the questions to it.
 - The agent sees the metric views, so its answers follow the KPI rules. Add a gold table only when a question needs it, and say which.
 - Instructions in plain business English: the period of the data, the currency, what is out of scope, and to say so instead of guessing.
-- Smoke test with five simple questions. This is not the evaluation: the question set is written in stage 2, before any tuning.
+- Keep sample values off for every view over a table with a row filter: Databricks reads them with the access of the author and shares them with every reader (decision 0017). Then give the agent the names it lost from a table without customer data, or it answers "0 orders" for a category it does not know.
+- Before you hide a column, ask the questions that need it. Without the order number, the agent gave the total of a seller as if it were one order.
+- When an instruction has no effect, take it out. Look for an example in SQL, a description or a data source that does the job.
+- A rule that forbids leaving something out also says what may be left out.
+- Smoke test: a few simple questions, and more at the edge of the data (a name that does not exist, a split a KPI does not have, a period outside the data, a tie, "what should I do?"). Ask in Brazilian Portuguese and in English, with a smaller check in Spanish (decision 0019), in Chat mode and in Agent mode.
+- Compare the table with a direct query and read the sentence too: the sentence can be wrong while the table is right, and the reader sees it first.
+- Say how many test rounds there will be before the first one: one to find problems, one to confirm the fix. What still fails goes to `tests/reconciliation/results.md` as open for stage 2.
+- After a change in `src/genie/`, deploy, ask the questions once and run `access_checks`. Never ask the agent while `access_checks` runs. The results name the commit of the version tested.
+- This is not the evaluation: the question set is written in stage 2, before any tuning, and none of these questions may be used there.
 
 ### 8. Close the stage
 
