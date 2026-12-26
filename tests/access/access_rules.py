@@ -1,21 +1,27 @@
-"""Read gold and the metric views as a manager, as the Board and as a person without access, and check what each one gets (decision 0017).
+"""Read gold and the metric views, and ask the Genie Agent, as a manager, as the Board and as a person without access.
+Check what each one gets (decision 0017).
 
 Run by the access_checks job, in dev only: it changes the access of the person who runs it and puts it back at the end.
 If it is killed halfway, run the access_rules job again to get the technical role back.
-The output holds counts only, never an e-mail or a customer code.
-Arguments: catalog, then the bronze, silver, gold, semantic and access schemas.
+The table it prints holds numbers only, never an e-mail or a customer code. A crash prints the error of Databricks,
+which can hold an e-mail or an address: never copy it into a file.
+Arguments: catalog, then the bronze, silver, gold, semantic and access schemas, then the ID of the Genie Agent.
 """
+import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
 
+from databricks.sdk import WorkspaceClient
 from pyspark.sql import SparkSession
 
-CATALOG, BRONZE, SILVER, GOLD, SEMANTIC, ACCESS = sys.argv[1:7]
+CATALOG, BRONZE, SILVER, GOLD, SEMANTIC, ACCESS, AGENT = sys.argv[1:8]
 if not ACCESS.startswith("dev_"):
     sys.exit("This test changes who sees what, so it only runs in dev")
 
 spark = SparkSession.builder.getOrCreate()
 spark.sql(f"USE CATALOG {CATALOG}")
+client = WorkspaceClient()
 FILTERED = ["fct_orders", "fct_order_items", "dim_customer", "dim_person"]
 MASKED = [("fct_orders", "customer_id"), ("dim_customer", "customer_id"),
           ("dim_customer", "customer_unique_id"), ("dim_person", "customer_unique_id")]
@@ -30,6 +36,18 @@ results = []
 
 def query(sql):
     return [tuple(row) for row in spark.sql(sql).collect()]
+
+
+def ask(question):
+    """The table the agent answers with. It runs with the access of the person who asks."""
+    message = client.genie.start_conversation_and_wait(AGENT, question)
+    for attachment in message.attachments or []:
+        if attachment.query:
+            answer = client.genie.get_message_attachment_query_result(
+                AGENT, message.conversation_id, message.id, attachment.attachment_id)
+            return answer.statement_response.result.data_array or []
+    # Without this, no answer at all would look like "sees nothing".
+    raise RuntimeError("The agent did not run a query")
 
 
 def value(sql):
@@ -65,6 +83,7 @@ def see():
     questions = {("rows", table): f"SELECT customer_state, count(*) FROM {GOLD}.{table} GROUP BY customer_state" for table in FILTERED}
     questions |= {("codes", table, column): f"SELECT count(*) FROM {GOLD}.{table} LEFT SEMI JOIN {SILVER}.customers USING ({column})"
                   for table, column in MASKED}
+    questions["revenue by state"] = f"SELECT customer_state, MEASURE(product_revenue) FROM {SEMANTIC}.sales GROUP BY customer_state"
     questions["people"] = f"SELECT count(DISTINCT customer_unique_id) FROM {GOLD}.dim_customer"
     questions["people of RJ"] = f"SELECT count(DISTINCT customer_unique_id) FROM {GOLD}.dim_customer WHERE customer_state = 'RJ'"
     questions["broken links"] = f"SELECT count(*) FROM {GOLD}.fct_orders LEFT ANTI JOIN {GOLD}.dim_customer USING (customer_id)"
@@ -74,7 +93,8 @@ def see():
         questions["kpis", view] = measures
         questions["kpis of RJ", view] = f"{measures} WHERE customer_state = 'RJ'"
         questions["states", view] = f"SELECT count(*) FROM (SELECT customer_state FROM {SEMANTIC}.{view} GROUP BY customer_state)"
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(9) as pool:
+        agent = pool.submit(ask, "Show the product revenue of each customer state.")
         answers = dict(zip(questions, pool.map(query, questions.values())))
 
     def kpis(question):
@@ -92,6 +112,8 @@ def see():
         "kpis": kpis("kpis"),
         "kpis of RJ": kpis("kpis of RJ"),
         "states": {view: answers["states", view][0][0] for view in KPIS},
+        "revenue by state": dict(answers["revenue by state"]),
+        "agent": {state: Decimal(revenue) for state, revenue, *_ in agent.result()},
     }
 
 
@@ -112,6 +134,8 @@ try:
     check("board: orders that lose their customer through the mask", 0, board["broken links"])
     for kpi, expected in everything["kpis"].items():
         check(f"board: {kpi}", expected, board["kpis"][kpi])
+    check("board: states in the answer of the agent", len(everything["revenue by state"]), len(board["agent"]))
+    check("board: product revenue in the answer of the agent", everything["kpis"]["product_revenue"], sum(board["agent"].values()))
 
     for states in (["RJ"], ["RJ", "SP"]):
         who = f"manager of {' and '.join(states)}"
@@ -129,6 +153,9 @@ try:
             check(f"{who}: {name} of RJ, against the Board", expected, actual)
         for view in KPIS:
             check(f"{who}: states seen in {view}", len(states), seen["states"][view])
+        check(f"{who}: states in the answer of the agent", len(states), len(seen["agent"]))
+        check(f"{who}: product revenue in the answer of the agent",
+              sum(everything["revenue by state"][state] for state in states), sum(seen["agent"].values()))
         # The manager of one state gets it without asking for it: "my revenue" is the revenue of RJ.
         question = "kpis" if states == ["RJ"] else "kpis of RJ"
         for kpi, expected in board["kpis of RJ"].items():
@@ -140,6 +167,7 @@ try:
         check(f"not in the list: rows of {table}", 0, sum(stranger["rows"][table].values()))
     for view in KPIS:
         check(f"not in the list: states seen in {view}", 0, stranger["states"][view])
+    check("not in the list: states in the answer of the agent", 0, len(stranger["agent"]))
     check("not in the list: KPIs with a value, apart from zero orders", 0, sum(bool(v) for v in stranger["kpis"].values()))
 
     mistakes = [("Manager", "RJ"), ("manager", None), ("board", "RJ")]
@@ -151,6 +179,19 @@ check("access put back as it was", 1, int(my_access() == before))
 check("postal code, city or review text of a customer in silver and gold", 0, value(
     f"SELECT count(*) FROM information_schema.columns WHERE table_schema IN ('{SILVER}', '{GOLD}') "
     "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
+
+# Databricks reads sample values with the permissions of the author and shares them with every reader.
+space = client.api_client.do("GET", f"/api/2.0/genie/spaces/{AGENT}", query={"include_serialized_space": "true"})
+sources = [source for kind in json.loads(space["serialized_space"])["data_sources"].values() for source in kind]
+views = {f"{CATALOG}.{SEMANTIC}.{view}" for view in KPIS}
+check("data sources of the agent other than the metric views and the category names", 0, sum(
+    source["identifier"] not in views | {f"{CATALOG}.{GOLD}.dim_product"} for source in sources))
+columns = [column for source in sources if source["identifier"] in views for column in source.get("column_configs", [])]
+check("columns of the metric views looked at in the agent", value(
+    f"SELECT count(*) FROM information_schema.columns WHERE table_schema = '{SEMANTIC}'"), len(columns))
+check("sample values the agent shares from data filtered by state", 0, sum(
+    any(column.get(option) for option in ("enable_format_assistance", "enable_entity_matching", "get_example_values", "build_value_dictionary"))
+    for column in columns))
 
 # Dev is for the data team alone, gold and metric views included. The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
@@ -165,6 +206,10 @@ with ThreadPoolExecutor(8) as pool:
     grants = list(pool.map(lambda name: query(f"SHOW GRANTS ON {name}"), objects))
 check("permissions in dev given to anyone else", 0, sum(
     row[0] != me and row[1] != "USE CATALOG" for rows in grants for row in rows))
+
+people = client.api_client.do("GET", f"/api/2.0/permissions/genie/{AGENT}")["access_control_list"]
+check("permissions on the agent given to anyone else than its owner and the administrators", 0, sum(
+    person.get("user_name") != me and person.get("group_name") != "admins" for person in people))
 
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:

@@ -1,0 +1,18 @@
+# Every number comes from the metric views, so it follows the KPI rules (decisions 0007 and 0016).
+# prebuild.py turns off sample values for all their columns: Databricks reads the values with the permissions of the author
+# and shares them with every reader, which would go around the filter by state (decision 0017).
+# No column is hidden. Without the order number, the agent took the total of a seller for one order (decision 0018).
+metric_views:
+  - name: cancellations
+  - name: customers
+  - name: sales
+
+# The only gold table. It gives the agent the names of the categories, so "computer accessories" finds computers_accessories.
+# Sample values are safe here: the table has no customer data and no filter by state.
+tables:
+  - name: dim_product
+    description: >-
+      Names of the product categories, to recognize the category the reader means. It has no sales:
+      take every number from the metric views.
+    hidden: [product_id]
+    sample_values: [category]

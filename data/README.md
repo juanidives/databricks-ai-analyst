@@ -29,6 +29,8 @@ The download also holds `olist_geolocation_dataset.csv`. The project does not us
    databricks bundle deploy -t dev --profile <profile>
    ```
 
+   These commands also run `scripts/prebuild.py` on your machine, which needs [uv](https://docs.astral.sh/uv/).
+
 3. Upload the eight files, one command per file. `workspace` is the default catalog of Free Edition; use your own if it differs (bundle variable `catalog`):
 
    ```bash

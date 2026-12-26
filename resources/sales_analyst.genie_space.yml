@@ -1,0 +1,10 @@
+resources:
+  genie_spaces:
+    sales_analyst:
+      title: Sales Analyst (${bundle.target})
+      description: >-
+        Answers questions about sales, deliveries, cancellations, review scores and repeat customers of a Brazilian
+        online marketplace, from September 2016 to October 2018, with the official KPIs. It does not forecast.
+      warehouse_id: ${var.warehouse_id}
+      # Assembled by scripts/prebuild.py from src/genie/sales_analyst.
+      file_path: ../build/${bundle.target}/sales_analyst.geniespace.json

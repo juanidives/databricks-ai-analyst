@@ -146,3 +146,28 @@ Added on 2026-12-24, for decision 0017.
 The 3,095 prefixes match the number of sellers only by coincidence.
 
 Of the 98,666 orders with items, 63,313 (64%) have a seller from a state that is not the customer's.
+
+## Small groups (`12_small_groups.sql`)
+
+Added on 2026-12-25, for G1 question 5. How many answers of the agent would rest on very few customers. Sales only.
+
+| Question by | Groups | With 1 customer | With fewer than 5 | Share with fewer than 5 | Share of orders in them |
+| --- | --- | --- | --- | --- | --- |
+| Customer state | 27 | 0 | 0 | 0% | 0% |
+| Category | 75 | 0 | 1 | 1.3% | 0.0% |
+| Customer state and month | 558 | 16 | 61 | 10.9% | 0.1% |
+| Customer state and category | 1,399 | 241 | 539 | 38.5% | 1.1% |
+| Customer state, month and category | 11,813 | 4,456 | 8,107 | 68.6% | 14.5% |
+| Seller | 3,053 | 561 | 1,272 | 41.7% | 2.5% |
+| Seller and month | 16,308 | 5,520 | 11,280 | 69.2% | 21.3% |
+
+The smallest state has 44 customers. The orders without items count as one category.
+
+Few customers does not mean few sales (`13_small_sellers.sql`, 2026-12-25). Sales only, all the period:
+
+| Sellers with | Sellers | Product revenue | Share of revenue | Highest revenue of one seller | Its place among 3,053 | Above the median seller |
+| --- | --- | --- | --- | --- | --- | --- |
+| Fewer than 5 customers | 1,272 | 553,207.50 | 4.1% | 24,075.00 | 106 | 148 |
+| 5 customers or more | 1,781 | 12,941,193.24 | 95.9% | 229,237.63 | 1 | 1,378 |
+
+The seller in place 106 has 4 orders from 4 customers. Of the 1,272 sellers with fewer than 5 customers, 1,270 also have fewer than 5 orders; no other seller does.

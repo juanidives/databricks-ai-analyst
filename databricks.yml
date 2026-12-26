@@ -5,6 +5,12 @@ bundle:
 include:
   - resources/*.yml
 
+# Assembles the Genie Agent, so an old version is never deployed. It runs on your machine every time the CLI loads
+# this bundle, not only on validate and deploy: read the changes of an unknown branch before any command.
+experimental:
+  scripts:
+    preinit: uv run --locked python scripts/prebuild.py
+
 # Databricks only needs the code.
 sync:
   exclude:
@@ -28,6 +34,10 @@ variables:
     description: Metric views
   access_schema:
     description: Access list, and the functions that filter and mask
+  warehouse_id:
+    description: SQL warehouse that runs the queries of the Genie Agent, found by its name
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   # No development mode: it would add the user name to every schema name.
