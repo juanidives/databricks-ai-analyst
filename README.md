@@ -24,13 +24,13 @@
 
 Two people walk into a sales meeting with the same KPI and two different numbers. One says the average order is worth R$ 137.41. The other says R$ 160.23.
 
-Both used the same orders, and both did the math right. One of them included freight.
+Both used the same orders, and both did the math right. One of them [included freight](docs/decisions/0007-revenue-and-order-rules.md).
 
 An AI assistant connected straight to the tables inherits the problem: it has to choose a formula, and the next time you ask, it may choose the other one.
 
 **The solution in one sentence:** an AI analyst on Databricks that answers sales questions in plain language with ten strategic KPIs, each with a single definition, decided before the agent was built and checked against manual SQL.
 
-So the meeting has one answer: R$ 137.41, because freight is a KPI of its own. Any other calculation comes with a notice that it is not an official KPI, and with the method used.
+So the meeting has one answer: R$ 137.41, because freight is a KPI of its own. For any other calculation, the agent is instructed to say that it is not an official KPI and to show the method.
 
 Every KPI rule serves a strategic area of the business and has an owner, every decision is written down, access depends on the role, and nothing moves forward without passing a gate.
 
@@ -99,7 +99,7 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 | **Marketing and customers** | Average review score | Are customers satisfied? | 4.09 of 5 |
 | | Repeat customers | Do they come back? | 2.17% |
 
-**Who owns them:** the Director of each area owns its KPIs, and the technical data steward documents, builds and checks each rule. I am the data steward. The Directors are roles in this project, so I also took their decisions ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
+**Who owns them:** the Director of each area owns its KPIs, and a technical data steward documents, builds and checks each rule. I am the technical data steward. Nobody holds the Director roles in this project, so I also took their decisions ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
 
 Values of December 2026, version [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). The definition of each KPI lives in one place only: [`src/semantic/`](src/semantic/).
 
