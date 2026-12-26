@@ -1,5 +1,5 @@
 -- question: Which seller has the best review score?
--- guidance: Use when the reader asks for the seller, category or state with the best, worst, highest or lowest KPI, without a number such as ten. Several can tie: keep all of them with QUALIFY, MAX for the highest and MIN for the lowest. Never use LIMIT 1 or RANK. groups_in_tie of groups_compared is how many tie out of how many: the ones that are not in the result have another value.
+-- guidance: Use only when the reader asks for one, in the singular: which seller, which category, which state has the best, worst, highest or lowest KPI. For several, in the plural, rank them in a list of ten instead. Even for one, several can tie: keep all of them with QUALIFY, MAX for the highest and MIN for the lowest. Never use LIMIT 1 or RANK. groups_in_tie of groups_compared is how many tie out of how many: the ones that are not in the result have another value.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales

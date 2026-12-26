@@ -1,5 +1,5 @@
 -- question: Which sellers with at least 100 orders have the lowest review score?
--- guidance: Use to rank groups when the reader gives a minimum size. Filter a measure with HAVING, never with WHERE.
+-- guidance: Use only when the reader gives a minimum size, such as at least 100 orders. Filter a measure with HAVING, never with WHERE.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales
@@ -25,5 +25,6 @@ SELECT
   COUNT(*) OVER () AS groups_compared
 FROM by_seller
 CROSS JOIN total
+WHERE by_seller.average_review_score IS NOT NULL
 ORDER BY by_seller.average_review_score, by_seller.product_revenue DESC
 LIMIT 10

@@ -1,5 +1,5 @@
 -- question: Which sellers have the worst on-time delivery?
--- guidance: Use to rank or compare sellers, categories or states by a KPI. Always add the orders, the product revenue and the share of the total revenue, so the reader sees how much each group weighs. Leave out 'no items', which is neither a seller nor a category, and the groups with no value for the KPI, or they come first. In a tie, the group that sells more comes first, and groups_in_tie of groups_compared says how many have the same value, out of how many: the list can show only some of them.
+-- guidance: Use to rank or compare several sellers, categories or states by a KPI. Without a number in the question, list ten, and never add a minimum number of orders. Always add the orders, the product revenue and the share of the total revenue, so the reader sees how much each group weighs. Leave out 'no items', which is neither a seller nor a category, and the groups with no value for the KPI, or they come first. In a tie, the group that sells more comes first, and groups_in_tie of groups_compared says how many have the same value, out of how many: the list can show only some of them.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales
