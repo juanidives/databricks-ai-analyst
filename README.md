@@ -137,7 +137,7 @@ A skill is a file of written instructions that the agent loads when it starts a 
 
 ### 🔎 Independent agents: who reviews the work
 
-An independent agent starts with a clean context. It does not see the conversation where the work was done, only the files and what it has to check. It reports problems and never edits a file.
+An independent agent starts with a clean context. It does not get the conversation where the work was done: it gets its task, the rules of the project and the files. It reports problems and never edits a file.
 
 **Why:** the one who builds something is not the one who reviews it.
 
@@ -150,7 +150,7 @@ An independent agent starts with a clean context. It does not see the conversati
 
 A guard is a script that reads a command before it runs and stops it if it is forbidden: pushing to `main`, rewriting history or merging.
 
-**Why:** an agent can miss an instruction. The [guards](scripts/hooks/README.md) check every command, and the merge stays with me.
+**Why:** an agent can miss an instruction. The [guards](scripts/hooks/README.md) check every command an agent types in the terminal, and the merge stays with me.
 
 ---
 
