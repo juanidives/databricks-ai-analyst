@@ -4,7 +4,7 @@ Record of each gate. Juani decides.
 
 | Gate | Closes | Date | Decision |
 | --- | --- | --- | --- |
-| G1 | Data and KPIs | 2026-12-25 | Approved. Juani approves by merging this record |
+| G1 | Data and KPIs | December 2026 | Approved. Juani approves by merging this record |
 | G2 | Evaluation | | Not started |
 | G3 | Agent and app | | Not started |
 
@@ -12,7 +12,7 @@ Record of each gate. Juani decides.
 
 ### Verifier summary
 
-2026-12-25, checklist `check-kpi`: PASS WITH NOTES. No blockers, and all 29 items pass.
+December 2026, checklist `check-kpi`: PASS WITH NOTES. No blockers, and all 29 items pass.
 
 - The ten KPIs follow decisions 0007 and 0016. All 26,119 KPI values match manual SQL.
 - Silver and gold match the CSV files (41 of 41), and the access rules hold in `dev` (93 of 93).
@@ -50,7 +50,7 @@ Not run yet.
 1. What the targets apply to. The plan measures them on the set of 40 questions in one place and on the final test in another. The final test is 25% of the set, about 10 questions, so one error moves a question type by many points.
 2. How the 25% is held back. The 40 questions are 24 different ones, 16 of them with two phrasings. If the two phrasings of a question fall in different sets, the final test is no longer unseen.
 3. When the targets are fixed. Decision 0012 reviews them after the first benchmark round. Changing a target after seeing a score can look like moving the goalposts.
-4. Who checks the sentence. The benchmark compares the table of the answer with the answer key, not the text the reader sees first. The table can be right and the sentence wrong: in a list of 100 orders, the agent wrote 59.00 as the lowest revenue, and it was 13.99 ([first questions](../tests/reconciliation/results.md), 2026-12-25).
+4. Who checks the sentence. The benchmark compares the table of the answer with the answer key, not the text the reader sees first. The table can be right and the sentence wrong: in a list of 100 orders, the agent wrote 59.00 as the lowest revenue, and it was 13.99 ([first questions](../tests/reconciliation/results.md), December 2026).
 5. Which mode is measured. A new conversation in Databricks starts in Agent mode, and every round so far used Chat mode. The Agent mode API answered "Not Found" from the CLI, so no round could use it.
 
 ### Decision
