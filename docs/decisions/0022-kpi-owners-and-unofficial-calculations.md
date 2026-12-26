@@ -30,7 +30,7 @@ The ten KPIs are the strategic KPIs of the company. Each one belongs to an area,
 ### Unofficial calculations
 
 - When the reader asks for a metric that is not one of the ten and the agent can calculate it from them, the agent answers. The answer starts with a fixed notice, in the language of the question: "Not an official company KPI. How it was calculated:", and then the formula in business words.
-- An official KPI stays official with any filter or period, and in a ranking, a comparison, a share of the total or a change over time. These answers carry no notice. A number that combines two KPIs, such as freight divided by product revenue, is not official.
+- An official KPI stays official with any filter or period, and in a ranking, a comparison, a share of the total or a change over time. These answers carry no notice. A number that combines two KPIs and is not one of the ten, such as freight divided by product revenue, is not official.
 - From stage 3 on, the data steward reviews the questions people ask, in the Monitor tab of the agent, and takes the unofficial ones that repeat most to the Director of the area. The Director decides whether one becomes a KPI. It then gets a rule and a manual SQL check like the others.
 
 ## Consequences
