@@ -2,8 +2,8 @@
 
 Where the project stands. The project manager keeps this file current.
 
-- Current stage: 1, Data and KPIs.
-- Open gate: G1.
+- Current stage: 2, Evaluation.
+- Open gate: G2. G1 closed on 2026-12-25.
 - Git guards: Installed (2026-12-08). Agents work on branches; Juani merges.
 
 ## Stages and gates
