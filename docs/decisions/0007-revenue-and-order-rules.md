@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-08, after the data profile. Handover decision D4.
+Decided by Juani, December 2026, after the data profile. Handover decision D4.
 
 ## Context
 

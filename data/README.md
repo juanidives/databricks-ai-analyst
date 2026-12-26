@@ -6,7 +6,7 @@ Credit: Olist. License: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/b
 
 ## Files
 
-| File | Size in bytes (downloaded 2026-12-08) |
+| File | Size in bytes (downloaded in December 2026) |
 | --- | --- |
 | `olist_customers_dataset.csv` | 9,033,957 |
 | `olist_order_items_dataset.csv` | 15,438,671 |

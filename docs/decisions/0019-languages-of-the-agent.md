@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-25, wording included. The context and the consequences were drafted by the project manager and are approved when Juani merges. Replaces the part of decision 0014 about the agent's questions and answers.
+Decided by Juani, December 2026, wording included. The context and the consequences were drafted by the project manager and are approved when Juani merges. Replaces the part of decision 0014 about the agent's questions and answers.
 
 ## Context
 

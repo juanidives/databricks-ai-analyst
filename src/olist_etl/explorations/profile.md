@@ -1,6 +1,6 @@
 # Data profile
 
-Olist files in the Volume, profiled on 2026-12-08 with the queries in this folder. Values in Brazilian reais (BRL). These are facts about the data; the KPI rules are decided in decision 0007 and the record that follows it.
+Olist files in the Volume, profiled in December 2026 with the queries in this folder. Values in Brazilian reais (BRL). These are facts about the data; the KPI rules are decided in decision 0007 and the record that follows it.
 
 ## What matters most
 
@@ -118,9 +118,9 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 
 With the latest review of each order, the score is 4.1162 for sales and 1.6633 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
 
-Added on 2026-12-25: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
+Added in December 2026: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
 
-Two sales in the same second are most likely one checkout that Olist records as several orders. The files have no cart number to prove it, but the sales of a person less than a minute apart look like one purchase (`10_split_purchases.sql`, 2026-12-25):
+Two sales in the same second are most likely one checkout that Olist records as several orders. The files have no cart number to prove it, but the sales of a person less than a minute apart look like one purchase (`10_split_purchases.sql`, December 2026):
 
 | Time since the person's previous sale | Pairs of sales | Same payment type | Approved within a minute of each other | Share a seller |
 | --- | --- | --- | --- | --- |
@@ -132,11 +132,11 @@ Two sales in the same second are most likely one checkout that Olist records as 
 
 In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common; the other 254 share one, so a split by seller does not explain every case.
 
-The files have no home address, only the location given with each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, 2026-12-25). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
+The files have no home address, only the location given with each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, December 2026). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
 
 ## Customer data (`08_customer_data.sql`)
 
-Added on 2026-12-24, for decision 0017.
+Added in December 2026, for decision 0017.
 
 | How easily a field points to one person | Total | With one person |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ Of the 98,666 orders with items, 63,313 (64%) have a seller from a state that is
 
 ## Small groups (`12_small_groups.sql`)
 
-Added on 2026-12-25, for G1 question 5. How many answers of the agent would rest on very few customers. Sales only.
+Added in December 2026, for G1 question 5. How many answers of the agent would rest on very few customers. Sales only.
 
 | Question by | Groups | With 1 customer | With fewer than 5 | Share with fewer than 5 | Share of orders in them |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ Added on 2026-12-25, for G1 question 5. How many answers of the agent would rest
 
 The smallest state has 44 customers. The orders without items count as one category.
 
-Few customers does not mean few sales (`13_small_sellers.sql`, 2026-12-25). Sales only, all the period:
+Few customers does not mean few sales (`13_small_sellers.sql`, December 2026). Sales only, all the period:
 
 | Sellers with | Sellers | Product revenue | Share of revenue | Highest revenue of one seller | Its place among 3,053 | Above the median seller |
 | --- | --- | --- | --- | --- | --- | --- |

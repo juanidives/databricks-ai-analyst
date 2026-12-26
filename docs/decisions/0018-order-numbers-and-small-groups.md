@@ -4,16 +4,16 @@
 
 Answers G1 question 5.
 
-- Decided by Juani, 2026-12-25: the agent may list order numbers. Small groups are shown, with their number of orders, their revenue and their share of the total sales.
+- Decided by Juani, December 2026: the agent may list order numbers. Small groups are shown, with their number of orders, their revenue and their share of the total sales.
 - Drafted by the project manager, approved when Juani merges: the wording; the three numbers in every ranking and comparison and not only for small groups; the questions they apply to; the warning, with its limit of 5 orders; and what a ranking leaves out.
 
 ## Context
 
 Two questions were open when the Genie Agent was built.
 
-**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 6 of 6 attempts ([first questions](../../tests/reconciliation/results.md), 2026-12-25).
+**Order numbers.** They were hidden from the agent at first. Asked for the order with the highest revenue in 2018, it gave the total of one seller in one month (31,564.81) as if it were one order. With the order number visible, it gave the right one (7,160.00) in 6 of 6 attempts ([first questions](../../tests/reconciliation/results.md), December 2026).
 
-**Small groups.** A seller with one unhappy customer can be first in a list of the worst review scores. Hiding every group with fewer than 5 customers would remove 41.7% of the sellers and 69.2% of the seller and month pairs ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-25). It would also hide sellers that matter: few customers does not mean few sales. One seller with 4 customers sold 24,075.00 and is number 106 of 3,053 by revenue.
+**Small groups.** A seller with one unhappy customer can be first in a list of the worst review scores. Hiding every group with fewer than 5 customers would remove 41.7% of the sellers and 69.2% of the seller and month pairs ([data profile](../../src/olist_etl/explorations/profile.md), December 2026). It would also hide sellers that matter: few customers does not mean few sales. One seller with 4 customers sold 24,075.00 and is number 106 of 3,053 by revenue.
 
 ## Decision
 

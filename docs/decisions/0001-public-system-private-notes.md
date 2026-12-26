@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided, 2026-12-08.
+Decided, December 2026.
 
 ## Context
 
@@ -12,9 +12,9 @@ The repository is a public portfolio. It shows how the project is led, so the ag
 
 - The Databricks project and the agent system live in the public repository.
 - The handover, the retrospectives and the security reports live only in `private/`, a separate private repository that the public one ignores.
-- Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept. Exception (Juani, 2026-12-08): the rules that block agents from reading credentials may name the tools' default files, such as `.databrickscfg`.
+- Public files never name hosts, workspace addresses, account IDs, e-mails or where secrets are kept. Exception (Juani, December 2026): the rules that block agents from reading credentials may name the tools' default files, such as `.databrickscfg`.
 - Olist data files are never committed.
-- The author e-mail in commit metadata is accepted: it is already public in Juani's other repositories (Juani, 2026-12-08).
+- The author e-mail in commit metadata is accepted: it is already public in Juani's other repositories (Juani, December 2026).
 
 ## Consequences
 
