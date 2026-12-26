@@ -5,7 +5,7 @@ description: Runs stage 1 (Data and KPIs) of the Databricks AI Analyst project, 
 
 # Stage 1: Data and KPIs
 
-Goal: ten KPIs that Juani owns, each defined once and each proven against a manual SQL query. Gate G1 closes when every KPI matches.
+Goal: ten KPIs, each owned by the Director of its area (decision 0022), defined once and proven against a manual SQL query. Gate G1 closes when every KPI matches.
 
 Writes only in `databricks.yml`, `resources/`, `src/`, `tests/` and `data/README.md`. Decision records and gate records are written by the project manager.
 
