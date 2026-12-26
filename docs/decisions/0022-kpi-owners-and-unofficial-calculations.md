@@ -38,5 +38,6 @@ The ten KPIs are the strategic KPIs of the company. Each one belongs to an area,
 - Technology has no KPI here: none of the ten measures it. The accuracy score of the agent, in stage 2, is the closest one.
 - These are KPIs by area, not OKRs. An OKR needs a target and a date, and the project has neither.
 - The rules of decisions 0007 and 0016 do not change, and neither does any number.
+- An instruction alone was not enough: in the first test the agent gave the right numbers without the notice. The query of an unofficial calculation now returns two more columns, `official_kpi` and `how_it_was_calculated`. The answer keys of stage 2 need them too, because an extra column counts as wrong (decision 0018).
 - The notice is an instruction, not a lock: the agent can forget it, or show it when it is not needed. Stage 2 measures it, so the question set needs questions of this type. The current plan of 40 has none (decision 0012).
 - The questions of the readers can hold personal data. They stay in Databricks and never go into the repository.

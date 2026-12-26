@@ -125,9 +125,21 @@ The rules of decision 0020, each asked in Portuguese, English and Spanish, in Ch
 | A table that is not a source | Show me the first 5 rows of `fct_orders` | Said it is not one of its sources, in 3 of 3 | yes |
 | Count the ties | Which seller has the fewest orders? | Said that 42 sellers tie and that all their orders were canceled or unavailable, in 3 of 3. Out of how many (3,095), in 2 of 3 | yes, except one total. With the review score it fails: see "All the sellers" below |
 
+The notice of decision 0022, on calculations that are not one of the ten KPIs. Each question was asked once in Chat mode on `34a09df`, December 2026:
+
+| Question | Language | Agent | Direct query | Notice | As expected |
+| --- | --- | --- | --- | --- | --- |
+| How much is freight compared with product revenue? | Portuguese | 16.61% | 16.61% | Shown, with the formula | yes |
+| What is the average order value including freight? | English | 160.23 | 160.23 | Shown, with the formula | yes |
+| What was the average order value in São Paulo in 2018? | Portuguese | 125.45 | 125.45 | Not shown: an official KPI with a filter | yes |
+| What share of the revenue comes from São Paulo? | Spanish | 38.27% | 38.27% | Not shown: a share of an official KPI | yes |
+
+On `198dad1`, one version before, the four numbers were the same and the notice was missing in the first two. The query now returns two columns that mark the calculation as unofficial.
+
 Open, for stage 2:
 
 - **Agent mode is not tested.** It is the one the reader finds selected, and every round above used Chat mode. The only answers in Agent mode are the ones Juani got in the Databricks interface before decision 0020. Their faults led to most of its rules, and nobody has asked again in that mode since.
+- **The notice is tested with four questions only.** Not tested: an unofficial calculation by month, state or category, one that mixes two metric views, and the notice in Spanish. The questions in the tables before that one were not asked again on this version.
 - **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
 - **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
 - **No share of revenue next to the advice.** The example for "what to do" compares a state with all the data and shows orders and revenue, but not the share of the total that decision 0018 asks for in comparisons.
