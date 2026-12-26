@@ -43,7 +43,7 @@ The tools of a stage are built after the previous gate closes.
 - [x] Decision records, risks, pipeline and gates
 - [x] `security-auditor`
 - [x] Git guards and permissions built
-- [x] Security audit: no critical findings (2026-12-08)
+- [x] Security audit: no critical findings (December 2026)
 - [x] GitHub repositories, first push and guards installed
 - [x] Official Databricks agent skills installed
 - [x] `stage-data` and `check-kpi`
@@ -54,9 +54,9 @@ The tools of a stage are built after the previous gate closes.
 - [x] Download Olist and upload the CSV files to a Volume
 - [x] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
 - [x] Check the name of the default catalog: `workspace`
-- [x] Test a simple Genie Agent on one table: done directly with the agent on the ten KPIs (2026-12-25)
-- [x] Test Agent Bricks CLI on Free Edition: a sample agent, run on a local machine, answers with a model of the account, without memory or sessions (2026-12-25). The deploy moves to the first step of stage 3, because it creates an app (risk R1, decision 0009)
-- [x] List the models available on the account: 8 chat models and 3 embedding models (2026-12-25, risk R3)
+- [x] Test a simple Genie Agent on one table: done directly with the agent on the ten KPIs (December 2026)
+- [x] Test Agent Bricks CLI on Free Edition: a sample agent, run on a local machine, answers with a model of the account, without memory or sessions (December 2026). The deploy moves to the first step of stage 3, because it creates an app (risk R1, decision 0009)
+- [x] List the models available on the account: 8 chat models and 3 embedding models (December 2026, risk R3)
 - [x] Decide the KPI rules (decisions 0007 and 0016)
 - [x] Confirm the dataset (decision 0004)
 

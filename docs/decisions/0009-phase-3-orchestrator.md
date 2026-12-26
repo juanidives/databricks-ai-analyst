@@ -2,7 +2,7 @@
 
 ## Status
 
-Pending. The first half of the week 1 test passed on 2026-12-25: a sample agent made with the CLI (version 0.14.0) runs on a local machine and answers with a model of the Free Edition account, with memory, sessions and tracing turned off. The deploy confirms or changes this decision, as the first step of stage 3. Handover decision D6.
+Pending. The first half of the week 1 test passed in December 2026: a sample agent made with the CLI (version 0.14.0) runs on a local machine and answers with a model of the Free Edition account, with memory, sessions and tracing turned off. The deploy confirms or changes this decision, as the first step of stage 3. Handover decision D6.
 
 ## Context
 
