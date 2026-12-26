@@ -2,7 +2,7 @@
 
 ## Status
 
-Pending. Confirmed or changed by the week 1 test. Handover decision D6.
+Pending. The first half of the week 1 test passed in December 2026: a sample agent made with the CLI (version 0.14.0) runs on a local machine and answers with a model of the Free Edition account, with memory, sessions and tracing turned off. The deploy confirms or changes this decision, as the first step of stage 3. Handover decision D6.
 
 ## Context
 
@@ -14,5 +14,7 @@ Proposal: Agent Bricks CLI, with no memory or sessions in version 1. The fallbac
 
 ## Consequences
 
-- The week 1 test also covers service principal access.
+- The deploy test also covers service principal access. It creates an app, one of the three that Free Edition allows (decision 0010), so it waits for Juani's go.
+- The sample project comes with a model that Free Edition does not list. The model must be set by hand.
+- On Windows, the local run needs Python 3.12: with a newer version the command `agentbricks dev` tried to compile packages and stopped.
 - With the Agent Bricks CLI, `agent/` stays exactly as `agentbricks init` creates it, because moving its files would break the deployment.
