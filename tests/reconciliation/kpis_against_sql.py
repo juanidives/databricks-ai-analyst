@@ -118,10 +118,15 @@ def same(kpi, official, manual):
     return abs(Decimal(official) - Decimal(manual)) < Decimal("0.00005")
 
 
-def show(kpi, value):
+def show(kpi, value, match):
     if value is None:
         return "empty"
-    return f"{value:,}" if kpi in ("orders", "product_revenue", "freight_revenue") else f"{value:,.4f}"
+    if kpi == "orders":
+        return f"{value:,}"
+    # Two decimals, as in the metric views. A difference shows four.
+    if not match:
+        return f"{value:,.4f}"
+    return f"{value:.2%}" if kpi.endswith("_rate") else f"{value:,.2f}"
 
 
 comparisons = [("sales", SALES, dimension, manual_sales) for dimension in BY_ORDER + BY_ITEM]
@@ -143,9 +148,9 @@ for (view, kpis, dimension, _), left, right in zip(comparisons, official, manual
             match = slice_ in left and slice_ in right and same(kpi, a, b)
             equal += match
             if not match:
-                failed.append(f"{kpi} for {dimension} {slice_}: {show(kpi, a)} against {show(kpi, b)}")
+                failed.append(f"{kpi} for {dimension} {slice_}: {show(kpi, a, match)} against {show(kpi, b, match)}")
             if (dimension, slice_) in SLICES:
-                chosen.append((SLICES.index((dimension, slice_)), kpi, slice_, show(kpi, a), show(kpi, b), match))
+                chosen.append((SLICES.index((dimension, slice_)), kpi, slice_, show(kpi, a, match), show(kpi, b, match), match))
     coverage.append((view, dimension, len(right), len(right) * len(kpis), equal))
 
 print("| KPI | Slice | Metric view | Manual query | Match |\n| --- | --- | --- | --- | --- |")

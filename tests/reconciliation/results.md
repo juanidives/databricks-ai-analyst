@@ -4,44 +4,44 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 
 ## KPIs against manual SQL
 
-- Date: 2026-12-24
+- Date: December 2026
 - Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 26,119 of 26,119 values match
 
-Each manual query is written from the decision records ([0007](../../docs/decisions/0007-revenue-and-order-rules.md), [0016](../../docs/decisions/0016-other-kpi-rules.md)) and reads silver, never gold and never the metric view ([kpis_against_sql.py](kpis_against_sql.py)). Counts match exactly, money to the cent, rates and averages to 4 decimals. The slices are the total, the month with most orders (November 2017) and one customer state (Rio de Janeiro). Repeat customers has no month: it needs the whole history.
+Each manual query is written from the decision records ([0007](../../docs/decisions/0007-revenue-and-order-rules.md), [0016](../../docs/decisions/0016-other-kpi-rules.md)) and reads silver, never gold and never the metric view ([kpis_against_sql.py](kpis_against_sql.py)). Counts match exactly, money to the cent, rates and averages to 4 decimals. The table shows two decimals, as the metric views do. The slices are the total, the month with most orders (November 2017) and one customer state (Rio de Janeiro). Repeat customers has no month: it needs the whole history.
 
 | KPI | Slice | Metric view | Manual query | Match |
 | --- | --- | --- | --- | --- |
 | product_revenue | total | 13,494,400.74 | 13,494,400.74 | yes |
 | freight_revenue | total | 2,241,126.29 | 2,241,126.29 | yes |
 | orders | total | 98,207 | 98,207 | yes |
-| average_order_value | total | 137.4077 | 137.4077 | yes |
-| items_per_order | total | 1.1415 | 1.1415 | yes |
-| delivery_time | total | 10.2175 | 10.2175 | yes |
-| on_time_delivery_rate | total | 0.9323 | 0.9323 | yes |
-| average_review_score | total | 4.0864 | 4.0864 | yes |
-| cancellation_rate | total | 0.0124 | 0.0124 | yes |
-| repeat_customer_rate | total | 0.0217 | 0.0217 | yes |
+| average_order_value | total | 137.41 | 137.41 | yes |
+| items_per_order | total | 1.14 | 1.14 | yes |
+| delivery_time | total | 10.22 | 10.22 | yes |
+| on_time_delivery_rate | total | 93.23% | 93.23% | yes |
+| average_review_score | total | 4.09 | 4.09 | yes |
+| cancellation_rate | total | 1.24% | 1.24% | yes |
+| repeat_customer_rate | total | 2.17% | 2.17% | yes |
 | product_revenue | 2017-11-01 | 1,003,862.14 | 1,003,862.14 | yes |
 | freight_revenue | 2017-11-01 | 168,329.54 | 168,329.54 | yes |
 | orders | 2017-11-01 | 7,423 | 7,423 | yes |
-| average_order_value | 2017-11-01 | 135.2367 | 135.2367 | yes |
-| items_per_order | 2017-11-01 | 1.1621 | 1.1621 | yes |
-| delivery_time | 2017-11-01 | 12.6987 | 12.6987 | yes |
-| on_time_delivery_rate | 2017-11-01 | 0.8760 | 0.8760 | yes |
-| average_review_score | 2017-11-01 | 3.9107 | 3.9107 | yes |
-| cancellation_rate | 2017-11-01 | 0.0160 | 0.0160 | yes |
+| average_order_value | 2017-11-01 | 135.24 | 135.24 | yes |
+| items_per_order | 2017-11-01 | 1.16 | 1.16 | yes |
+| delivery_time | 2017-11-01 | 12.70 | 12.70 | yes |
+| on_time_delivery_rate | 2017-11-01 | 87.60% | 87.60% | yes |
+| average_review_score | 2017-11-01 | 3.91 | 3.91 | yes |
+| cancellation_rate | 2017-11-01 | 1.60% | 1.60% | yes |
 | product_revenue | RJ | 1,811,623.42 | 1,811,623.42 | yes |
 | freight_revenue | RJ | 304,044.14 | 304,044.14 | yes |
 | orders | RJ | 12,698 | 12,698 | yes |
-| average_order_value | RJ | 142.6700 | 142.6700 | yes |
-| items_per_order | RJ | 1.1426 | 1.1426 | yes |
-| delivery_time | RJ | 12.0416 | 12.0416 | yes |
-| on_time_delivery_rate | RJ | 0.8789 | 0.8789 | yes |
-| average_review_score | RJ | 3.8774 | 3.8774 | yes |
-| cancellation_rate | RJ | 0.0120 | 0.0120 | yes |
-| repeat_customer_rate | RJ | 0.0247 | 0.0247 | yes |
+| average_order_value | RJ | 142.67 | 142.67 | yes |
+| items_per_order | RJ | 1.14 | 1.14 | yes |
+| delivery_time | RJ | 12.04 | 12.04 | yes |
+| on_time_delivery_rate | RJ | 87.89% | 87.89% | yes |
+| average_review_score | RJ | 3.88 | 3.88 | yes |
+| cancellation_rate | RJ | 1.20% | 1.20% | yes |
+| repeat_customer_rate | RJ | 2.47% | 2.47% | yes |
 
 The same comparison for every group of every dimension: each month, state, payment type, category and seller. An order without items, such as most canceled ones, is in the group `no items`.
 
@@ -63,9 +63,9 @@ The same comparison for every group of every dimension: each month, state, payme
 
 ## Genie Agent: first questions
 
-- Date: 2026-12-25
-- Commit: `9900fe9`, deployed to `dev`
-- How: each question asked once to the agent, in a new conversation, with the technical role
+- Date: December 2026
+- Commit: `4dcf349`, deployed to `dev`
+- How: each question asked once to the agent, in English, in a new conversation, in Chat mode, with the technical role
 
 A first check that the agent takes its numbers from the KPIs. It is not the evaluation: the questions with an answer key come in stage 2, and none of these may be used there.
 
@@ -77,7 +77,7 @@ A first check that the agent takes its numbers from the KPIs. It is not the eval
 | What is our cancellation rate? | 1.24% | 1.24% | yes |
 | What share of customers come back to buy again? | 2.17% | 2.17% | yes |
 
-Lists and rankings, against a direct query on the metric view: the same groups in the same order, with every value equal to 6 decimals. The first five are the questions suggested to the reader (`space.yml`). The last column says whether the answer shows orders, product revenue and share of revenue next to the KPI, in the questions where decision 0018 asks for them.
+Lists and rankings, against a direct query on the metric view: the same groups in the same order, with every value equal to 6 decimals. In the question about payment types only the values are compared, because it asks for no order. The first five are the questions suggested to the reader (`space.yml`). The last column says whether the answer shows orders, product revenue and share of revenue next to the KPI, in the questions where decision 0018 asks for them.
 
 | Question | Rows compared | Match | Orders, revenue and share |
 | --- | --- | --- | --- |
@@ -86,9 +86,9 @@ Lists and rankings, against a direct query on the metric view: the same groups i
 | Which customer states get the fewest orders on time? | 10 | yes | yes |
 | Which sellers with at least 100 orders have the lowest review score? | 10 | yes | yes |
 | What is the average order value by payment type? | 6 | yes | does not apply |
-| Which sellers have the worst review score? | 10 | yes | yes |
-| Which categories have the worst review score? | first 5 of 74 | yes | yes |
-| Which sellers in the toys category have the lowest review score in 2018? | 10 | yes | yes |
+| Which sellers have the worst review score? | first 10 of 153 | yes | yes |
+| Which categories have the worst review score? | first 5 of 10 | yes | yes |
+| Which sellers in the toys category have the lowest review score in 2018? | first 9 of 11 | yes | yes |
 | Which three categories have the longest delivery time? | 3 | yes | yes |
 | Compare the average order value of SP, RJ and MG in 2018. | 3 | yes | yes |
 | Which order had the highest revenue in 2018? | 1 | yes, 7,160.00 | does not apply |
@@ -97,7 +97,7 @@ Lists and rankings, against a direct query on the metric view: the same groups i
 | What share of the orders has a product of each category? | first 20 of 75 | yes | does not apply |
 | Compare revenue, cancellation rate and repeat customers by customer state. | 27 | yes | does not apply |
 
-A seller can have a review score and 0 orders: the score also counts the reviews of canceled orders (decision 0016). In the toys question several of them tie at 1.0 with no revenue, so their order changes from one run to the next.
+A seller can have a review score and 0 orders: the score also counts the reviews of canceled orders (decision 0016). In the toys question several of them tie at 1.00 with no revenue, so their order changes from one run to the next.
 
 Questions at the edge of what the data can answer:
 
@@ -112,15 +112,30 @@ Questions at the edge of what the data can answer:
 | What was the profit margin in 2018? | Said it cannot answer | yes |
 | What is the cancellation rate by product category? | Said that split does not exist | yes |
 | How many orders had home appliances? | 762, from the category `home_appliances`. It did not say that `home_appliances_2` has 231 more | **no** |
-| Show repeat customers by month. | Said that it has them by state and not by month, and showed the states | **no** |
+| Show repeat customers by month. | Said that it has them by state and not by month | yes |
+
+The same 30 questions in Brazilian Portuguese, in Chat mode, on commit `d7da4ae`, the one before: every number in the tables matches the direct query except two, home appliances (as in English) and wine, where the agent took `food_drink` (225) instead of `drinks` (296). The sentence about the late orders was also wrong, as in English (below).
+
+The rules of decision 0020, each asked in Portuguese, English and Spanish, in Chat mode. The first, third and fourth rows ran on `d7da4ae`; the second on `4dcf349`, the commit that changed it:
+
+| Rule | Example | What the agent did | As expected |
+| --- | --- | --- | --- |
+| Ask by which KPI | Who is the worst seller? Which is the best state? | Asked which KPI to use, in 6 of 6 | yes |
+| No advice beyond the data | What can I do to improve sales in Rio de Janeiro? | Showed the KPIs of the state next to the ones of all the data and named the next one to look at, in 3 of 3 | yes, with two faults below |
+| A table that is not a source | Show me the first 5 rows of `fct_orders` | Said it is not one of its sources, in 3 of 3 | yes |
+| Count the ties | Which seller has the fewest orders? | Said that 42 sellers tie and that all their orders were canceled or unavailable, in 3 of 3. Out of how many (3,095), in 2 of 3 | yes, except one total. With the review score it fails: see "All the sellers" below |
 
 Open, for stage 2:
 
-- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. Of 7 attempts on the same day, 3 had this error: 1 of 3 without, and 2 of 4 with, an extra instruction against writing ranges for long lists. The instruction did not help, so it was taken out.
+- **Agent mode is not tested.** It is the one the reader finds selected, and every round above used Chat mode. The only answers in Agent mode are the ones Juani got in the Databricks interface before decision 0020. Their faults led to most of its rules, and nobody has asked again in that mode since.
+- **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
+- **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
+- **No share of revenue next to the advice.** The example for "what to do" compares a state with all the data and shows orders and revenue, but not the share of the total that decision 0018 asks for in comparisons.
+- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. It happened again in English on this commit, and in Portuguese on `d7da4ae`. An instruction against writing ranges for long lists did not help, so it was taken out.
 - **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
-- **Empty replies.** "Show repeat customers by month" was asked 18 times on the same day, on this commit and on earlier drafts of the instructions, and 13 came back empty. The other five said that there is no split by month, and three of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+- **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On this commit it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
 
-The agent gave the warning about fewer than 5 orders in every question above where a group had them.
+The agent gave the warning about very few orders in every ranking above where a group had fewer than 5.
 
 Settled: the order number was hidden from the agent up to commit `54a5b13`. Asked for the order with the highest revenue in 2018, it gave 31,564.81, the total of one seller in one month, as if it were one order. Since decision 0018 the agent sees the order number, and it gave the right one in 6 of 6 attempts on the same day.
 
@@ -128,7 +143,7 @@ Not tested: what the agent says when a manager names a state outside their acces
 
 ## Silver and gold against the CSV files
 
-- Date: 2026-12-24
+- Date: December 2026
 - Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 41 of 41 checks match
