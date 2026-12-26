@@ -1,5 +1,5 @@
 -- question: Which sellers with at least 100 orders have the lowest review score?
--- guidance: Use only when the reader gives a minimum size, such as at least 100 orders. Filter a measure with HAVING, never with WHERE.
+-- guidance: Use only when the reader gives a minimum size, such as at least 100 orders. Without a number of groups in the question, list ten. Filter a measure with HAVING, never with WHERE.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales
