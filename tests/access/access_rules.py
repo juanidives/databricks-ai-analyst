@@ -211,9 +211,16 @@ people = client.api_client.do("GET", f"/api/2.0/permissions/genie/{AGENT}")["acc
 check("permissions on the agent given to anyone else than its owner and the administrators", 0, sum(
     person.get("user_name") != me and person.get("group_name") != "admins" for person in people))
 
+def show(name, number, match):
+    # Two decimals or none, as in the metric views. A difference shows every decimal.
+    if isinstance(number, int) or not match:
+        return f"{number:,}"
+    return f"{number:.2%}" if "_rate" in name else f"{number:,.2f}"
+
+
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:
-    print(f"| {name} | {expected:,} | {actual:,} | {'yes' if match else 'NO'} |")
+    print(f"| {name} | {show(name, expected, match)} | {show(name, actual, match)} | {'yes' if match else 'NO'} |")
 
 failed = [r[0] for r in results if not r[3]]
 print(f"\n{len(results) - len(failed)} of {len(results)} checks match")

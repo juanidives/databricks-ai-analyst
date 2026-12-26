@@ -9,39 +9,39 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 26,119 of 26,119 values match
 
-Each manual query is written from the decision records ([0007](../../docs/decisions/0007-revenue-and-order-rules.md), [0016](../../docs/decisions/0016-other-kpi-rules.md)) and reads silver, never gold and never the metric view ([kpis_against_sql.py](kpis_against_sql.py)). Counts match exactly, money to the cent, rates and averages to 4 decimals. The slices are the total, the month with most orders (November 2017) and one customer state (Rio de Janeiro). Repeat customers has no month: it needs the whole history.
+Each manual query is written from the decision records ([0007](../../docs/decisions/0007-revenue-and-order-rules.md), [0016](../../docs/decisions/0016-other-kpi-rules.md)) and reads silver, never gold and never the metric view ([kpis_against_sql.py](kpis_against_sql.py)). Counts match exactly, money to the cent, rates and averages to 4 decimals. The table shows two decimals, as the metric views do. The slices are the total, the month with most orders (November 2017) and one customer state (Rio de Janeiro). Repeat customers has no month: it needs the whole history.
 
 | KPI | Slice | Metric view | Manual query | Match |
 | --- | --- | --- | --- | --- |
 | product_revenue | total | 13,494,400.74 | 13,494,400.74 | yes |
 | freight_revenue | total | 2,241,126.29 | 2,241,126.29 | yes |
 | orders | total | 98,207 | 98,207 | yes |
-| average_order_value | total | 137.4077 | 137.4077 | yes |
-| items_per_order | total | 1.1415 | 1.1415 | yes |
-| delivery_time | total | 10.2175 | 10.2175 | yes |
-| on_time_delivery_rate | total | 0.9323 | 0.9323 | yes |
-| average_review_score | total | 4.0864 | 4.0864 | yes |
-| cancellation_rate | total | 0.0124 | 0.0124 | yes |
-| repeat_customer_rate | total | 0.0217 | 0.0217 | yes |
+| average_order_value | total | 137.41 | 137.41 | yes |
+| items_per_order | total | 1.14 | 1.14 | yes |
+| delivery_time | total | 10.22 | 10.22 | yes |
+| on_time_delivery_rate | total | 93.23% | 93.23% | yes |
+| average_review_score | total | 4.09 | 4.09 | yes |
+| cancellation_rate | total | 1.24% | 1.24% | yes |
+| repeat_customer_rate | total | 2.17% | 2.17% | yes |
 | product_revenue | 2017-11-01 | 1,003,862.14 | 1,003,862.14 | yes |
 | freight_revenue | 2017-11-01 | 168,329.54 | 168,329.54 | yes |
 | orders | 2017-11-01 | 7,423 | 7,423 | yes |
-| average_order_value | 2017-11-01 | 135.2367 | 135.2367 | yes |
-| items_per_order | 2017-11-01 | 1.1621 | 1.1621 | yes |
-| delivery_time | 2017-11-01 | 12.6987 | 12.6987 | yes |
-| on_time_delivery_rate | 2017-11-01 | 0.8760 | 0.8760 | yes |
-| average_review_score | 2017-11-01 | 3.9107 | 3.9107 | yes |
-| cancellation_rate | 2017-11-01 | 0.0160 | 0.0160 | yes |
+| average_order_value | 2017-11-01 | 135.24 | 135.24 | yes |
+| items_per_order | 2017-11-01 | 1.16 | 1.16 | yes |
+| delivery_time | 2017-11-01 | 12.70 | 12.70 | yes |
+| on_time_delivery_rate | 2017-11-01 | 87.60% | 87.60% | yes |
+| average_review_score | 2017-11-01 | 3.91 | 3.91 | yes |
+| cancellation_rate | 2017-11-01 | 1.60% | 1.60% | yes |
 | product_revenue | RJ | 1,811,623.42 | 1,811,623.42 | yes |
 | freight_revenue | RJ | 304,044.14 | 304,044.14 | yes |
 | orders | RJ | 12,698 | 12,698 | yes |
-| average_order_value | RJ | 142.6700 | 142.6700 | yes |
-| items_per_order | RJ | 1.1426 | 1.1426 | yes |
-| delivery_time | RJ | 12.0416 | 12.0416 | yes |
-| on_time_delivery_rate | RJ | 0.8789 | 0.8789 | yes |
-| average_review_score | RJ | 3.8774 | 3.8774 | yes |
-| cancellation_rate | RJ | 0.0120 | 0.0120 | yes |
-| repeat_customer_rate | RJ | 0.0247 | 0.0247 | yes |
+| average_order_value | RJ | 142.67 | 142.67 | yes |
+| items_per_order | RJ | 1.14 | 1.14 | yes |
+| delivery_time | RJ | 12.04 | 12.04 | yes |
+| on_time_delivery_rate | RJ | 87.89% | 87.89% | yes |
+| average_review_score | RJ | 3.88 | 3.88 | yes |
+| cancellation_rate | RJ | 1.20% | 1.20% | yes |
+| repeat_customer_rate | RJ | 2.47% | 2.47% | yes |
 
 The same comparison for every group of every dimension: each month, state, payment type, category and seller. An order without items, such as most canceled ones, is in the group `no items`.
 
@@ -97,7 +97,7 @@ Lists and rankings, against a direct query on the metric view: the same groups i
 | What share of the orders has a product of each category? | first 20 of 75 | yes | does not apply |
 | Compare revenue, cancellation rate and repeat customers by customer state. | 27 | yes | does not apply |
 
-A seller can have a review score and 0 orders: the score also counts the reviews of canceled orders (decision 0016). In the toys question several of them tie at 1.0 with no revenue, so their order changes from one run to the next.
+A seller can have a review score and 0 orders: the score also counts the reviews of canceled orders (decision 0016). In the toys question several of them tie at 1.00 with no revenue, so their order changes from one run to the next.
 
 Questions at the edge of what the data can answer:
 

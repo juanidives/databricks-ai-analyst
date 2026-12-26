@@ -7,7 +7,7 @@ Evidence for decision 0017: what each role sees in gold, in the metric views and
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 93 of 93 checks match
 
-[access_rules.py](access_rules.py) gives the person who runs it one role after another. Each time it reads the gold tables and the metric views, and asks the agent for the product revenue of each customer state. The expected side is what the technical role sees, already compared with the CSV files and with manual SQL in [the reconciliation results](../reconciliation/results.md). For the KPIs of one state, it is what the Board sees for that state.
+[access_rules.py](access_rules.py) gives the person who runs it one role after another. Each time it reads the gold tables and the metric views, and asks the agent for the product revenue of each customer state. The expected side is what the technical role sees, already compared with the CSV files and with manual SQL in [the reconciliation results](../reconciliation/results.md). For the KPIs of one state, it is what the Board sees for that state. Rates and averages are compared with 4 decimals or more, and shown with two.
 
 Not covered yet: a second login, which is the only way to prove that the filter follows the reader and not the owner.
 
@@ -24,13 +24,13 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | board: product_revenue | 13,494,400.74 | 13,494,400.74 | yes |
 | board: freight_revenue | 2,241,126.29 | 2,241,126.29 | yes |
 | board: orders | 98,207 | 98,207 | yes |
-| board: average_order_value | 137.40772796236520818272 | 137.40772796236520818272 | yes |
-| board: items_per_order | 1.1415 | 1.1415 | yes |
-| board: delivery_time | 10.2175 | 10.2175 | yes |
-| board: on_time_delivery_rate | 0.9323 | 0.9323 | yes |
-| board: average_review_score | 4.0864 | 4.0864 | yes |
-| board: cancellation_rate | 0.0124 | 0.0124 | yes |
-| board: repeat_customer_rate | 0.0217 | 0.0217 | yes |
+| board: average_order_value | 137.41 | 137.41 | yes |
+| board: items_per_order | 1.14 | 1.14 | yes |
+| board: delivery_time | 10.22 | 10.22 | yes |
+| board: on_time_delivery_rate | 93.23% | 93.23% | yes |
+| board: average_review_score | 4.09 | 4.09 | yes |
+| board: cancellation_rate | 1.24% | 1.24% | yes |
+| board: repeat_customer_rate | 2.17% | 2.17% | yes |
 | board: states in the answer of the agent | 27 | 27 | yes |
 | board: product revenue in the answer of the agent | 13,494,400.74 | 13,494,400.74 | yes |
 | manager of RJ: rows of fct_orders | 12,852 | 12,852 | yes |
@@ -54,13 +54,13 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | manager of RJ: product_revenue of RJ, against the Board | 1,811,623.42 | 1,811,623.42 | yes |
 | manager of RJ: freight_revenue of RJ, against the Board | 304,044.14 | 304,044.14 | yes |
 | manager of RJ: orders of RJ, against the Board | 12,698 | 12,698 | yes |
-| manager of RJ: average_order_value of RJ, against the Board | 142.66998109938573003623 | 142.66998109938573003623 | yes |
-| manager of RJ: items_per_order of RJ, against the Board | 1.1426 | 1.1426 | yes |
-| manager of RJ: delivery_time of RJ, against the Board | 12.0416 | 12.0416 | yes |
-| manager of RJ: on_time_delivery_rate of RJ, against the Board | 0.8789 | 0.8789 | yes |
-| manager of RJ: average_review_score of RJ, against the Board | 3.8774 | 3.8774 | yes |
-| manager of RJ: cancellation_rate of RJ, against the Board | 0.012 | 0.012 | yes |
-| manager of RJ: repeat_customer_rate of RJ, against the Board | 0.0247 | 0.0247 | yes |
+| manager of RJ: average_order_value of RJ, against the Board | 142.67 | 142.67 | yes |
+| manager of RJ: items_per_order of RJ, against the Board | 1.14 | 1.14 | yes |
+| manager of RJ: delivery_time of RJ, against the Board | 12.04 | 12.04 | yes |
+| manager of RJ: on_time_delivery_rate of RJ, against the Board | 87.89% | 87.89% | yes |
+| manager of RJ: average_review_score of RJ, against the Board | 3.88 | 3.88 | yes |
+| manager of RJ: cancellation_rate of RJ, against the Board | 1.20% | 1.20% | yes |
+| manager of RJ: repeat_customer_rate of RJ, against the Board | 2.47% | 2.47% | yes |
 | manager of RJ and SP: rows of fct_orders | 54,598 | 54,598 | yes |
 | manager of RJ and SP: rows of other states in fct_orders | 0 | 0 | yes |
 | manager of RJ and SP: rows of fct_order_items | 62,028 | 62,028 | yes |
@@ -82,13 +82,13 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | manager of RJ and SP: product_revenue of RJ, against the Board | 1,811,623.42 | 1,811,623.42 | yes |
 | manager of RJ and SP: freight_revenue of RJ, against the Board | 304,044.14 | 304,044.14 | yes |
 | manager of RJ and SP: orders of RJ, against the Board | 12,698 | 12,698 | yes |
-| manager of RJ and SP: average_order_value of RJ, against the Board | 142.66998109938573003623 | 142.66998109938573003623 | yes |
-| manager of RJ and SP: items_per_order of RJ, against the Board | 1.1426 | 1.1426 | yes |
-| manager of RJ and SP: delivery_time of RJ, against the Board | 12.0416 | 12.0416 | yes |
-| manager of RJ and SP: on_time_delivery_rate of RJ, against the Board | 0.8789 | 0.8789 | yes |
-| manager of RJ and SP: average_review_score of RJ, against the Board | 3.8774 | 3.8774 | yes |
-| manager of RJ and SP: cancellation_rate of RJ, against the Board | 0.012 | 0.012 | yes |
-| manager of RJ and SP: repeat_customer_rate of RJ, against the Board | 0.0247 | 0.0247 | yes |
+| manager of RJ and SP: average_order_value of RJ, against the Board | 142.67 | 142.67 | yes |
+| manager of RJ and SP: items_per_order of RJ, against the Board | 1.14 | 1.14 | yes |
+| manager of RJ and SP: delivery_time of RJ, against the Board | 12.04 | 12.04 | yes |
+| manager of RJ and SP: on_time_delivery_rate of RJ, against the Board | 87.89% | 87.89% | yes |
+| manager of RJ and SP: average_review_score of RJ, against the Board | 3.88 | 3.88 | yes |
+| manager of RJ and SP: cancellation_rate of RJ, against the Board | 1.20% | 1.20% | yes |
+| manager of RJ and SP: repeat_customer_rate of RJ, against the Board | 2.47% | 2.47% | yes |
 | not in the list: rows of fct_orders | 0 | 0 | yes |
 | not in the list: rows of fct_order_items | 0 | 0 | yes |
 | not in the list: rows of dim_customer | 0 | 0 | yes |
