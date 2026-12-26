@@ -15,7 +15,8 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Language
 
 - Juani talks to the agents in Spanish or Portuguese. Agents answer in the language he writes in.
-- Every file is written in English: system files, code, tables, the README and the agent's questions and answers. So are commit messages and pull requests (decision 0014).
+- Every file is written in English: system files, code, tables, the README and the agent's name and instructions. So are commit messages and pull requests (decision 0014).
+- The agent answers in the language of the question. It is tested in Brazilian Portuguese and English, with a smaller check in Spanish. Test questions and suggested questions may be in those languages, and each test question has an English translation next to it (decision 0019).
 
 ## Homes
 

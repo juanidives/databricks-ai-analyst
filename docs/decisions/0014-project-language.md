@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-07. Scope confirmed 2026-12-08. Handover decision D11.
+Decided by Juani, 2026-12-07. Scope confirmed 2026-12-08. Handover decision D11. The part about the agent's questions and answers is replaced by decision 0019.
 
 ## Context
 
