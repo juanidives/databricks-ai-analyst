@@ -9,6 +9,7 @@ Ordered from most to least severe. The biggest risk is scope creep that keeps th
 | R5 | The agent is tuned to its own test questions and the score inflates | Medium | High | 25% of the questions held back for the final test |
 | R2 | The Free Edition account is deleted for inactivity | Low | High | Everything can be rebuilt from GitHub through the bundle; use the account every week |
 | R4 | Ambiguous questions pull accuracy down | High | Medium | Instructions, SQL examples and synonyms in the metric views |
-| R1 | Agent Bricks CLI needs Lakebase and does not run on Free Edition | Medium | Medium | Version 1 with no memory or sessions; test in week 1, including service principal access; fallback is the official app template |
-| R3 | The model the agent uses is not available on the free account | Medium | Medium | List the available models in week 1 and record the choice |
+| R1 | Agent Bricks CLI does not deploy on Free Edition | Medium | Medium | Version 1 with no memory or sessions. The local run works (2026-12-25). The deploy and the service principal access are the first test of stage 3; fallback is the official app template |
+| R9 | The free use of Genie Agents ends on 2027-01-31, and then each user has a monthly allowance. A service principal has no free use ([documentation](https://docs.databricks.com/aws/en/genie/monitor-cost), 2026-12-25) | High | Medium | Run the benchmark rounds of stage 2 before that date. The chat app asks with the identity of the person, not with a shared one (decision 0017). Before stage 3, check what applies on Free Edition |
+| R3 | The model the agent uses is not available on the free account | Low | Medium | 8 chat models are listed (2026-12-25), all with open weights. `databricks-gpt-oss-120b` answered in the test. Stage 3 records the choice |
 | R7 | Olist is seen as a bootcamp project | Medium | Medium | The README opens with the business problem and the acceptance criterion |
