@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="296" viewBox="0 0 1280 296" role="img" aria-labelledby="t d">
+<title id="t">Architecture of the Databricks AI Analyst</title>
+<desc id="d">Olist files go to bronze, silver and gold tables, then to metric views with ten KPIs, then to the Genie Agent. A chat app comes in stage 3. Silver and gold are checked against the original files, and the KPIs against manual SQL. Gold, the metric views and the agent are filtered by customer state.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#FFFFFF" fill-opacity="0.06"/></pattern>
+</defs>
+<rect width="1280" height="296" rx="16" fill="url(#bg)"/>
+<rect width="1280" height="296" rx="16" fill="url(#dots)"/>
+<text x="48" y="40" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#8EA3B8" text-anchor="start" letter-spacing="2">HOW A FILE BECOMES AN ANSWER</text>
+<path d="M188,176.0 H215" stroke="#8A99AE" stroke-width="2" fill="none"/>
+<path d="M213,171.0 L221,176.0 L213,181.0 z" fill="#8A99AE"/>
+<path d="M362,176.0 H389" stroke="#8A99AE" stroke-width="2" fill="none"/>
+<path d="M387,171.0 L395,176.0 L387,181.0 z" fill="#8A99AE"/>
+<path d="M536,176.0 H563" stroke="#8A99AE" stroke-width="2" fill="none"/>
+<path d="M561,171.0 L569,176.0 L561,181.0 z" fill="#8A99AE"/>
+<path d="M710,176.0 H737" stroke="#8A99AE" stroke-width="2" fill="none"/>
+<path d="M735,171.0 L743,176.0 L735,181.0 z" fill="#8A99AE"/>
+<path d="M884,176.0 H911" stroke="#8A99AE" stroke-width="2" fill="none"/>
+<path d="M909,171.0 L917,176.0 L909,181.0 z" fill="#8A99AE"/>
+<path d="M1058,176.0 H1085" stroke="#8A99AE" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+<path d="M1083,171.0 L1091,176.0 L1083,181.0 z" fill="#8A99AE"/>
+<rect x="48" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#5B6B82" stroke-width="2.5"/>
+<text x="118.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Olist files</text>
+<text x="118.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >8 CSV files</text>
+<rect x="222" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#C98B5A" stroke-width="2.5"/>
+<text x="292.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Bronze</text>
+<text x="292.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >exact copy</text>
+<rect x="396" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#B8C4D3" stroke-width="2.5"/>
+<text x="466.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Silver</text>
+<text x="466.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >clean, typed</text>
+<rect x="570" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#F2C94C" stroke-width="2.5"/>
+<text x="640.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Gold</text>
+<text x="640.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >star schema</text>
+<rect x="744" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#FF5F46" stroke-width="2.5"/>
+<text x="814.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Metric views</text>
+<text x="814.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >10 KPIs</text>
+<rect x="918" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#3B82F6" stroke-width="2.5"/>
+<text x="988.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Genie Agent</text>
+<text x="988.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >answers</text>
+<rect x="1092" y="134" width="140" height="84" rx="14" fill="#101D33" stroke="#5B6B82" stroke-width="2.5" stroke-dasharray="6 5"/>
+<text x="1162.0" y="175.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Chat app</text>
+<text x="1162.0" y="197.0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >stage 3</text>
+<path d="M404,128 V120 H702 V128" stroke="#2EC27E" stroke-width="2" fill="none"/>
+<text x="553.0" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Checked against the files</text>
+<text x="553.0" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >silver by keys and totals, gold row by row</text>
+<path d="M752,128 V120 H876 V128" stroke="#2EC27E" stroke-width="2" fill="none"/>
+<text x="814.0" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Checked against SQL</text>
+<text x="814.0" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >in every group</text>
+<path d="M578,224 V232 H1050 V224" stroke="#9B5DE5" stroke-width="2" fill="none"/>
+<text x="814.0" y="259" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle" >Filtered by customer state</text>
+<text x="814.0" y="280" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#AAB7CA" text-anchor="middle" >the role decides which states a person sees</text>
+</svg>
