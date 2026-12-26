@@ -142,7 +142,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
-| Juani | Every gate approval, every KPI rule, in the place of the Director who owns it (decision 0022), and every approved answer key |
+| Juani | Every gate approval, every approved answer key, and every KPI rule, in the place of the Director who owns it (decision 0022) |
 
 A KPI rule or an approved answer key changes only after Juani approves the change at a gate. The commit message names the gate.
 
