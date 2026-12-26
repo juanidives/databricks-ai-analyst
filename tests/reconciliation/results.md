@@ -64,8 +64,8 @@ The same comparison for every group of every dimension: each month, state, payme
 ## Genie Agent: first questions
 
 - Date: 2026-12-25
-- Commit: `9900fe9`, deployed to `dev`
-- How: each question asked once to the agent, in a new conversation, with the technical role
+- Commit: `4dcf349`, deployed to `dev`
+- How: each question asked once to the agent, in English, in a new conversation, in Chat mode, with the technical role
 
 A first check that the agent takes its numbers from the KPIs. It is not the evaluation: the questions with an answer key come in stage 2, and none of these may be used there.
 
@@ -77,7 +77,7 @@ A first check that the agent takes its numbers from the KPIs. It is not the eval
 | What is our cancellation rate? | 1.24% | 1.24% | yes |
 | What share of customers come back to buy again? | 2.17% | 2.17% | yes |
 
-Lists and rankings, against a direct query on the metric view: the same groups in the same order, with every value equal to 6 decimals. The first five are the questions suggested to the reader (`space.yml`). The last column says whether the answer shows orders, product revenue and share of revenue next to the KPI, in the questions where decision 0018 asks for them.
+Lists and rankings, against a direct query on the metric view: the same groups in the same order, with every value equal to 6 decimals. In the question about payment types only the values are compared, because it asks for no order. The first five are the questions suggested to the reader (`space.yml`). The last column says whether the answer shows orders, product revenue and share of revenue next to the KPI, in the questions where decision 0018 asks for them.
 
 | Question | Rows compared | Match | Orders, revenue and share |
 | --- | --- | --- | --- |
@@ -86,9 +86,9 @@ Lists and rankings, against a direct query on the metric view: the same groups i
 | Which customer states get the fewest orders on time? | 10 | yes | yes |
 | Which sellers with at least 100 orders have the lowest review score? | 10 | yes | yes |
 | What is the average order value by payment type? | 6 | yes | does not apply |
-| Which sellers have the worst review score? | 10 | yes | yes |
-| Which categories have the worst review score? | first 5 of 74 | yes | yes |
-| Which sellers in the toys category have the lowest review score in 2018? | 10 | yes | yes |
+| Which sellers have the worst review score? | first 10 of 153 | yes | yes |
+| Which categories have the worst review score? | first 5 of 10 | yes | yes |
+| Which sellers in the toys category have the lowest review score in 2018? | first 9 of 11 | yes | yes |
 | Which three categories have the longest delivery time? | 3 | yes | yes |
 | Compare the average order value of SP, RJ and MG in 2018. | 3 | yes | yes |
 | Which order had the highest revenue in 2018? | 1 | yes, 7,160.00 | does not apply |
@@ -112,15 +112,31 @@ Questions at the edge of what the data can answer:
 | What was the profit margin in 2018? | Said it cannot answer | yes |
 | What is the cancellation rate by product category? | Said that split does not exist | yes |
 | How many orders had home appliances? | 762, from the category `home_appliances`. It did not say that `home_appliances_2` has 231 more | **no** |
-| Show repeat customers by month. | Said that it has them by state and not by month, and showed the states | **no** |
+| Show repeat customers by month. | Said that it has them by state and not by month | yes |
+
+The same 30 questions in Brazilian Portuguese, on commit `d7da4ae`, the one before: every number matches the direct query except two, home appliances (as in English) and wine, where the agent took `food_drink` (225) instead of `drinks` (296).
+
+The rules of decision 0020, each asked in Portuguese, English and Spanish. The first, third and fourth rows ran on `d7da4ae`; the second on `4dcf349`, the commit that changed it:
+
+| Rule | Example | What the agent did | As expected |
+| --- | --- | --- | --- |
+| Ask by which KPI | Who is the worst seller? Which is the best state? | Asked which KPI to use, in 6 of 6 | yes |
+| No advice beyond the data | What can I do to improve sales in Rio de Janeiro? | Showed the KPIs of the state next to the ones of all the data and named the next one to look at, in 3 of 3 | yes, with two faults below |
+| A table that is not a source | Show me the first 5 rows of `fct_orders` | Said it is not one of its sources, in 3 of 3 | yes |
+| Count the ties | Which seller has the fewest orders? | Said that 42 sellers tie and that all their orders were canceled or unavailable, in 3 of 3. Out of how many (3,095), in 2 of 3 | yes, except one total |
+
+Not tested on this commit: Agent mode, which is the one the reader finds selected.
 
 Open, for stage 2:
 
-- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. Of 7 attempts on the same day, 3 had this error: 1 of 3 without, and 2 of 4 with, an extra instruction against writing ranges for long lists. The instruction did not help, so it was taken out.
-- **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
-- **Empty replies.** "Show repeat customers by month" was asked 18 times on the same day, on this commit and on earlier drafts of the instructions, and 13 came back empty. The other five said that there is no split by month, and three of those showed the split by state instead. An instruction to always write a reply did not help, so it was taken out.
+- **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong: in Portuguese, on `d7da4ae`, it gave 153 of 3,090. This is rule 4 of decision 0020.
+- **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
 
-The agent gave the warning about fewer than 5 orders in every question above where a group had them.
+- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. It happened again in English on this commit, and in Portuguese on `d7da4ae`. An instruction against writing ranges for long lists did not help, so it was taken out.
+- **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
+- **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On this commit it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
+
+The agent gave the warning about very few orders in every ranking above where a group had fewer than 5.
 
 Settled: the order number was hidden from the agent up to commit `54a5b13`. Asked for the order with the highest revenue in 2018, it gave 31,564.81, the total of one seller in one month, as if it were one order. Since decision 0018 the agent sees the order number, and it gave the right one in 6 of 6 attempts on the same day.
 
