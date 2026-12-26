@@ -2,12 +2,12 @@
 
 ## Status
 
-- Decided by Juani, December 2026: the ten KPIs are the strategic ones, each belongs to an area and to its Director, Juani is the technical data steward, a calculation that is not an official KPI carries a notice, and the questions that repeat most are reviewed.
+- Decided by Juani, December 2026: the ten KPIs are the strategic ones, each belongs to an area and to its Director, a calculation that is not an official KPI carries a notice, and the questions that repeat most are reviewed.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, what still counts as official, and who does the review, when and where.
 
 ## Context
 
-The ten KPIs had one definition each, but no area, and the documents said that Juani owned them. In a company, the business owns a KPI, and the data team documents it, builds it and checks it.
+The ten KPIs had one definition each, but no area and no owner in the business.
 
 People will also ask for numbers that are not among the ten. The agent can often calculate them from the KPIs, for example how much freight adds to product revenue. No rule told it to say that the number is not official, so two people could take two calculations to the same meeting.
 
@@ -24,14 +24,13 @@ The ten KPIs are the strategic KPIs of the company. Each one belongs to an area,
 | Operations and supply chain | Do we deliver what we promise? | Cancellation rate, delivery time, on-time delivery | Operations Director |
 | Marketing and customers | Are customers satisfied, and do they come back? | Average review score, repeat customers | Marketing Director |
 
-- Juani is the technical data steward: he documents each rule, builds it, checks it and proposes changes. He does not own the KPI.
-- The Directors are roles. Nobody holds them in this project, so Juani took the decisions on the KPIs in their place, and still approves every change at a gate.
+The governance rule: the business defines a KPI, and the data team documents it, builds it and checks it. The data team can propose a change, and never owns the KPI.
 
 ### Unofficial calculations
 
 - When the reader asks for a metric that is not one of the ten and the agent can calculate it from them, the agent answers. The answer starts with a fixed notice, in the language of the question: "Not an official company KPI. How it was calculated:", and then the formula in business words.
 - An official KPI stays official with any filter or period, and in a ranking, a comparison, a share of the total or a change over time. These answers carry no notice. A number that combines two KPIs and is not one of the ten, such as freight divided by product revenue, is not official.
-- From stage 3 on, the data steward reviews the questions people ask, in the Monitor tab of the agent, and takes the unofficial ones that repeat most to the Director of the area. The Director decides whether one becomes a KPI. It then gets a rule and a manual SQL check like the others.
+- From stage 3 on, the data team reviews the questions people ask, in the Monitor tab of the agent, and takes the unofficial ones that repeat most to the Director of the area. The Director decides whether one becomes a KPI. It then gets a rule and a manual SQL check like the others.
 
 ## Consequences
 
