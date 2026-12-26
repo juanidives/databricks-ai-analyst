@@ -99,7 +99,7 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 | **Marketing and customers** | Average review score | Are customers satisfied? | 4.09 of 5 |
 | | Repeat customers | Do they come back? | 2.17% |
 
-**Who owns them:** the Director of each area owns its KPIs, and a technical data steward documents, builds and checks each rule. I am the technical data steward. Nobody holds the Director roles in this project, so I also took their decisions ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
+**Governance:** the business defines a KPI, and the data team documents it, builds it and checks it. The Director of each area owns its KPIs ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
 
 Values of December 2026, version [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). The definition of each KPI lives in one place only: [`src/semantic/`](src/semantic/).
 
