@@ -121,6 +121,8 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | 2. Evaluation | Questions with an answer key, and a published score | G2: the agent meets its accuracy targets | Next |
 | 3. Agent and app | Chat app, automated deployment and demo video | G3: release | Planned |
 
+Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
+
 ### 📘 Skills: how the work is done
 
 A skill is a file of written instructions that the agent loads when it starts a job: the steps, the rules and the lessons of earlier sessions.
@@ -149,8 +151,6 @@ An independent agent starts with a clean context. It does not see the conversati
 A guard is a script that reads a command before it runs and stops it if it is forbidden: pushing to `main`, rewriting history or merging.
 
 **Why:** an agent can miss an instruction. The [guards](scripts/hooks/README.md) check every command, and the merge stays with me.
-
-Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 
 ---
 
