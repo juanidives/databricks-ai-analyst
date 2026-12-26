@@ -36,7 +36,7 @@ The data is real: about 100,000 anonymized orders from Olist, a Brazilian market
 
 | What was checked | Result | Date and version |
 | --- | --- | --- |
-| Every KPI against a manual SQL query, in every group of every dimension | **26,119 of 26,119** values match | 2026-12-24 · [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5) |
+| Every KPI against a manual SQL query, in total and by month, state, payment type, category and seller wherever the KPI has that dimension | **26,119 of 26,119** values match | 2026-12-24 · [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5) |
 | Clean tables and star schema against the original files | **41 of 41** checks match | 2026-12-24 · [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5) |
 | What each role sees (a manager, the Board, a person without access), in the tables and through the agent | **93 of 93** checks match | 2026-12-25 · [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349) |
 
