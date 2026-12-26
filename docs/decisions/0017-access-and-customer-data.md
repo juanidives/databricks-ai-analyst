@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-24. The wording was drafted by the project manager and is approved when Juani merges it. Applied in `dev`.
+Decided by Juani, December 2026. The wording was drafted by the project manager and is approved when Juani merges it. Applied in `dev`.
 
 ## Context
 
@@ -12,7 +12,7 @@ Three needs came up before the KPIs were published:
 - The business areas should be able to explore the data on their own, not only through the KPIs and the agent.
 - Customer data must follow the [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), the Brazilian data protection law.
 
-The files have no column for a name, a tax number or a street, and the dataset description says they were anonymized. Even so, the same customer code follows a person across orders, and 3,095 of the 14,994 postal code prefixes belong to a single customer ([data profile](../../src/olist_etl/explorations/profile.md), 2026-12-24). Article 12 of the law treats data as anonymous only when the process cannot be reversed with reasonable effort, so the project handles these fields as personal data. This is a design choice, not legal advice.
+The files have no column for a name, a tax number or a street, and the dataset description says they were anonymized. Even so, the same customer code follows a person across orders, and 3,095 of the 14,994 postal code prefixes belong to a single customer ([data profile](../../src/olist_etl/explorations/profile.md), December 2026). Article 12 of the law treats data as anonymous only when the process cannot be reversed with reasonable effort, so the project handles these fields as personal data. This is a design choice, not legal advice.
 
 ## Decision
 
@@ -53,8 +53,8 @@ The purchases of a person are counted in the whole country before the filter. Th
 
 ## Consequences
 
-- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. SQL, the metric views and the Genie Agent are tested ([access results](../../tests/access/results.md), 2026-12-25), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
-- A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), 2026-12-08). The descriptions of the gold tables say so.
+- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. SQL, the metric views and the Genie Agent are tested ([access results](../../tests/access/results.md), December 2026), by changing the role of the person who runs the test. The permissions of the business users exist only in the `prod` target of the bundle. They enter it at G3, after the test with a second login.
+- A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), December 2026). The descriptions of the gold tables say so.
 - `customer_state` is repeated in `fct_orders` and `fct_order_items`, because the filter needs it there.
 - `dim_person` holds one row per person who bought. It is the one place where gold applies KPI definitions: what a sale is (decision 0007) and the state of the latest sale (decision 0016). After the filter it would be too late to apply them.
 - Gold tables read silver, never gold. A refresh saves only what the person who runs the pipeline may see, so a table built on a filtered one could lose rows.

@@ -1,14 +1,14 @@
 # Data profile
 
-Olist files in the Volume, profiled on 2026-12-08 with the queries in this folder. Values in Brazilian reais (BRL). These are facts about the data; the KPI rules are decided in decision 0007 and the record that follows it.
+Olist files in the Volume, profiled in December 2026 with the queries in this folder. Values in Brazilian reais (BRL). These are facts about the data; the KPI rules are decided in decision 0007 and the record that follows it.
 
 ## What matters most
 
 1. The tables fit together: no duplicate keys, no items without an order, no invalid prices or scores. The gaps are small and listed below.
-2. Orders are continuous from January 2017 to August 2018. The months outside that range hold 349 orders, 0.4% of the total.
-3. 97% of orders are delivered. The choice of statuses moves revenue by at most 2.7%.
+2. Orders are continuous from January 2017 to August 2018. The months outside that range hold 349 orders, 0.35% of the total.
+3. 97% of orders are delivered. The choice of statuses moves revenue by at most 2.72%.
 4. A customer almost never comes back: about 3% placed a second order, and more than a quarter of those did it only on the same day.
-5. Few orders mix sellers, categories or payment types (0.8% to 2.3%), but a careless join would still count them twice.
+5. Few orders mix sellers, categories or payment types (0.79% to 2.26%), but a careless join would still count them twice.
 
 ## Rows (`01_rows.sql`)
 
@@ -74,10 +74,10 @@ Of the 1,234 canceled or unavailable orders, 767 (62%) have no items, so they ha
 
 | An order with more than one | Orders | Share |
 | --- | --- | --- |
-| Payment type | 2,246 | 2.3% |
-| Seller | 1,278 | 1.3% |
-| Category | 786 | 0.8% |
-| Review | 547 | 0.6%; 202 of them with different scores |
+| Payment type | 2,246 | 2.26% |
+| Seller | 1,278 | 1.29% |
+| Category | 786 | 0.79% |
+| Review | 547 | 0.55%; 202 of them with different scores |
 
 ## Delivery (`05_delivery.sql`)
 
@@ -88,7 +88,7 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 | Mean | 12.56 |
 | Median | 10.22 |
 | 90% delivered within | 23.10 |
-| Maximum | 209.6 |
+| Maximum | 209.63 |
 | Orders over 60 days | 306 |
 
 | On-time rule | On time |
@@ -112,15 +112,15 @@ Delivered orders only. 8 of the 96,478 have no delivery date. None was delivered
 
 | Review score rule | Mean |
 | --- | --- |
-| Every review counts | 4.0864 |
-| One score per order: the mean of its reviews | 4.0868 |
-| One score per order: the latest review | 4.0864 |
+| Every review counts | 4.09 |
+| One score per order: the mean of its reviews | 4.09 |
+| One score per order: the latest review | 4.09 |
 
-With the latest review of each order, the score is 4.1162 for sales and 1.6633 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
+The choice of rule does not change the score at two decimals. With the latest review of each order, the score is 4.12 for sales and 1.66 for the 1,200 canceled or unavailable orders that have a review (`07_review_status.sql`). No order has two reviews with the same answer time.
 
-Added on 2026-12-25: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
+Added in December 2026: for 260 of the 94,990 people with a sale, the latest sale shares its second with another sale. In all 260 cases the sales have the same customer state (`09_latest_sale_ties.sql`).
 
-Two sales in the same second are most likely one checkout that Olist records as several orders. The files have no cart number to prove it, but the sales of a person less than a minute apart look like one purchase (`10_split_purchases.sql`, 2026-12-25):
+Two sales in the same second are most likely one checkout that Olist records as several orders. The files have no cart number to prove it, but the sales of a person less than a minute apart look like one purchase (`10_split_purchases.sql`, December 2026):
 
 | Time since the person's previous sale | Pairs of sales | Same payment type | Approved within a minute of each other | Share a seller |
 | --- | --- | --- | --- | --- |
@@ -132,11 +132,11 @@ Two sales in the same second are most likely one checkout that Olist records as 
 
 In 504 of the 758 pairs less than a minute apart, the two orders have no seller in common; the other 254 share one, so a split by seller does not explain every case.
 
-The files have no home address, only the location given with each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, 2026-12-25). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
+The files have no home address, only the location given with each order. 94,953 of the 94,990 people with a sale have the same state in all their sales, and 37 have more than one (`11_person_state.sql`, December 2026). For 36 of the 37, no state has more sales than the others, so "the state with the most sales" would not settle them.
 
 ## Customer data (`08_customer_data.sql`)
 
-Added on 2026-12-24, for decision 0017.
+Added in December 2026, for decision 0017.
 
 | How easily a field points to one person | Total | With one person |
 | --- | --- | --- |
@@ -149,25 +149,25 @@ Of the 98,666 orders with items, 63,313 (64%) have a seller from a state that is
 
 ## Small groups (`12_small_groups.sql`)
 
-Added on 2026-12-25, for G1 question 5. How many answers of the agent would rest on very few customers. Sales only.
+Added in December 2026, for G1 question 5. How many answers of the agent would rest on very few customers. Sales only.
 
 | Question by | Groups | With 1 customer | With fewer than 5 | Share with fewer than 5 | Share of orders in them |
 | --- | --- | --- | --- | --- | --- |
 | Customer state | 27 | 0 | 0 | 0% | 0% |
-| Category | 75 | 0 | 1 | 1.3% | 0.0% |
-| Customer state and month | 558 | 16 | 61 | 10.9% | 0.1% |
-| Customer state and category | 1,399 | 241 | 539 | 38.5% | 1.1% |
-| Customer state, month and category | 11,813 | 4,456 | 8,107 | 68.6% | 14.5% |
-| Seller | 3,053 | 561 | 1,272 | 41.7% | 2.5% |
-| Seller and month | 16,308 | 5,520 | 11,280 | 69.2% | 21.3% |
+| Category | 75 | 0 | 1 | 1.33% | 0.00% |
+| Customer state and month | 558 | 16 | 61 | 10.93% | 0.15% |
+| Customer state and category | 1,399 | 241 | 539 | 38.53% | 1.10% |
+| Customer state, month and category | 11,813 | 4,456 | 8,107 | 68.63% | 14.50% |
+| Seller | 3,053 | 561 | 1,272 | 41.66% | 2.53% |
+| Seller and month | 16,308 | 5,520 | 11,280 | 69.17% | 21.32% |
 
 The smallest state has 44 customers. The orders without items count as one category.
 
-Few customers does not mean few sales (`13_small_sellers.sql`, 2026-12-25). Sales only, all the period:
+Few customers does not mean few sales (`13_small_sellers.sql`, December 2026). Sales only, all the period:
 
 | Sellers with | Sellers | Product revenue | Share of revenue | Highest revenue of one seller | Its place among 3,053 | Above the median seller |
 | --- | --- | --- | --- | --- | --- | --- |
-| Fewer than 5 customers | 1,272 | 553,207.50 | 4.1% | 24,075.00 | 106 | 148 |
-| 5 customers or more | 1,781 | 12,941,193.24 | 95.9% | 229,237.63 | 1 | 1,378 |
+| Fewer than 5 customers | 1,272 | 553,207.50 | 4.10% | 24,075.00 | 106 | 148 |
+| 5 customers or more | 1,781 | 12,941,193.24 | 95.90% | 229,237.63 | 1 | 1,378 |
 
 The seller in place 106 has 4 orders from 4 customers. Of the 1,272 sellers with fewer than 5 customers, 1,270 also have fewer than 5 orders; no other seller does.

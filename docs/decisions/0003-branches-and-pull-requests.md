@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided, 2026-12-08. Agents start using git once `docs/pipeline.md` marks the git guards as installed.
+Decided, December 2026. Agents start using git once `docs/pipeline.md` marks the git guards as installed.
 
 ## Context
 

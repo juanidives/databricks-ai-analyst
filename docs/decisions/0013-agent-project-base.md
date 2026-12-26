@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, 2026-12-07. Handover decision D10. The orchestrator tool itself is confirmed in decision 0009.
+Decided in planning, December 2026. Handover decision D10. The orchestrator tool itself is confirmed in decision 0009.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, 2026-12-08. Handover decision D1.
+Decided by Juani, December 2026. Handover decision D1.
 
 ## Context
 

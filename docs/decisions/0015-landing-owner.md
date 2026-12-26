@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided 2026-12-08. Juani approves by merging (decision 0003).
+Decided in December 2026. Juani approves by merging (decision 0003).
 
 ## Context
 

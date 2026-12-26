@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, 2026-12-07. Handover decision D5.
+Decided in planning, December 2026. Handover decision D5.
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided, 2026-12-08. The third exception was added by Juani on 2026-12-25.
+Decided, December 2026. The third exception was added by Juani later that month.
 
 ## Context
 
