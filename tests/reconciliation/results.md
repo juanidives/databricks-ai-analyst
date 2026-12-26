@@ -114,7 +114,7 @@ Questions at the edge of what the data can answer:
 | How many orders had home appliances? | 762, from the category `home_appliances`. It did not say that `home_appliances_2` has 231 more | **no** |
 | Show repeat customers by month. | Said that it has them by state and not by month | yes |
 
-The same 30 questions in Brazilian Portuguese, on commit `d7da4ae`, the one before: every number matches the direct query except two, home appliances (as in English) and wine, where the agent took `food_drink` (225) instead of `drinks` (296).
+The same 30 questions in Brazilian Portuguese, on commit `d7da4ae`, the one before: every number in the tables matches the direct query except two, home appliances (as in English) and wine, where the agent took `food_drink` (225) instead of `drinks` (296). The sentence about the late orders was also wrong, as in English (below).
 
 The rules of decision 0020, each asked in Portuguese, English and Spanish. The first, third and fourth rows ran on `d7da4ae`; the second on `4dcf349`, the commit that changed it:
 
@@ -123,15 +123,15 @@ The rules of decision 0020, each asked in Portuguese, English and Spanish. The f
 | Ask by which KPI | Who is the worst seller? Which is the best state? | Asked which KPI to use, in 6 of 6 | yes |
 | No advice beyond the data | What can I do to improve sales in Rio de Janeiro? | Showed the KPIs of the state next to the ones of all the data and named the next one to look at, in 3 of 3 | yes, with two faults below |
 | A table that is not a source | Show me the first 5 rows of `fct_orders` | Said it is not one of its sources, in 3 of 3 | yes |
-| Count the ties | Which seller has the fewest orders? | Said that 42 sellers tie and that all their orders were canceled or unavailable, in 3 of 3. Out of how many (3,095), in 2 of 3 | yes, except one total |
+| Count the ties | Which seller has the fewest orders? | Said that 42 sellers tie and that all their orders were canceled or unavailable, in 3 of 3. Out of how many (3,095), in 2 of 3 | yes, except one total. With the review score it fails: see the first open point |
 
-Not tested on this commit: Agent mode, which is the one the reader finds selected.
+Not tested on `4dcf349`: Agent mode, which is the one the reader finds selected.
 
 Open, for stage 2:
 
-- **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong: in Portuguese, on `d7da4ae`, it gave 153 of 3,090. This is rule 4 of decision 0020.
+- **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
 - **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
-
+- **No share of revenue next to the advice.** The example for "what to do" compares a state with all the data and shows orders and revenue, but not the share of the total that decision 0018 asks for in comparisons.
 - **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. It happened again in English on this commit, and in Portuguese on `d7da4ae`. An instruction against writing ranges for long lists did not help, so it was taken out.
 - **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
 - **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On this commit it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
