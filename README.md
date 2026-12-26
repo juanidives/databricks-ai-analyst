@@ -22,13 +22,19 @@
 
 ## 👋 The problem
 
-Two people walk into a sales meeting with the same KPI and two different numbers. An AI assistant on top of the data can make it worse: ask twice, and it may calculate revenue in two ways.
+Two people walk into a sales meeting with the same KPI and two different numbers. One says the average order is worth R$ 137.41. The other says R$ 160.23.
 
-**The solution in one sentence:** an AI analyst on Databricks that answers sales questions in plain language, using ten KPIs with a single definition each, checked against manual SQL before the agent could use them.
+Both used the same orders, and both did the math right. One of them included freight.
 
-Every KPI rule has an owner, every decision is written down, access depends on the role, and nothing moves forward without passing a gate.
+An AI assistant connected straight to the tables inherits the problem: it has to choose a formula, and the next time you ask, it may choose the other one.
 
-The data is real: about 100,000 anonymized orders from Olist, a Brazilian marketplace, placed between 2016 and 2018.
+**The solution in one sentence:** an AI analyst on Databricks that answers sales questions in plain language with ten strategic KPIs, each with a single definition, decided before the agent was built and checked against manual SQL.
+
+So the meeting has one answer: R$ 137.41, because freight is a KPI of its own. Any other calculation comes with a notice that it is not an official KPI, and with the method used.
+
+Every KPI rule serves a strategic area of the business and has an owner, every decision is written down, access depends on the role, and nothing moves forward without passing a gate.
+
+The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marketplace, placed between 2016 and 2018.
 
 ---
 
@@ -54,12 +60,13 @@ It answers in the language of the question. The first questions were asked in Po
 | You ask | It does |
 | --- | --- |
 | What was the product revenue in November 2017? | Gives the official number: R$ 1,003,862.14 |
+| What is the average order value including freight? | Gives R$ 160.23, with a notice that it is not an official KPI and how it was calculated |
 | Which ten categories bring the most revenue? | Ranks them, with the orders and the share of revenue of each one |
 | Who is the worst seller? | Asks which KPI you mean before it ranks anyone |
 | What can I do to improve sales in Rio de Janeiro? | Compares the state with all the data and points to the KPI to look at next. Prices and campaigns stay out: the data says nothing about them |
 | How much will we sell in December 2018? | Says that the data cannot answer |
 
-Examples from the [first questions](tests/reconciliation/results.md), December 2026, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae). The same file lists what still fails.
+Examples from the [first questions](tests/reconciliation/results.md), December 2026, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae), and the one with freight, asked on [`34a09df`](https://github.com/juanidives/databricks-ai-analyst/commit/34a09df). The same file lists what still fails.
 
 ---
 
@@ -79,18 +86,20 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 
 ## 📏 The ten KPIs
 
-| KPI | The question behind it | All the data |
-| --- | --- | --- |
-| Product revenue | How much did we sell? | R$ 13,494,400.74 |
-| Freight revenue | How much did customers pay for delivery? | R$ 2,241,126.29 |
-| Orders | How many sales did we make? | 98,207 |
-| Average order value | How much is a typical sale worth? | R$ 137.41 |
-| Items per order | How full is the basket? | 1.14 |
-| Cancellation rate | How many orders were canceled or unavailable? | 1.24% |
-| Delivery time | How long does a customer wait? | 10.22 days |
-| On-time delivery | Do we keep the date we promise? | 93.23% |
-| Average review score | Are customers satisfied? | 4.09 of 5 |
-| Repeat customers | Do they come back? | 2.17% |
+| Area | KPI | The question behind it | All the data |
+| --- | --- | --- | --- |
+| **Finance** | Product revenue | How much did we sell? | R$ 13,494,400.74 |
+| | Freight revenue | How much did customers pay for delivery? | R$ 2,241,126.29 |
+| **Sales** | Orders | How many sales did we make? | 98,207 |
+| | Average order value | How much is a typical sale worth? | R$ 137.41 |
+| | Items per order | How full is the basket? | 1.14 |
+| **Operations and supply chain** | Cancellation rate | How many orders were canceled or unavailable? | 1.24% |
+| | Delivery time | How long does a customer wait? | 10.22 days |
+| | On-time delivery | Do we keep the date we promise? | 93.23% |
+| **Marketing and customers** | Average review score | Are customers satisfied? | 4.09 of 5 |
+| | Repeat customers | Do they come back? | 2.17% |
+
+**Who owns them:** the Director of each area owns its KPIs, and the technical data steward documents, builds and checks each rule. I am the data steward. The Directors are roles in this project, so I also took their decisions ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
 
 Values of December 2026, version [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). The definition of each KPI lives in one place only: [`src/semantic/`](src/semantic/).
 
@@ -98,7 +107,7 @@ Values of December 2026, version [`a54cea5`](https://github.com/juanidives/datab
 
 ## 🧭 Decisions that shape the numbers
 
-A KPI is a business decision before it is a formula. These are some of mine:
+A KPI is a business decision before it is a formula. These are some of the decisions behind the numbers:
 
 | Decision | Reason | Effect |
 | --- | --- | --- |
