@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="#-the-result-so-far">Result</a> ·
+  <a href="#-what-is-checked">Checks</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-decisions-that-shape-the-numbers">Decisions</a> ·
   <a href="#-how-the-project-is-run">How it is run</a> ·
@@ -26,21 +26,21 @@ Two people walk into a sales meeting with the same KPI and two different numbers
 
 **The solution in one sentence:** an AI analyst on Databricks that answers sales questions in plain language, using ten KPIs with a single definition each, checked against manual SQL before the agent could use them.
 
-I am a data project manager with 14 years in Data & Analytics, and I run this project the way I would run it in a company: every KPI rule has an owner, every decision is written down, access depends on the role, and nothing moves forward without passing a gate.
+Every KPI rule has an owner, every decision is written down, access depends on the role, and nothing moves forward without passing a gate.
 
 The data is real: about 100,000 anonymized orders from Olist, a Brazilian marketplace, placed between 2016 and 2018.
 
 ---
 
-## 📊 The result so far
+## 📊 What is checked
 
-| What was checked | Result | Date and version |
-| --- | --- | --- |
-| Every KPI against a manual SQL query, in total and by month, state, payment type, category and seller wherever the KPI has that dimension | **26,119 of 26,119** values match | 2026-12-24 · [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5) |
-| Clean tables and star schema against the original files | **41 of 41** checks match | 2026-12-24 · [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5) |
-| What each role sees (a manager, the Board, a person without access), in the tables and through the agent | **93 of 93** checks match | 2026-12-25 · [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349) |
+| What | Against |
+| --- | --- |
+| Every KPI, in total and by month, state, payment type, category and seller wherever the KPI has that dimension | A manual SQL query |
+| Clean tables and star schema | The original files |
+| What a manager, the Board and a person without access see, in the tables and through the agent | The customer states each role may see |
 
-Evidence: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access test gives one login each role in turn. A test with a second login comes in stage 3, before any business user gets access.
+Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access test gives one login each role in turn. A test with a second login comes in stage 3, before any business user gets access.
 
 > [!NOTE]
 > The agent has no accuracy score yet. Stage 2 asks it a set of questions with an answer key, 40 in the current plan, and the score will be published here with an explanation of each error.
@@ -59,14 +59,14 @@ It answers in the language of the question. The first questions were asked in Po
 | What can I do to improve sales in Rio de Janeiro? | Compares the state with all the data and points to the KPI to look at next. Prices and campaigns stay out: the data says nothing about them |
 | How much will we sell in December 2018? | Says that the data cannot answer |
 
-Examples from the [first questions](tests/reconciliation/results.md), 2026-12-25, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae). The same file lists what still fails.
+Examples from the [first questions](tests/reconciliation/results.md), December 2026, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae). The same file lists what still fails.
 
 ---
 
 ## 🧩 How it works
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="Architecture: Olist files, bronze, silver, gold, metric views, Genie Agent and, in stage 3, a chat app. Silver and gold are checked against the original files and the KPIs against manual SQL; gold, metric views and agent are filtered by customer state" width="100%"/>
+  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states. The chat app comes in stage 3" width="100%"/>
 </p>
 
 - **One pipeline** takes the files from an exact copy (bronze) to clean data (silver) and a star schema (gold).
@@ -92,7 +92,7 @@ Examples from the [first questions](tests/reconciliation/results.md), 2026-12-25
 | Average review score | Are customers satisfied? | 4.09 of 5 |
 | Repeat customers | Do they come back? | 2.17% |
 
-Values of 2026-12-24, version [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). The definition of each KPI lives in one place only: [`src/semantic/`](src/semantic/).
+Values of December 2026, version [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). The definition of each KPI lives in one place only: [`src/semantic/`](src/semantic/).
 
 ---
 
@@ -107,7 +107,7 @@ A KPI is a business decision before it is a formula. These are some of mine:
 | Each manager sees their states, and the Board sees the total ([0017](docs/decisions/0017-access-and-customer-data.md)) | People should explore the data on their own, within their market | The same question gives each role its own answer |
 | The agent shows small sellers, with their weight in the total ([0018](docs/decisions/0018-order-numbers-and-small-groups.md)) | Few customers does not mean few sales | A seller with 4 customers is number 106 of 3,053 by revenue |
 
-Figures from the decision records and the [data profile](src/olist_etl/explorations/profile.md), 2026-12-08 to 2026-12-25. Every decision, with its context and consequences, is in [`docs/decisions/`](docs/decisions/).
+Figures from the decision records and the [data profile](src/olist_etl/explorations/profile.md), December 2026. Every decision, with its context and consequences, is in [`docs/decisions/`](docs/decisions/).
 
 ---
 

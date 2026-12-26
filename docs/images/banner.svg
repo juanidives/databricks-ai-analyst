@@ -1,23 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
 <title id="t">Databricks AI Analyst</title>
-<desc id="d">Ask about sales in plain language and get the official number. The example shows the product revenue of November 2017, 1,003,862.14 reais.</desc>
+<desc id="d">Ask about sales in plain language and get the official number. A magic lamp answers a question: the product revenue of November 2017 is 1,003,862.14 reais.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset="0.55" stop-color="#F2B23E"/><stop offset="1" stop-color="#B9771E"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#F2B23E" stop-opacity="0.28"/><stop offset="1" stop-color="#F2B23E" stop-opacity="0"/></radialGradient>
 <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#FFFFFF" fill-opacity="0.06"/></pattern>
 </defs>
+<style>
+.flow{stroke-dasharray:8 7;animation:flow 1s linear infinite}
+.back{animation-direction:reverse}
+.star{animation:star 3.2s ease-in-out infinite}
+.s2{animation-delay:.9s}.s3{animation-delay:1.8s}.s4{animation-delay:2.5s}
+.smoke{animation:smoke 2.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+@keyframes smoke{to{stroke-dashoffset:-18}}
+@keyframes star{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.flow,.star,.smoke{animation:none}}
+</style>
 <rect width="1280" height="320" rx="16" fill="url(#bg)"/>
 <rect width="1280" height="320" rx="16" fill="url(#dots)"/>
-<text x="72" y="104" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#FF5F46" text-anchor="start" letter-spacing="3">DATABRICKS · GOVERNED KPIS · AI AGENT</text>
-<text x="72" y="168" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="700" fill="#FFFFFF" text-anchor="start" >Databricks AI Analyst</text>
-<text x="72" y="216" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400" fill="#C9D6E3" text-anchor="start" >Ask about sales in plain language. Get the official number.</text>
-<text x="72" y="262" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="400" fill="#8EA3B8" text-anchor="start" >Juan Antonio Morales · Data Project Manager · Data &amp; Analytics · Generative AI</text>
-<rect x="852" y="62" width="356" height="50" rx="14" fill="#10233B" stroke="#5B6B82" stroke-width="1.5"/>
-<text x="1030" y="93" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#E6ECF5" text-anchor="middle" >Product revenue in November 2017?</text>
-<path d="M1160,112 l14,14 l2,-14 z" fill="#10233B" stroke="#5B6B82" stroke-width="1.5"/>
-<rect x="1159" y="109" width="18" height="4.2" fill="#10233B"/>
-<rect x="812" y="142" width="356" height="116" rx="14" fill="#10233B" stroke="#FF5F46" stroke-width="2"/>
-<text x="836" y="196" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="36" font-weight="700" fill="#FFFFFF" text-anchor="start" >R$ 1,003,862.14</text>
-<circle cx="845" cy="226" r="9" fill="#2EC27E"/>
-<path d="M840.5,226 l3.2,3.4 l5.6,-6.4" fill="none" stroke="#051221" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="862" y="231" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="400" fill="#AAB7CA" text-anchor="start" >Checked against manual SQL · 2026-12-24</text>
+<path d="M620,41.3 L640,43.0 L660,45.6 L680,48.4 L700,50.2 L720,50.1 L740,47.7 L760,42.7 L780,36.1 L800,28.8 L820,22.2 L840,17.5 L860,15.3 L880,15.7 L900,18.3 L920,22.0 L940,25.6 L960,28.4 L980,29.9 L1000,30.2 L1020,29.9 L1040,30.0 L1060,31.3 L1080,34.3 L1100,38.9 L1120,44.4 L1140,49.8 L1160,53.8 L1180,55.5 L1200,54.3 L1220,50.4 L1240,44.6 L1260,38.0" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.5"/>
+<path d="M620,49.2 L640,51.3 L660,53.5 L680,54.8 L700,54.4 L720,51.8 L740,47.2 L760,41.2 L780,34.7 L800,29.0 L820,25.1 L840,23.6 L860,24.4 L880,27.1 L900,30.7 L920,34.2 L940,36.9 L960,38.3 L980,38.7 L1000,38.5 L1020,38.7 L1040,39.9 L1060,42.6 L1080,46.6 L1100,51.3 L1120,55.8 L1140,59.0 L1160,60.0 L1180,58.5 L1200,54.6 L1220,49.1 L1240,43.0 L1260,37.5" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.43"/>
+<path d="M620,56.9 L640,58.5 L660,59.4 L680,58.8 L700,56.3 L720,52.1 L740,46.7 L760,41.1 L780,36.3 L800,33.2 L820,32.2 L840,33.3 L860,36.0 L880,39.5 L900,42.8 L920,45.3 L940,46.6 L960,47.0 L980,46.9 L1000,47.1 L1020,48.2 L1040,50.5 L1060,53.9 L1080,57.8 L1100,61.5 L1120,63.9 L1140,64.4 L1160,62.7 L1180,58.9 L1200,53.8 L1220,48.4 L1240,43.6 L1260,40.2" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.36"/>
+<path d="M620,63.6 L640,64.1 L660,63.4 L680,61.0 L700,57.3 L720,52.6 L740,47.9 L760,44.0 L780,41.6 L800,41.1 L820,42.4 L840,45.0 L860,48.2 L880,51.2 L900,53.5 L920,54.7 L940,55.0 L960,55.0 L980,55.1 L1000,56.1 L1020,58.0 L1040,60.8 L1060,64.0 L1080,66.9 L1100,68.7 L1120,68.8 L1140,67.0 L1160,63.4 L1180,58.9 L1200,54.1 L1220,50.0 L1240,47.2 L1260,45.9" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.29"/>
+<path d="M620,69.0 L640,68.2 L660,66.1 L680,62.9 L700,59.0 L720,55.1 L740,52.0 L760,50.3 L780,50.1 L800,51.5 L820,54.0 L840,56.8 L860,59.5 L880,61.5 L900,62.5 L920,62.8 L940,62.8 L960,62.9 L980,63.6 L1000,65.2 L1020,67.4 L1040,70.0 L1060,72.2 L1080,73.4 L1100,73.2 L1120,71.4 L1140,68.2 L1160,64.2 L1180,60.2 L1200,56.8 L1220,54.6 L1240,53.7 L1260,54.0" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.21999999999999997"/>
+<path d="M620,73.4 L640,71.6 L660,68.9 L680,65.8 L700,62.7 L720,60.4 L740,59.2 L760,59.3 L780,60.7 L800,62.8 L820,65.3 L840,67.6 L860,69.2 L880,70.1 L900,70.3 L920,70.2 L940,70.3 L960,70.8 L980,72.0 L1000,73.8 L1020,75.7 L1040,77.3 L1060,78.1 L1080,77.7 L1100,76.0 L1120,73.3 L1140,70.0 L1160,66.7 L1180,64.0 L1200,62.3 L1220,61.8 L1240,62.2 L1260,63.2" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.14999999999999997"/>
+<text x="56" y="112" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#FF5F46" text-anchor="start" letter-spacing="3">DATABRICKS · GOVERNED KPIS · AI AGENT</text>
+<text x="56" y="176" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="start" >Databricks AI Analyst</text>
+<text x="56" y="224" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#C9D6E3" text-anchor="start" >Ask about sales in plain language. Get the official number.</text>
+<text x="56" y="270" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#8EA3B8" text-anchor="start" >Juan Antonio Morales · Data Project Manager · Data &amp; Analytics · Generative AI</text>
+<circle cx="762" cy="214" r="112" fill="url(#glow)"/>
+<g transform="translate(682,170) scale(1.08)"><path d="M38,56 C18,38 0,54 9,69 C16,80 34,78 46,74" fill="none" stroke="#D9952F" stroke-width="7" stroke-linecap="round"/><path d="M62,84 H92 L99,98 Q100,103 94,103 H60 Q54,103 55,98 Z" fill="#B9771E"/><path d="M30,50 C52,38 92,38 108,46 C120,40 128,30 147,25 Q151,29 149,34 C136,40 130,50 123,62 C113,80 98,89 78,89 C54,89 34,76 30,50 Z" fill="url(#brass)"/><path d="M50,41 C56,24 92,24 98,41 C84,37 64,37 50,41 Z" fill="#F7C766"/><circle cx="74" cy="21" r="5.5" fill="#FFD98A"/><path d="M42,60 C48,73 60,79 72,80" fill="none" stroke="#FFF1CF" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/></g>
+<path class="smoke" d="M846,196 C872,180 846,160 866,140 C876,130 888,128 900,128" fill="none" stroke="#FFD98A" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 9"/>
+<path class="star " d="M716,118 Q718.8,129.2 730,132 Q718.8,134.8 716,146 Q713.2,134.8 702,132 Q713.2,129.2 716,118 Z" fill="#FFFFFF"/>
+<path class="star s2" d="M752,99 Q753.4,104.6 759,106 Q753.4,107.4 752,113 Q750.6,107.4 745,106 Q750.6,104.6 752,99 Z" fill="#FFD98A"/>
+<path class="star s3" d="M806,133 Q807.8,140.2 815,142 Q807.8,143.8 806,151 Q804.2,143.8 797,142 Q804.2,140.2 806,133 Z" fill="#FFFFFF"/>
+<path class="star s4" d="M690,164.5 Q691.1,168.9 695.5,170 Q691.1,171.1 690,175.5 Q688.9,171.1 684.5,170 Q688.9,168.9 690,164.5 Z" fill="#FFD98A"/>
+<rect x="902" y="104" width="322" height="48" rx="14" fill="#10233B" stroke="#5B6B82" stroke-width="1.5"/>
+<text x="1063" y="134" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="500" fill="#E6ECF5" text-anchor="middle" >Product revenue in November 2017?</text>
+<rect x="902" y="168" width="322" height="108" rx="14" fill="#10233B" stroke="#FF5F46" stroke-width="2"/>
+<text x="922" y="219" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="700" fill="#FFFFFF" text-anchor="start" >R$ 1,003,862.14</text>
+<circle cx="931" cy="248" r="9" fill="#2EC27E"/>
+<path d="M926.5,248 l3.2,3.4 l5.6,-6.4" fill="none" stroke="#051221" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="947" y="253" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.6" font-weight="400" fill="#B4C0D1" text-anchor="start" >Checked against manual SQL · December 2026</text>
 </svg>
