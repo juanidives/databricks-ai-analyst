@@ -24,7 +24,7 @@ SELECT
   round(avg(days), 2) AS mean_days,
   round(percentile(days, 0.5), 2) AS median_days,
   round(percentile(days, 0.9), 2) AS p90_days,
-  round(max(days), 1) AS max_days,
+  round(max(days), 2) AS max_days,
   count_if(days > 60) AS over_60_days,
   round(100 * avg(CASE WHEN late_by_timestamp THEN 0 ELSE 1 END), 2) AS on_time_pct_by_timestamp,
   round(100 * avg(CASE WHEN days_late <= 0 THEN 1 ELSE 0 END), 2) AS on_time_pct_by_date,

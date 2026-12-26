@@ -43,8 +43,8 @@ SELECT
   count_if(customers = 1) AS with_1_customer,
   count_if(customers < 5) AS under_5,
   count_if(customers < 10) AS under_10,
-  round(try_divide(count_if(customers < 5), count(*)), 3) AS share_of_groups_under_5,
-  round(try_divide(sum(orders) FILTER (WHERE customers < 5), sum(orders)), 3) AS share_of_orders_under_5
+  round(100 * try_divide(count_if(customers < 5), count(*)), 2) AS pct_of_groups_under_5,
+  round(100 * try_divide(sum(orders) FILTER (WHERE customers < 5), sum(orders)), 2) AS pct_of_orders_under_5
 FROM groups
 GROUP BY question
 ORDER BY question
