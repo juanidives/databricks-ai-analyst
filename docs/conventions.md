@@ -34,6 +34,7 @@ Rules for every person and agent in this project. To change a rule, write a deci
 databricks-ai-analyst/               public repository
 ├── CLAUDE.md                        project manager role, paths, stages and rules
 ├── README.md                        business case
+├── LICENSE                          MIT, for the code (decision 0021)
 ├── pyproject.toml                   dependencies for scripts and tests, managed by uv
 ├── uv.lock                          locked versions; .venv stays out of Git
 ├── databricks.yml                   bundle: variables, dev and prod targets, direct engine
@@ -75,7 +76,7 @@ databricks-ai-analyst/               public repository
 │   ├── gates.md                     record of each gate
 │   ├── decisions/
 │   ├── risks.md
-│   └── images/                      screenshots without the address bar
+│   └── images/                      README banner and diagram; screenshots without the address bar
 ├── data/README.md                   how to download Olist and upload it to the Volume
 ├── .github/workflows/               pr.yml and main.yml
 └── private/                         private repository, ignored by the public one
@@ -137,8 +138,8 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml` |
-| `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md`, `docs/images/` |
-| Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; `private/` |
+| `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021) |
+| Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
 | Juani | Every gate approval, every KPI rule and every approved answer key |
@@ -156,6 +157,8 @@ A KPI rule or an approved answer key changes only after Juani approves the chang
 
 - The README is a business case: the problem, a one-line solution, the architecture, the result with a number, and how to reproduce it. Affirmative wording.
 - Every published number carries a date, a version and a link to its benchmark round or trace.
+- Public documents write the dates of the project as month and year (`December 2026`), because an exact day looks old soon. The version gives the exact moment (decision 0021).
+- Numbers in public documents have two decimals or none, as in the metric views: money and averages with two, rates as percentages with two, counts with none. A test can compare more decimals than it shows (decision 0021).
 - Screenshots never show the address bar: it holds the e-mail, the workspace address and the account ID.
 - Resources refer to each other through bundle variables. No fixed IDs in the code, so anyone can rebuild the project.
 - The Olist files are never committed. `data/README.md` explains the download and credits Olist.
