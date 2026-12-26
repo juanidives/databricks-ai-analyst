@@ -158,6 +158,7 @@ A KPI rule or an approved answer key changes only after Juani approves the chang
 - The README is a business case: the problem, a one-line solution, the architecture, the result with a number, and how to reproduce it. Affirmative wording.
 - Every published number carries a date, a version and a link to its benchmark round or trace.
 - Public documents write the dates of the project as month and year (`December 2026`), because an exact day looks old soon. The version gives the exact moment (decision 0021).
+- Numbers in public documents have two decimals or none, as in the metric views: money and averages with two, rates as percentages with two, counts with none. A test can compare more decimals than it shows (decision 0021).
 - Screenshots never show the address bar: it holds the e-mail, the workspace address and the account ID.
 - Resources refer to each other through bundle variables. No fixed IDs in the code, so anyone can rebuild the project.
 - The Olist files are never committed. `data/README.md` explains the download and credits Olist.

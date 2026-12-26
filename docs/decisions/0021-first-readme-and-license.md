@@ -3,7 +3,7 @@
 ## Status
 
 - Decided by Juani, December 2026: a first README at G1, the automatic check of pull requests (`pr.yml`) in stage 3, and the MIT license for the code.
-- Decided by Juani, December 2026: the README has no table of perfect results, and public documents give month and year instead of the exact day.
+- Decided by Juani, December 2026: the README has no table of perfect results, and public documents give month and year instead of the exact day, and numbers with two decimals or none.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences and the README itself.
 
 Answers G1 questions 3 and 4.
