@@ -4,7 +4,7 @@ Evidence for gate G1. Amounts in Brazilian reais (BRL).
 
 ## KPIs against manual SQL
 
-- Date: 2026-12-24
+- Date: December 2026
 - Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 26,119 of 26,119 values match
@@ -63,7 +63,7 @@ The same comparison for every group of every dimension: each month, state, payme
 
 ## Genie Agent: first questions
 
-- Date: 2026-12-25
+- Date: December 2026
 - Commit: `4dcf349`, deployed to `dev`
 - How: each question asked once to the agent, in English, in a new conversation, in Chat mode, with the technical role
 
@@ -143,7 +143,7 @@ Not tested: what the agent says when a manager names a state outside their acces
 
 ## Silver and gold against the CSV files
 
-- Date: 2026-12-24
+- Date: December 2026
 - Commit: `a54cea5`, deployed to `dev`
 - Command: `databricks bundle run quality_checks -t dev --profile <profile>`
 - Result: 41 of 41 checks match

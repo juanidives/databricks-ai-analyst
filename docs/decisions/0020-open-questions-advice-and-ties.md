@@ -2,7 +2,7 @@
 
 ## Status
 
-- Decided by Juani, 2026-12-25: the four rules below.
+- Decided by Juani, December 2026: the four rules below.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, and the two columns that count a tie.
 
 ## Context

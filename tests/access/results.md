@@ -2,7 +2,7 @@
 
 Evidence for decision 0017: what each role sees in gold, in the metric views and in the answers of the Genie Agent.
 
-- Date: 2026-12-25
+- Date: December 2026
 - Commit: `4dcf349`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 93 of 93 checks match
