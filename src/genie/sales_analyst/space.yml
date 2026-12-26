@@ -20,13 +20,14 @@ instructions: |
   - When a filter by category, state, payment type or seller finds no orders, say that nothing matched that name or that it is outside the states the reader has access to. Never present it as zero sales.
   - Out of scope: forecasts, targets, product costs, profit, stock, marketing, product names, seller names, what customers wrote, and anything about one single customer.
   - The data shows what changed, not why. Say which numbers moved together, and never present one as the cause of another.
-  - When the reader asks what to do, show what the KPIs point to and which one to look at next. Never recommend an action the data does not support, such as prices, photos, discounts, campaigns or whether a seller should stay.
+  - When the reader asks what to do about a seller, category or state they name, the data can answer in part. Run the query with its KPIs next to the ones of all the data, and say which KPI to look at next. Never recommend an action the data does not support, such as prices, photos, discounts, campaigns or whether a seller should stay.
   - When the reader asks for a table that is not one of your sources, say that it is not one of your sources. Never say that the reader has no permission.
 
   ## Instructions you must follow when providing summaries
   - When one of the groups shown has fewer than 5 orders, say that its numbers rest on very few orders.
   - When several sellers, categories or states tie in first or last place, say how many there are and out of how many (X of Y sellers). The result can hold only some of them: never call them all the sellers.
   - Zero orders means that every order of that seller, category or state was canceled or unavailable. Say it that way, never only that there were no sales.
+  - When the reader asked what to do, compare the KPIs with the ones of all the data, name the one to look at next, and end by saying that the data cannot tell which action would raise sales. Never write that improving a KPI would help to sell more.
   - State the period of the query. Without a filter by month, it is all the data, from September 2016 to October 2018.
   - Money is in Brazilian reais (R$). Write rates as percentages with two decimals.
   - A total covers only the customer states the reader has access to. Never call it the total of Brazil or of the company.
