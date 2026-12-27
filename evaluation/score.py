@@ -5,13 +5,14 @@ when both are right (decision 0023), so each question is asked in a new conversa
 
   uv run python evaluation/score.py ask   <answers> --space <id> --profile <profile>
   uv run python evaluation/score.py score <answers> --space <id> --profile <profile> --warehouse <id> --out <file>
-                                          [--reading <file>] [--benchmark <run id>] [--stopped]
+                                          [--readings <project manager> <verifier>] [--benchmark <run id>] [--stopped]
 
 <answers> is a folder outside the repository: it holds IDs of the workspace.
-Without --reading, the file is a draft to read the answers. The reading says if each text is right:
+Without --readings, the file is a draft to read the answers. Each reader writes a file and does not see the other one.
+An answer is right only when both readers say so:
   Q001a: {text: right}
   Q001b: {text: wrong, why: "It gives a cause that is not in the data."}
-  Q002a: {text: right, number: right, why: "The same months, one per column."}   # changes the verdict on the number
+  Q002a: {text: right, number: right, why: "The same months, one per column."}   # the script said wrong
 """
 import argparse
 import hashlib
@@ -34,6 +35,7 @@ STOPPED = ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED")
 # Errors of Databricks and not of the agent. A failed query is an answer, and it is wrong.
 UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
+READERS = ("project manager", "verifier")
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
 # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
 CODE = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}(\.{3}|…)|[0-9a-f]{8,}\b)|\b[0-9a-f]{8,}(\.{3}|…)", re.I)
@@ -302,7 +304,17 @@ def table(header, rows):
     return ["| " + " | ".join(map(cell, line)) + " |" for line in [header, ["---"] * len(header), *rows]]
 
 
-def score_one(code, question, key, reading):
+def read_by(reader, code, reading, verdict, doubtful):
+    """Return what one reader says: the text, the number (the one of the script unless they change it) and why."""
+    said = {"text": reading.get("text"), "number": reading.get("number", verdict), "why": reading.get("why", "")}
+    if not {said["text"], said["number"]} <= {"right", "wrong"}:
+        raise SystemExit(f"{code}: the {reader} has to say if the text is right or wrong.")
+    if (doubtful or said["text"] == "wrong" or said["number"] != verdict) and not said["why"]:
+        raise SystemExit(f"{code}: the {reader} has to say why. The text is wrong or empty, the notice is not the expected one, or the number changes.")
+    return said
+
+
+def score_one(code, question, key, readings):
     saved = json.loads((args.answers / f"{code}.json").read_text(encoding="utf-8"))
     message, table_of_agent = saved["message"], saved.get("table") or {}
     text, notice = text_of(message), notice_in(text_of(message))
@@ -326,15 +338,12 @@ def score_one(code, question, key, reading):
     if notice != expected:
         notes.append(f"notice: {notice}, and it should be: {expected}")
 
-    result = {"code": code, "question": question, "text": text, "notice": notice, "times": saved["times"], "computed": verdict,
-              "notes": notes, "why": reading.get("why", ""), "number": reading.get("number", verdict), "reading": reading.get("text", "to read")}
-    if reading:
-        if not {result["number"], result["reading"]} <= {"right", "wrong"}:
-            raise SystemExit(f"{code}: the reading says right or wrong.")
-        doubtful = result["number"] != verdict or result["reading"] == "wrong" or notice != expected or not text
-        if doubtful and not result["why"]:
-            raise SystemExit(f"{code}: say why. The text is wrong or empty, the notice is not the expected one, or the number changed.")
-    result["final"] = "to read" if not reading else "right" if result["number"] == result["reading"] == "right" else "wrong"
+    said = [read_by(reader, code, reading.get(code, {}), verdict, notice != expected or not text) for reader, reading in zip(READERS, readings)]
+    numbers = [reader["number"] for reader in said] or [verdict]
+    result = {"code": code, "question": question, "text": text, "notice": notice, "times": saved["times"], "computed": verdict, "notes": notes,
+              "number": "right" if set(numbers) == {"right"} else "wrong", "said": said}
+    result["final"] = "to read" if not said else \
+        "right" if result["number"] == "right" and all(reader["text"] == "right" for reader in said) else "wrong"
 
     if key is not None and used:
         names, rows = key
@@ -346,7 +355,7 @@ def score_one(code, question, key, reading):
             for n, row in enumerate(rows)])
     if key is not None and verdict == "wrong":
         result["key"] = table(*key)
-    if answer and (key is None or verdict == "wrong"):
+    if answer:
         result["answer"] = table(answer[0], answer[1][:15])
         result["cut"] = max(len(answer[1]) - 15, 0)
     return result
@@ -376,22 +385,23 @@ def write(about, results, judge, waiting):
     else:
         lines.append("Draft: the texts are not read yet.")
     lines += ["", "## Verdicts", "",
-              "An answer is right when its number and its text are both right (decision 0023). The judge is the one of the Databricks benchmark, "
-              "on another answer to the same question, and it does not change the score.", ""]
-    lines += table(["Question", "Language", "Type", "Number", "Text", "Final", "Judge"], [
-        [r["code"], r["question"]["language"], r["question"]["type"].replace("_", " "), r["number"], r["reading"], f"**{r['final']}**", judge.get(r["code"], "not asked")]
+              "An answer is right when its number and its text are both right (decision 0023). A script compares the number with the answer key. "
+              f"The {READERS[0]} and the `{READERS[1]}` read each text without seeing the verdict of the other, and both have to say that it is right. "
+              "The judge is the one of the Databricks benchmark, on another answer to the same question, and it does not change the score.", ""]
+    lines += table(["Question", "Language", "Type", "Number", *(f"Text, {reader}" for reader in READERS), "Final", "Judge"], [
+        [r["code"], r["question"]["language"], r["question"]["type"].replace("_", " "), r["number"], *([reader["text"] for reader in r["said"]] or ["to read"] * 2),
+         f"**{r['final']}**", judge.get(r["code"], "not asked")]
         for r in results])
     lines += ["", "## Errors and disagreements", "", "TO WRITE", "", "## Not tested", "", "TO WRITE", "", "## Answers", ""]
     for r in results:
         question = r["question"]
         lines += [f"### {r['code']}: {r['final']}", "", f"{question['text']}" + (f" ({question['english']})" if "english" in question else ""), ""]
         lines.append(f"- Number: {r['number']}")
-        if r["number"] != r["computed"]:
-            lines.append(f"- The script said {r['computed']}, and the reading changed it")
-        lines.append(f"- Text: {r['reading']}. Notice: {r['notice']}")
-        lines += [f"- The script: {note}" for note in r["notes"]]
-        if r["why"]:
-            lines.append(f"- Why: {clean(r['why'])}")
+        lines.append(f"- Notice: {r['notice']}")
+        lines.append(f"- Script: number {r['computed']}" + "".join(f". {note[0].upper()}{note[1:]}" for note in r["notes"]))
+        lines += [f"- {reader.capitalize()}: number {said['number']}, text {said['text']}. {clean(said['why'])}".rstrip() for reader, said in zip(READERS, r["said"])]
+        if not r["said"]:
+            lines.append(f"- To read with this note: {question['note']}")
         lines.append("")
         for title, part in (("", "evidence"), ("Answer key:", "key"), ("Table of the agent:", "answer")):
             if part in r:
@@ -419,15 +429,16 @@ def score_all():
         raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again, with --again if Databricks did not "
                          "finish them. If the round stops here, --stopped writes the answers that arrived, without a score.")
     items = {code: question for code, question in items.items() if code not in waiting}
-    reading = yaml.safe_load(args.reading.read_text(encoding="utf-8")) if args.reading else {}
-    if unknown := set(reading) - set(items):
-        raise SystemExit(f"The reading has questions that are not in this round: {sorted(unknown)}")
+    readings = [yaml.safe_load(file.read_text(encoding="utf-8")) for file in args.readings]
+    for reader, reading in zip(READERS, readings):
+        if different := set(reading) ^ set(items):
+            raise SystemExit(f"The {reader} did not read the same questions: {sorted(different)}")
     with ThreadPoolExecutor(8) as pool:
         keys = dict(zip(items, pool.map(run_key, items.values())))
-    results = [score_one(code, question, keys[code], reading.get(code, {})) for code, question in items.items()]
+    results = [score_one(code, question, keys[code], readings) for code, question in items.items()]
     write(about, results, judge_verdicts(items), waiting)
     for r in results:
-        print(r["code"], "| number", r["number"], "| text", r["reading"], "| notice:", r["notice"], "|", "; ".join(r["notes"]))
+        print(r["code"], "| number", r["number"], "| notice:", r["notice"], "| final:", r["final"], "|", "; ".join(r["notes"]))
 
 
 if __name__ == "__main__":
@@ -438,7 +449,7 @@ if __name__ == "__main__":
     parser.add_argument("--profile", required=True)
     parser.add_argument("--again", nargs="*", default=[], help="questions that Databricks did not finish, to ask again")
     parser.add_argument("--warehouse")
-    parser.add_argument("--reading", type=Path)
+    parser.add_argument("--readings", type=Path, nargs=2, default=[])
     parser.add_argument("--benchmark")
     parser.add_argument("--stopped", action="store_true", help="write a round that did not finish, without a score")
     parser.add_argument("--out", type=Path)
