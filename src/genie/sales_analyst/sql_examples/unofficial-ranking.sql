@@ -1,5 +1,5 @@
 -- question: Which categories have the most expensive items on average?
--- guidance: Use to rank sellers, categories or states by a metric that is not one of the official KPIs. An amount per item is the total amount divided by the items sold, and the items sold are the orders multiplied by the items per order. It is a ranking like any other, with the orders, the product revenue, the share of the total revenue, few_orders and the ties, plus official_kpi and how_it_was_calculated.
+-- guidance: Use to rank sellers, categories or states by a metric that is not one of the official KPIs. When one MEASURE() alone gives the metric, it is official: use the ranking of a KPI, without official_kpi. An amount per item is the total amount divided by the items sold, and the items sold are the orders multiplied by the items per order. It is a ranking like any other, with the orders, the product revenue, the share of the total product revenue, also when the metric is about freight, few_orders and the ties, plus official_kpi and how_it_was_calculated.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales
