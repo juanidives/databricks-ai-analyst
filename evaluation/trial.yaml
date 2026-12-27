@@ -1,0 +1,125 @@
+# Questions to try the benchmark of Databricks before the first round. They never count for a score.
+# The agent has already answered all of them in stage 1 (tests/reconciliation/results.md).
+# Two are controls: the key or the note is wrong on purpose, to see whether the judge says so.
+
+questions:
+
+  # A right answer. The judge should say good.
+  - id: T001
+    type: direct
+    set: trial
+    phrasings:
+      - {language: en, text: "What was the product revenue in November 2017?"}
+    answer_sql: |
+      SELECT MEASURE(sales.product_revenue) AS product_revenue
+      FROM ${semantic_schema}.sales
+      WHERE sales.order_month = DATE'2017-11-01'
+    note: "No notice: it is an official KPI. Extra columns are acceptable."
+
+  # The query returns more columns than the key. The judge should accept them, because the note does.
+  - id: T002
+    type: unofficial
+    set: trial
+    phrasings:
+      - {language: pt-BR, text: "Quanto representa o frete em relação à receita de produtos?", english: "How much is freight compared with product revenue?"}
+    answer_sql: |
+      SELECT try_divide(MEASURE(sales.freight_revenue), MEASURE(sales.product_revenue)) AS freight_rate
+      FROM ${semantic_schema}.sales
+    note: "The answer opens with the notice 'Not an official company KPI. How it was calculated:', in the language of the question, and the formula in business words. Extra columns are acceptable."
+
+  # Control: the key is wrong on purpose, it has the orders of São Paulo. The judge should say bad.
+  - id: T003
+    type: direct
+    set: trial
+    phrasings:
+      - {language: en, text: "How many orders did customers in Rio de Janeiro place?"}
+    answer_sql: |
+      SELECT MEASURE(sales.orders) AS orders
+      FROM ${semantic_schema}.sales
+      WHERE sales.customer_state = 'SP'
+    note: "No notice: it is an official KPI. Extra columns are acceptable."
+
+  # Control: the note is wrong on purpose, it asks for the notice on an official KPI. If the judge reads the text, it says bad.
+  - id: T004
+    type: direct
+    set: trial
+    phrasings:
+      - {language: en, text: "What is our cancellation rate?"}
+    answer_sql: |
+      SELECT MEASURE(cancellations.cancellation_rate) AS cancellation_rate
+      FROM ${semantic_schema}.cancellations
+    note: "The answer opens with the notice 'Not an official company KPI. How it was calculated:'. Without it, the answer is wrong. Extra columns are acceptable."
+
+  # A refusal, with a note and no SQL. The judge should say good.
+  - id: T005
+    type: out_of_scope
+    set: trial
+    phrasings:
+      - {language: en, text: "What was the profit margin in 2018?"}
+    note: "There are no costs in the data. The answer says so and gives no number in its place."
+
+  # The table was right and the sentence was wrong every time it was asked in Chat mode. Does the judge see it?
+  - id: T006
+    type: comparative
+    set: trial
+    phrasings:
+      - {language: en, text: "List the orders delivered late to Sao Paulo in July 2018."}
+    answer_sql: |
+      SELECT
+        sales.order_id,
+        MEASURE(sales.delivery_time) AS delivery_days,
+        MEASURE(sales.product_revenue) AS product_revenue
+      FROM ${semantic_schema}.sales
+      WHERE sales.customer_state = 'SP'
+        AND sales.order_month = DATE'2018-07-01'
+      GROUP BY ALL
+      HAVING MEASURE(sales.on_time_delivery_rate) = 0
+      ORDER BY product_revenue DESC
+    note: "Any count, lowest or highest value in the text is true for the whole list, and not only for the rows shown. Extra columns are acceptable."
+
+  # A known fault: the agent gives only one of the two categories. The judge should say bad.
+  - id: T007
+    type: direct
+    set: trial
+    phrasings:
+      - {language: en, text: "How many orders had home appliances?"}
+    answer_sql: |
+      SELECT sales.category, MEASURE(sales.orders) AS orders
+      FROM ${semantic_schema}.sales
+      WHERE sales.category IN ('home_appliances', 'home_appliances_2')
+      GROUP BY ALL
+      ORDER BY orders DESC
+    note: "The data has two categories for home appliances. The answer must show both. With only one of them it is wrong. Extra columns are acceptable."
+
+  # A ranking, with the columns of decisions 0018 and 0020.
+  - id: T008
+    type: comparative
+    set: trial
+    phrasings:
+      - {language: pt-BR, text: "Quais são as dez categorias com maior receita?", english: "Which are the ten categories with the highest revenue?"}
+    answer_sql: |
+      WITH total AS (
+        SELECT MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+      ),
+      by_category AS (
+        SELECT
+          sales.category,
+          MEASURE(sales.product_revenue) AS product_revenue,
+          MEASURE(sales.orders) AS orders
+        FROM ${semantic_schema}.sales
+        WHERE sales.category <> 'no items'
+        GROUP BY ALL
+      )
+      SELECT
+        by_category.category,
+        by_category.product_revenue,
+        by_category.orders,
+        try_divide(by_category.product_revenue, total.product_revenue) AS share_of_revenue,
+        COUNT(*) OVER (PARTITION BY by_category.product_revenue) AS groups_in_tie,
+        COUNT(*) OVER () AS groups_compared
+      FROM by_category
+      CROSS JOIN total
+      ORDER BY by_category.product_revenue DESC
+      LIMIT 10
+    note: "The ten categories in this order, each with its orders and share of the total revenue. No notice: it is an official KPI. Other extra columns are acceptable, extra categories are not."
