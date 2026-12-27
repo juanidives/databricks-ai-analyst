@@ -54,7 +54,7 @@ To check only the question set, before the first round, use items 1 to 12.
 27. **B** The README shows the same score as the results file, with the count, the month, the version, the mode and a link. It explains each error.
 28. The score in Agent mode is marked as information, and does not count for the gate.
 29. No sentence is stronger than the evidence: 20 questions are a small test, and two phrasings are not two independent proofs.
-30. **B** No file holds a workspace address, an ID of a conversation or a run, an e-mail, an order number or a customer code.
+30. **B** No file holds a workspace address, an ID of a conversation or a run, an e-mail, an order number or a customer code, or rows about single orders or customers.
 
 ## Agent and access
 
