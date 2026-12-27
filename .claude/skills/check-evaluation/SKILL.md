@@ -7,7 +7,7 @@ description: Checklist for gate G2 (Evaluation) of the Databricks AI Analyst pro
 
 Answer each item with the file that proves it. An item without proof is not passed. Items marked **B** are blockers.
 
-You cannot run SQL or Git. When an item needs the history of a file, ask the project manager for it.
+You cannot run SQL or Git. The project manager gives you, with the task: the text and the label of the pull requests, their merge dates, and the `git log` of `evaluation/`, `src/genie/`, `src/semantic/` and `scripts/prebuild.py`. Without them, items 10, 12 to 18 and 31 to 33 are not passed.
 
 To check only the question set, before the first round, use items 1 to 12.
 
@@ -18,12 +18,12 @@ To check only the question set, before the first round, use items 1 to 12.
 3. **B** No question repeats one of `space.yml`, `sql_examples/` or `tests/reconciliation/results.md`, in its words or in its calculation with the same filter.
 4. No two questions of the set ask for the same number, apart from the two phrasings of one question.
 5. The two phrasings differ in the words, and not only in the language.
-6. The languages follow decision 0019 and the split Juani approved. Each question in Portuguese or Spanish has its English translation.
+6. The languages follow the split recorded in decision 0019. Each question in Portuguese or Spanish has its English translation.
 7. The out of scope questions cover different reasons, and the data really cannot answer them.
 
 ## Answer keys
 
-8. **B** Every question with a number has an SQL answer key that uses the measures of the metric views and rewrites no KPI.
+8. **B** Every question with a number has an SQL answer key that uses the measures of the metric views and rewrites no KPI. It holds the columns that decisions 0018 and 0020 ask for.
 9. **B** Each key answers its question: the same period, filter, split and number of rows as both phrasings.
 10. Each key was run, and compared with a second query on gold. The file or the pull request says so.
 11. Each note says what the text must hold and which extra columns are acceptable. No note is easier than "What counts as correct" in decision 0023.
@@ -31,33 +31,34 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Rounds
 
-13. **B** Each run has its own file in `evaluation/results/`, with date, commit, mode, set and one line per question. No file changed after its merge.
-14. **B** No approved key changed without a gate approval, and no target changed without a decision record.
-15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round. If a run was started again, the file says why.
-16. **B** Nothing in `src/genie/` comes from a final question: not an example, an instruction, a synonym or a suggested question.
-17. **B** Every failed final test is in `evaluation/results/`, its questions moved to the tuning set, and the new ones were approved before the next final test.
-18. There were at most two rounds on the tuning set, or the file says why there were more.
-19. After the final test, `round` in `questions.yaml` is `tuning` again.
+13. **B** Each run that started has its own file in `evaluation/results/`, also one that stopped, with date, commit, mode, value of `round`, one line per question and the answers. No file changed after its merge.
+14. **B** After the set was approved, no question, phrasing, set, key or note changed without the approval of Juani, and no target changed without a decision record.
+15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round. Only questions that Databricks did not finish were asked again, and the file names them.
+16. **B** Nothing in `src/genie/` comes from a final question: not an example, an instruction or a suggested question.
+17. **B** No final question reached the agent early: `scripts/prebuild.py` adds only the questions of the set named in `round`, and no commit before the final test has `round: final`.
+18. **B** Every failed final test is in `evaluation/results/`, its questions moved to the tuning set, and the new ones were approved before the next final test. A final question used for tuning was replaced in the same way.
+19. There were at most two rounds on the tuning set, and one more for each new attempt.
+20. After the final test, `round` in `questions.yaml` is `tuning` again.
 
 ## Verdicts
 
-20. **B** For each question, the value of the agent and the value of the key agree with the final verdict. Check all the final ones and a sample of the others.
-21. **B** Every disagreement between the number, the judge and the project manager shows both verdicts and the reason. In doubt, the answer is wrong.
-22. **B** An unofficial calculation without the notice, or an official KPI with it, is a wrong answer.
-23. The file says what the judge cannot do, as the trial showed, and who read the answers in its place.
-24. The totals by type are the sum of the lines.
+21. **B** For each question, the final verdict follows from the values, the text and the notice in the answers block, by "What counts as correct" in decision 0023. Check all the final ones and a sample of the others.
+22. **B** Every disagreement between the number, the judge and the project manager shows both verdicts and the reason. In doubt, the answer is wrong.
+23. **B** An unofficial calculation whose answer does not open with the notice, or an official KPI with it, is a wrong answer.
+24. The file says what the judge cannot do, as the trial showed, and who read the answers in its place.
+25. The totals by type are the sum of the lines.
 
 ## Score
 
-25. **B** Each target of decision 0023 is compared with the final test only, by type, with its count.
-26. **B** The README shows the same score as the results file, with the count, the month, the version, the mode and a link. It explains each error.
-27. The score in Agent mode is marked as information, and does not count for the gate.
-28. No sentence is stronger than the evidence: 20 questions are a small test, and two phrasings are not two independent proofs.
-29. **B** No file holds a workspace address, an ID of a conversation or a run, an e-mail, or a customer code.
+26. **B** Each target of decision 0023 is compared with the final test only, by type, with its count.
+27. **B** The README shows the same score as the results file, with the count, the month, the version, the mode and a link. It explains each error.
+28. The score in Agent mode is marked as information, and does not count for the gate.
+29. No sentence is stronger than the evidence: 20 questions are a small test, and two phrasings are not two independent proofs.
+30. **B** No file holds a workspace address, an ID of a conversation or a run, an e-mail, an order number or a customer code.
 
 ## Agent and access
 
-30. `access_checks` ran after the last change in `src/genie/`, and `tests/access/results.md` or the results file names that commit.
-31. No KPI rule changed in this stage. If one did, Juani approved it and `quality_checks` ran again.
-32. What the agent still does wrong is written as a known limit, in the results file or in the README.
-33. The open questions of G2 in `docs/gates.md` are answered or moved to a later gate with a reason.
+31. `access_checks` ran after the last change in `src/genie/`, and the results file names that commit.
+32. No KPI rule changed in this stage. If one did, Juani approved it and `quality_checks` ran again.
+33. What the agent still does wrong is written as a known limit, in the results file or in the README.
+34. The open questions of G2 in `docs/gates.md` are answered or moved to a later gate with a reason.
