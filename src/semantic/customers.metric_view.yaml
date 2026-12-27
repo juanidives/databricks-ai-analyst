@@ -13,7 +13,7 @@ dimensions:
     comment: >-
       Brazilian state of the latest sale of the customer, two letters (SP is São Paulo), so each customer counts once.
       Whoever asks sees only the states they have access to.
-    synonyms: [state, market, customer region]
+    synonyms: [state, market, customer region, estado, estado do cliente, mercado, região do cliente]
 
 measures:
   # try_divide: a person without access to any state sees no customers, and a division by zero would stop the query.
@@ -23,5 +23,5 @@ measures:
     comment: >-
       People with sales on two or more different days, divided by people with at least one sale, from 0 to 1. No time limit.
       Two orders on the same day are one purchase split in two, not a return.
-    synonyms: [repeat rate, returning customers, repurchase rate, customer retention, loyalty]
+    synonyms: [repeat rate, returning customers, repurchase rate, customer retention, loyalty, clientes recorrentes, taxa de recorrência, taxa de recompra, retenção de clientes, fidelidade]
     format: {type: percentage, decimal_places: {type: exact, places: 2}}

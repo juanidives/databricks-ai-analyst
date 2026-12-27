@@ -13,17 +13,17 @@ dimensions:
     comment: >-
       First day of the month of the purchase, not of the cancellation. Orders are continuous from January 2017 to August 2018:
       compare months only inside that period.
-    synonyms: [month, purchase month, period]
+    synonyms: [month, purchase month, period, mês, mês da compra, período]
   - name: customer_state
     expr: customer_state
     display_name: Customer state
     comment: Brazilian state of the customer, two letters (SP is São Paulo). Each person sees only the states they have access to.
-    synonyms: [state, market, customer region]
+    synonyms: [state, market, customer region, estado, estado do cliente, mercado, região do cliente]
   - name: payment_type
     expr: main_payment_type
     display_name: Payment type
     comment: Payment type with the highest amount paid in the order. unknown when the order has no payment.
-    synonyms: [payment method, form of payment]
+    synonyms: [payment method, form of payment, tipo de pagamento, forma de pagamento, meio de pagamento]
 
 measures:
   # try_divide: a person without access to any state sees no orders, and a division by zero would stop the query.
@@ -33,5 +33,5 @@ measures:
     comment: >-
       Orders with status canceled or unavailable, divided by all orders, whatever their status, from 0 to 1.
       In both cases the customer did not get the product.
-    synonyms: [canceled orders rate, share of canceled orders, cancelation rate, lost orders rate]
+    synonyms: [canceled orders rate, share of canceled orders, cancelation rate, lost orders rate, taxa de cancelamento, taxa de pedidos cancelados, percentual de pedidos cancelados, taxa de pedidos perdidos]
     format: {type: percentage, decimal_places: {type: exact, places: 2}}
