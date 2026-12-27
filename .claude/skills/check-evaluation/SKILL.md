@@ -33,11 +33,11 @@ To check only the question set, before the first round, use items 1 to 12.
 
 13. **B** Each run on the tuning or the final set has its own file in `evaluation/results/`, also one that stopped, with date, commit, mode, value of `round`, one line per question and the answers. No file changed after its merge.
 14. **B** After the set was approved, no question, phrasing, set, key or note changed without the approval of Juani. An approved key changed only at a gate, named in the commit. No target changed without a decision record.
-15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round. Only questions that Databricks did not finish were asked again, and the file names them.
+15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round, or on the version of the second round if decision 0025 sent the agent back to it. Only questions that Databricks did not finish were asked again, and the file names them.
 16. **B** Nothing in `src/genie/` comes from a final question: not an example, an instruction or a suggested question.
 17. **B** No final question reached the agent early: `scripts/prebuild.py` adds only the questions of the set named in `round`, and no commit put a final question in the agent before its own final test.
 18. **B** Every failed final test is in `evaluation/results/`, its questions moved to the tuning set, and the new ones were approved before the next final test. A final question used for tuning was replaced in the same way.
-19. There were at most two rounds on the tuning set, and one more for each new attempt.
+19. There were at most three rounds on the tuning set (decision 0025), and one more for each new attempt.
 20. After the final test, `round` in `questions.yaml` is `tuning` again.
 
 ## Verdicts

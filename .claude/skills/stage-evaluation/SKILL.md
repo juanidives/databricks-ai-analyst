@@ -14,7 +14,7 @@ Writes only in `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.ym
 - Load `databricks-core` and `databricks-genie-agents`. They hold the technical know-how; this file holds the order and the rules.
 - Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and it runs in both.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
-- Read decisions 0008, 0016 to 0020 and 0022 to 0024, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
+- Read decisions 0008, 0016 to 0020 and 0022 to 0025, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
 - The free use of Genie Agents ends at the end of January 2027 (risk R9). Every round runs before that date, with the login of a person.
 
 ## Steps
@@ -26,7 +26,7 @@ Each step is one branch and one pull request. A step waits for the merge of the 
 | 1 | Question set and answer keys | `g2/questions` | `[read]` | Approves the set by merging |
 | 2 | Tools of the round and trial | `g2/benchmark` | `[read]` | OK before `scripts/`, `resources/` or `evaluation/score.py` change |
 | 3 | First round, tuning set | `g2/round-1` | `[quick]` | No |
-| 4 | Tuning and second round | `g2/tuning` | `[read]` | Merges the change to the agent |
+| 4 | Tuning, second round and third round (decision 0025) | `g2/tuning`, then `g2/third-round` | `[read]` | OK before a change to the prompt, and merges it |
 | 5 | Final test, then Agent mode once | `g2/final` | `[read]` | OK before the final test starts |
 | 6 | Score in the README | `g2/score` | `[read]` | Merges it |
 | 7 | Gate record | `g2/gate` | `[quick]` | Decides G2 |
@@ -78,7 +78,7 @@ questions:
 
 Before each round:
 
-- Say how many rounds there will be: at most two on the tuning set and one final test. What still fails after them is a known limit, written down, not another round.
+- Say how many rounds there will be: at most three on the tuning set (decision 0025) and one final test. What still fails after them is a known limit, written down, not another round.
 - Deploy to `dev` and check that the agent in Databricks is the one of the repository: instructions, examples and questions. Before the final test, no question in it has `set: final`. Write down the commit and the value of `round`.
 - Never ask the agent while `access_checks` runs. Run `access_checks` after every change in `src/genie/`.
 
@@ -96,13 +96,16 @@ After each round:
 Tuning (step 4):
 
 - Group the errors by cause before you change anything. One cause, one change.
+- Before you apply a change to the prompt, show it to Juani: where the score stands, each rule with its text, what it affects, and the questions that failed with the rule that answers each one. Apply it after his OK.
+- Before the round, the `verifier` reads the changes, and then each change is tried three times with questions outside the set. A fault found after the last round stays, because the version is frozen.
+- An SQL example also teaches its shape: an example by month makes the agent answer by month.
 - When the agent must show something, make the query return it. An SQL example comes before an instruction. An instruction with no effect is taken out. A synonym or a description of a measure lives in `src/semantic/`, outside this skill: propose it to Juani.
 - An example never repeats a question of the set, or its calculation with the same filter. It teaches its own shape, so it helps with similar questions and guarantees nothing.
 - After the set is approved, nothing in a question changes without Juani: not its words, its set, its key or its note. When one looks wrong, stop and tell him. An approved key changes only with his approval at a gate, and the commit names the gate. The score of a finished round stays as it was.
 
 Final test (step 5):
 
-- The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test.
+- The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test. One exception, in decision 0025: if the second version scores higher than the third, the agent goes back to it.
 - Set `round: final`, deploy and ask the 20 questions once, in Chat mode. Run the benchmark for the column of the judge now, while the agent holds these questions. A bad score is never a reason to run it again.
 - Then run the same 20 questions once in Agent mode with the benchmark of Databricks, for information only. In that mode its result is the text of the answer (documentation, December 2026), and `score.py` does not read it. Write its draft by hand, with each text next to the values of the answer key, and give it to the two readers. Its score never counts for the gate.
 - Set `round: tuning` again and deploy.

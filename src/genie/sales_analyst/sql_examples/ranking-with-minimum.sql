@@ -21,6 +21,7 @@ SELECT
   by_seller.orders,
   by_seller.product_revenue,
   try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue,
+  by_seller.orders < 5 AS few_orders,
   COUNT(*) OVER (PARTITION BY by_seller.average_review_score) AS groups_in_tie,
   COUNT(*) OVER () AS groups_compared
 FROM by_seller
