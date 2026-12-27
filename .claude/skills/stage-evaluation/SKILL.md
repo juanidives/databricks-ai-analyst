@@ -56,7 +56,7 @@ questions:
 - Bring two choices to Juani with the set: how many questions go in each language, which the project manager then records in decision 0019, and whether a question without a KPI ("which is the best state?") goes in as out of scope, where the right answer is to ask by which KPI (decision 0020).
 - The answer key uses the measures of the metric views and never rewrites a KPI. It holds the columns that decisions 0018 and 0020 ask for. Run each one, and check it with a second query, written from the decision records, on gold. A key that returns nothing, or a tie at the cut of a ranking, is rewritten.
 - The note says what the text must hold (the notice, a tie, a refusal) and that other extra columns are acceptable. It never makes the judge easier than decision 0023.
-- No question asks for a list of orders: a public file never holds order numbers.
+- No question has an order number in its answer: a public file never holds one.
 - Show Juani one table: question, type, set and the answer in numbers, so that he approves results and not only SQL. Tell him how to run a key himself in the SQL editor of Databricks.
 
 ### 2. Tools of the round and trial
@@ -65,13 +65,13 @@ questions:
 - `evaluation/score.py` reads a finished run through the CLI, runs the answer keys, compares the numbers and writes the draft of the results file. It compares the table the reader sees, not the best query of the answer.
 - Both scripts run on Juani's computer: ask him before you write them, and run the `security-auditor` after the pull request.
 - A round starts from the CLI. Create `resources/benchmark.job.yml` only if stage 3 needs a job to start it.
-- Trial: a few questions the agent has already seen, taken from `tests/reconciliation/results.md`. They live in `evaluation/trial.yaml`, in the same format, and never count for a score. The trial settles what the documentation does not prove:
+- Trial: a few questions the agent has already seen, taken from `tests/reconciliation/results.md`. They live in `evaluation/trial.yaml`, in the same format, and `prebuild.py` reads that file when `round` is `trial`. They never count for a score. The trial settles what the documentation does not prove:
   1. a run starts in Chat mode (`execution_mode`), and the answer of the API confirms it;
   2. the judge accepts the extra columns that the note accepts;
   3. the judge finds a wrong sentence next to a right table;
   4. the judge rates a refusal, with a note and no SQL;
   5. the result holds the text of the answer and not only the table.
-- When the judge fails at one of these, the project manager reads every answer for it, and the results file says so. The trial is not a score and is never published as one.
+- When the judge fails at one of these, the project manager reads every answer for it, and the results file says so. The trial has no results file: what it showed goes into the pull request and into the first results file.
 
 ### 3 to 5. The rounds
 
@@ -85,7 +85,7 @@ After each round:
 
 - Read every answer in full: the number, the sentences and the notice. A wrong sentence makes the answer wrong.
 - Compare three things for each answer: the number against the key, the verdict of the judge, and your own reading. When they do not agree, write both verdicts, the final one and why. In doubt, it is wrong.
-- Every run that starts gets its results file, also one that stops. Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
+- Every run on the tuning or the final set gets its results file, also one that stops. Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
 - Save the results the same day. Databricks shows the tables of a run for one week only.
 - Never correct a verdict in the interface, and never use its buttons to change a question or a key. What changes, changes in the repository.
 
@@ -94,7 +94,7 @@ Tuning (step 4):
 - Group the errors by cause before you change anything. One cause, one change.
 - When the agent must show something, make the query return it. An SQL example comes before an instruction. An instruction with no effect is taken out. A synonym or a description of a measure lives in `src/semantic/`, outside this skill: propose it to Juani.
 - An example never repeats a question of the set, or its calculation with the same filter. It teaches its own shape, so it helps with similar questions and guarantees nothing.
-- After the set is approved, nothing in a question changes without Juani: not its words, its set, its key or its note. When one looks wrong, stop and tell him. The score of a finished round stays as it was.
+- After the set is approved, nothing in a question changes without Juani: not its words, its set, its key or its note. When one looks wrong, stop and tell him. An approved key changes only with his approval at a gate, and the commit names the gate. The score of a finished round stays as it was.
 
 Final test (step 5):
 
@@ -121,7 +121,7 @@ Only aggregates. Never a workspace address, an ID of a conversation, an order nu
 ### 6 and 7. Close the stage
 
 - The project manager writes the score in the README, with its count, month, version and mode, a link to the results file and the reason for each error.
-- Give the `verifier` what it cannot see: the text and the label of the pull requests, their merge dates, and the `git log` of `evaluation/`, `src/genie/`, `src/semantic/` and `scripts/prebuild.py`.
+- Give the `verifier` what it cannot see: the text and the label of the pull requests, their merge dates, and the `git log -p` of `evaluation/`, `src/genie/`, `src/semantic/` and `scripts/prebuild.py`.
 - Follow "Stages" in `CLAUDE.md`: verifier with `check-evaluation`, fixes, gate record, then Juani's decision.
 
 ## Rules

@@ -7,7 +7,7 @@ description: Checklist for gate G2 (Evaluation) of the Databricks AI Analyst pro
 
 Answer each item with the file that proves it. An item without proof is not passed. Items marked **B** are blockers.
 
-You cannot run SQL or Git. The project manager gives you, with the task: the text and the label of the pull requests, their merge dates, and the `git log` of `evaluation/`, `src/genie/`, `src/semantic/` and `scripts/prebuild.py`. Without them, items 10, 12 to 18 and 31 to 33 are not passed.
+You cannot run SQL or Git. The project manager gives you, with the task: the text and the label of the pull requests, their merge dates, and the `git log -p` of `evaluation/`, `src/genie/`, `src/semantic/` and `scripts/prebuild.py`. Without them, items 10, 12 to 18 and 31 to 33 are not passed.
 
 To check only the question set, before the first round, use items 1 to 12.
 
@@ -31,11 +31,11 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Rounds
 
-13. **B** Each run that started has its own file in `evaluation/results/`, also one that stopped, with date, commit, mode, value of `round`, one line per question and the answers. No file changed after its merge.
-14. **B** After the set was approved, no question, phrasing, set, key or note changed without the approval of Juani, and no target changed without a decision record.
+13. **B** Each run on the tuning or the final set has its own file in `evaluation/results/`, also one that stopped, with date, commit, mode, value of `round`, one line per question and the answers. No file changed after its merge.
+14. **B** After the set was approved, no question, phrasing, set, key or note changed without the approval of Juani. An approved key changed only at a gate, named in the commit. No target changed without a decision record.
 15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round. Only questions that Databricks did not finish were asked again, and the file names them.
 16. **B** Nothing in `src/genie/` comes from a final question: not an example, an instruction or a suggested question.
-17. **B** No final question reached the agent early: `scripts/prebuild.py` adds only the questions of the set named in `round`, and no commit before the final test has `round: final`.
+17. **B** No final question reached the agent early: `scripts/prebuild.py` adds only the questions of the set named in `round`, and no commit put a final question in the agent before its own final test.
 18. **B** Every failed final test is in `evaluation/results/`, its questions moved to the tuning set, and the new ones were approved before the next final test. A final question used for tuning was replaced in the same way.
 19. There were at most two rounds on the tuning set, and one more for each new attempt.
 20. After the final test, `round` in `questions.yaml` is `tuning` again.
