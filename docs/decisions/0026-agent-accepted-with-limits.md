@@ -4,10 +4,11 @@
 
 - Decided by Juani, December 2026, after the final test: the agent passes gate G2 with its limits written down, the score is published as it is, the code of the app takes over what the prompt did not solve, and 20 new questions measure the agent again in stage 3.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, and the details of the new test.
+- Changes two rules for the next final test only: what is measured is the answer of the app, and not the one of Genie in Chat mode (rule 5 of decision 0023 and rule 4 as decision 0024 wrote it). Who reads the answers and what counts as correct stay the same.
 
 ## Context
 
-The final test had 15 right answers of 20 ([results](../../evaluation/results/2026-12-27-r04.md), December 2026, Chat mode). Two of the four targets of decision 0023 are not met:
+The final test had 15 right answers of 20 ([results](../../evaluation/results/2026-12-27-r04.md), December 2026, Chat mode, version `8ee5c88`). Two of the four targets of decision 0023 are not met:
 
 | Type | Right | Target | |
 | --- | --- | --- | --- |
@@ -33,5 +34,7 @@ The final test had 15 right answers of 20 ([results](../../evaluation/results/20
 - The score of 15 of 20 belongs to this version, without the app. The app gets its own score, and Juani sees it before G3.
 - Code can check a trend against a table. It does not catch every wrong sentence: two of the five errors, about what a KPI counts and how many categories were compared, can come back.
 - The new test should run before the end of January 2027, when the free use of Genie ends (risk R9). If the app is not ready by then, Juani decides with the cost on the table.
+- The set grows from 50 to 70 questions: 50 for tuning, all of them seen, and 20 new ones for the final test.
+- The notice comes with the formula in business words (decision 0022), so the app has to write both when the agent leaves them out.
 - `evaluation/score.py` asks Genie and not the app, so it needs a change in stage 3. Juani gives his OK first.
-- Stage 2 did not measure five things: the advice, a tie, a table that is not one of the sources (decision 0020), a reader who sees only some states, and the refusal of a profit margin. They move to G3.
+- Stage 2 did not measure five behaviors that the rules ask for: the advice, a tie, a table that is not one of the sources (decision 0020), a reader who sees only some states, and the refusal of a profit margin. They move to G3.
