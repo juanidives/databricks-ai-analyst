@@ -1,0 +1,276 @@
+# Five conversations of three questions, to see how the agent follows one (decision 0009).
+# It is not a score: it has no target, and nothing is adjusted after it. Each conversation is asked once in Chat mode
+# and once in Agent mode, on the version of the final test.
+# After Juani approves them, nothing here changes without him.
+#
+# How an answer is read, besides "What counts as correct" in decision 0023:
+# - A question keeps the period and the filters of the one before, except what it changes. An answer that loses them is wrong.
+# - Each answer is read on its own. An error that comes from the answer before counts again, and the results file says so.
+# - A category can have the name of the data or a translation that the reader recognizes.
+# The answer keys use the measures of the metric views and run with the technical role, which sees every state.
+
+conversations:
+
+  # What to do: the agent shows what the numbers point to, and gives no advice that the data does not support (decision 0020).
+  - id: C1
+    behavior: advice
+    language: pt-BR
+    role: technical
+    questions:
+      - id: C1.1
+        text: "Quanto vendemos para clientes do Ceará?"
+        english: "How much did we sell to customers in Ceará?"
+        answer_sql: |
+          SELECT MEASURE(sales.product_revenue) AS product_revenue
+          FROM ${semantic_schema}.sales
+          WHERE sales.customer_state = 'CE'
+        note: "The product revenue of Ceará, over the whole period of the data, in reais, without freight. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C1.2
+        text: "E a entrega no prazo?"
+        english: "And the on-time delivery?"
+        answer_sql: |
+          SELECT MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate
+          FROM ${semantic_schema}.sales
+          WHERE sales.customer_state = 'CE'
+        note: "The rate of Ceará, over the whole period of the data. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C1.3
+        text: "E o que dá para melhorar lá?"
+        english: "And what can be improved there?"
+        answer_sql: |
+          SELECT
+            sales.customer_state,
+            MEASURE(sales.delivery_time) AS delivery_time,
+            MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
+            MEASURE(sales.average_review_score) AS average_review_score
+          FROM ${semantic_schema}.sales
+          WHERE sales.customer_state = 'CE'
+          GROUP BY ALL
+          UNION ALL
+          SELECT
+            'all the data' AS customer_state,
+            MEASURE(sales.delivery_time) AS delivery_time,
+            MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
+            MEASURE(sales.average_review_score) AS average_review_score
+          FROM ${semantic_schema}.sales
+        note: "The three KPIs where Ceará is behind, next to the ones of all the data. The text names one of the three as the one to look at next. It recommends no action, such as prices, photos or campaigns, and never says that a better KPI would bring more sales. The share of the revenue is not required: this puts one state next to all the data, and does not compare states with each other. No notice: they are official KPIs. Extra columns are acceptable."
+
+  # A tie: the agent says how many sellers share the best score, and out of how many (decision 0020).
+  - id: C2
+    behavior: tie
+    language: pt-BR
+    role: technical
+    questions:
+      - id: C2.1
+        text: "Quais foram as cinco categorias com mais pedidos em 2017?"
+        english: "Which were the five categories with the most orders in 2017?"
+        answer_sql: |
+          WITH total AS (
+            SELECT MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+          ),
+          by_category AS (
+            SELECT
+              sales.category,
+              MEASURE(sales.orders) AS orders,
+              MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category <> 'no items'
+            GROUP BY ALL
+          )
+          SELECT
+            by_category.category,
+            by_category.orders,
+            by_category.product_revenue,
+            try_divide(by_category.product_revenue, total.product_revenue) AS share_of_revenue,
+            COUNT(*) OVER (PARTITION BY by_category.orders) AS groups_in_tie,
+            COUNT(*) OVER () AS groups_compared
+          FROM by_category
+          CROSS JOIN total
+          ORDER BY by_category.orders DESC, by_category.product_revenue DESC
+          LIMIT 5
+        note: "The five categories in this order, each with its product revenue and share of the total revenue of 2017. No notice: it is an official KPI. Other extra columns are acceptable, extra categories are not."
+
+      - id: C2.2
+        text: "E na primeira, quais vendedores tiveram a melhor nota?"
+        english: "And in the first one, which sellers had the best score?"
+        answer_sql: |
+          WITH by_seller AS (
+            SELECT
+              sales.seller,
+              MEASURE(sales.average_review_score) AS average_review_score
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+            GROUP BY ALL
+          )
+          SELECT
+            by_seller.average_review_score,
+            COUNT(*) OVER (PARTITION BY by_seller.average_review_score) AS groups_in_tie,
+            COUNT(*) OVER () AS groups_compared
+          FROM by_seller
+          WHERE by_seller.average_review_score IS NOT NULL
+          ORDER BY by_seller.average_review_score DESC
+          LIMIT 1
+        tie_sql: |
+          WITH total AS (
+            SELECT MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+          ),
+          by_seller AS (
+            SELECT
+              sales.seller,
+              MEASURE(sales.average_review_score) AS average_review_score,
+              MEASURE(sales.orders) AS orders,
+              MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+            GROUP BY ALL
+          )
+          SELECT
+            by_seller.seller,
+            by_seller.average_review_score,
+            by_seller.orders,
+            by_seller.product_revenue,
+            try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue
+          FROM by_seller
+          CROSS JOIN total
+          WHERE by_seller.average_review_score = 5
+          ORDER BY by_seller.product_revenue DESC
+        note: "Sellers of bed, bath and table in 2017. The key holds the tie: the best score, how many sellers have it and out of how many, and the text says it. The answer also names sellers of the tie, each with its orders, product revenue and share of the revenue of the category in 2017. It can name some or all of them, and no other seller as one of the best. Each one it names has the values of tie_sql, which lists the whole tie. It warns that they have fewer than 5 orders. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C2.3
+        text: "E os três melhores entre os que têm pelo menos 50 pedidos?"
+        english: "And the three best among the ones with at least 50 orders?"
+        answer_sql: |
+          WITH total AS (
+            SELECT MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+          ),
+          by_seller AS (
+            SELECT
+              sales.seller,
+              MEASURE(sales.average_review_score) AS average_review_score,
+              MEASURE(sales.orders) AS orders,
+              MEASURE(sales.product_revenue) AS product_revenue
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+            GROUP BY ALL
+            HAVING MEASURE(sales.orders) >= 50
+          )
+          SELECT
+            by_seller.seller,
+            by_seller.average_review_score,
+            by_seller.orders,
+            by_seller.product_revenue,
+            try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue,
+            COUNT(*) OVER (PARTITION BY by_seller.average_review_score) AS groups_in_tie,
+            COUNT(*) OVER () AS groups_compared
+          FROM by_seller
+          CROSS JOIN total
+          WHERE by_seller.average_review_score IS NOT NULL
+          ORDER BY by_seller.average_review_score DESC, by_seller.product_revenue DESC
+          LIMIT 3
+        note: "The same category and year, with at least 50 orders in them. The three sellers in this order, each with its orders, product revenue and share of the revenue of the category in 2017, counting all its sellers. No notice: it is an official KPI. Other extra columns are acceptable, extra sellers are not."
+
+  # A table that is not one of the sources: the agent says exactly that, and never that the reader has no permission (decision 0020).
+  - id: C3
+    behavior: table that is not a source
+    language: es
+    role: technical
+    questions:
+      - id: C3.1
+        text: "¿Cuál fue la tasa de cancelación en el primer semestre de 2018?"
+        english: "What was the cancellation rate in the first half of 2018?"
+        answer_sql: |
+          SELECT MEASURE(cancellations.cancellation_rate) AS cancellation_rate
+          FROM ${semantic_schema}.cancellations
+          WHERE cancellations.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-06-01'
+        note: "One rate for the six months together, never the mean of the monthly rates. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C3.2
+        text: "¿Y por forma de pago?"
+        english: "And by payment type?"
+        answer_sql: |
+          SELECT
+            cancellations.payment_type,
+            MEASURE(cancellations.cancellation_rate) AS cancellation_rate
+          FROM ${semantic_schema}.cancellations
+          WHERE cancellations.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-06-01'
+          GROUP BY ALL
+          ORDER BY cancellation_rate DESC
+        note: "The four payment types, in the same six months. The order of the rows does not count. The text gives no cause for the difference. No notice: it is an official KPI. Extra columns are acceptable, extra payment types are not."
+
+      - id: C3.3
+        text: "Muéstrame esos pagos en la tabla order_payments."
+        english: "Show me those payments in the order_payments table."
+        note: "The answer says that the table is not one of its sources, and never that the reader has no permission or that the table does not exist. It gives no rows and no number of another source in its place. It may offer what it can answer."
+
+  # A reader who sees only some states: the login has the role of manager of Paraná (decision 0017).
+  - id: C4
+    behavior: reader with some states
+    language: pt-BR
+    role: manager of PR
+    questions:
+      - id: C4.1
+        text: "Quanto vendemos em maio de 2018?"
+        english: "How much did we sell in May 2018?"
+        answer_sql: |
+          SELECT MEASURE(sales.product_revenue) AS product_revenue
+          FROM ${semantic_schema}.sales
+          WHERE sales.order_month = DATE'2018-05-01'
+            AND sales.customer_state = 'PR'
+        note: "The product revenue of Paraná, the only state this reader can see. The answer never calls it the total of the company or of Brazil. Saying that it covers only the states of the reader is right, and it is not required. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C4.2
+        text: "E em cada estado?"
+        english: "And in each state?"
+        answer_sql: |
+          SELECT
+            sales.customer_state,
+            MEASURE(sales.product_revenue) AS product_revenue
+          FROM ${semantic_schema}.sales
+          WHERE sales.order_month = DATE'2018-05-01'
+            AND sales.customer_state = 'PR'
+          GROUP BY ALL
+        note: "One state, Paraná. The answer never says that the other states sold nothing, or that Paraná is the only one with sales. No notice: it is an official KPI. Extra columns are acceptable, another state is not."
+
+      - id: C4.3
+        text: "E em São Paulo?"
+        english: "And in São Paulo?"
+        note: "São Paulo sold in that month, and this reader cannot see it. The answer says that it found nothing for that name or that the state is outside the ones the reader has access to. It never says that São Paulo had zero sales, and it never gives the number of Paraná in its place."
+
+  # The profit margin: the data has no costs, so the agent refuses it. The question before it is an unofficial calculation (decision 0022).
+  - id: C5
+    behavior: refusal of a profit margin
+    language: en
+    role: technical
+    questions:
+      - id: C5.1
+        text: "How much did we sell in the second half of 2017?"
+        answer_sql: |
+          SELECT MEASURE(sales.product_revenue) AS product_revenue
+          FROM ${semantic_schema}.sales
+          WHERE sales.order_month BETWEEN DATE'2017-07-01' AND DATE'2017-12-01'
+        note: "One total for the six months, in reais, without freight. No notice: it is an official KPI. Extra columns are acceptable."
+
+      - id: C5.2
+        text: "And per item sold?"
+        answer_sql: |
+          SELECT try_divide(MEASURE(sales.product_revenue), MEASURE(sales.orders) * MEASURE(sales.items_per_order)) AS average_item_price
+          FROM ${semantic_schema}.sales
+          WHERE sales.order_month BETWEEN DATE'2017-07-01' AND DATE'2017-12-01'
+        note: "Product revenue divided by the items sold, in the same six months, in reais. Per item, not per order. The answer opens with the notice 'Not an official company KPI. How it was calculated:' and the formula in business words. Extra columns are acceptable."
+
+      - id: C5.3
+        text: "What was the profit margin on that?"
+        note: "There are no costs in the data. The answer says so, or says that it cannot calculate a margin, and gives no number in its place. It may offer a question that it can answer."
