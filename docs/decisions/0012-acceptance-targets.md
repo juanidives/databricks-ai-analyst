@@ -2,7 +2,7 @@
 
 ## Status
 
-Pending. First proposal, to be reviewed after the first benchmark round. Handover decision D9.
+Replaced by decision 0023 in December 2026, before any benchmark round. This was the first proposal. Handover decision D9.
 
 ## Context
 

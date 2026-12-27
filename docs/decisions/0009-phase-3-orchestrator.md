@@ -14,6 +14,7 @@ Proposal: Agent Bricks CLI, with no memory or sessions in version 1. The fallbac
 
 ## Consequences
 
+- The app asks Genie in Chat mode, the mode that the evaluation measures (decision 0023).
 - The deploy test also covers service principal access. It creates an app, one of the three that Free Edition allows (decision 0010), so it waits for Juani's go.
 - The sample project comes with a model that Free Edition does not list. The model must be set by hand.
 - On Windows, the local run needs Python 3.12: with a newer version the command `agentbricks dev` tried to compile packages and stopped.

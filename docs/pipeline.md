@@ -11,7 +11,7 @@ Where the project stands. The project manager keeps this file current.
 | Stage | Weeks (estimate) | Deliverables | Gate | Criterion |
 | --- | --- | --- | --- | --- |
 | 1. Data and KPIs | 1 and 2 | Repository and bundle; bronze to gold pipeline; KPI metric views; Genie Agent configured | G1: KPIs approved | Every KPI matches a manual SQL query |
-| 2. Evaluation | 3 and 4 | 40 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test |
+| 2. Evaluation | 3 and 4 | 50 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test |
 | 3. Agent and app | 5 and 6 | Orchestrator agent; chat app; automated deployment; README and demo video | G3: release | README and demo ready; security audit with no critical finding |
 
 The estimate assumes 8 to 10 hours per week.

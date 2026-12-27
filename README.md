@@ -49,7 +49,7 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access test gives one login each role in turn. A test with a second login comes in stage 3, before any business user gets access.
 
 > [!NOTE]
-> The agent has no accuracy score yet. Stage 2 asks it a set of questions with an answer key, 40 in the current plan, and the score will be published here with an explanation of each error.
+> The agent has no accuracy score yet. Stage 2 asks it 50 questions with an answer key. The [targets](docs/decisions/0023-evaluation-rules.md) were set before the first round, and 20 of the questions are kept for a final test. The score will be published here with an explanation of each error.
 
 ---
 

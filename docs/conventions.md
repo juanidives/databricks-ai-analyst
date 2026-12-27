@@ -62,6 +62,8 @@ databricks-ai-analyst/               public repository
 ├── build/                           Genie JSON assembled by prebuild; out of Git
 ├── evaluation/
 │   ├── questions.yaml               questions, phrasings, set and SQL answer key
+│   ├── trial.yaml                   questions to try the benchmark, never scored
+│   ├── score.py                     compares a run with the answer keys
 │   └── results/                     score of each round
 ├── tests/
 │   ├── access/                      what each role sees
@@ -111,7 +113,7 @@ All schemas live in the default Free Edition catalog.
 | Gold table | `fct_` or `dim_` + subject | `fct_order_items`, `dim_seller` |
 | Metric view | Subject | `sales` |
 | Bundle resource file | `name.type.yml` | `olist_etl.pipeline.yml` |
-| Question | `Qnnn` | `Q007` |
+| Question | `Qnnn`, and a letter for each phrasing | `Q007`, `Q007b` |
 | Evaluation round | `YYYY-MM-DD-rnn` | `results/2026-12-20-r01.md` |
 | Gate | `G1` to `G3` | `G2` |
 | Decision record | `nnnn-slug` | `0004-dataset.md` |
@@ -137,7 +139,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | Writer | Writes only in |
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
-| `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml` |
+| `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
 | `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021) |
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |

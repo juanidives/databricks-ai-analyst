@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, December 2026. Handover decision D5.
+Decided in planning, December 2026. Handover decision D5. Decision 0023 replaces the part about judges: the AI judge also reads the text of the answers that have an SQL answer key.
 
 ## Context
 
