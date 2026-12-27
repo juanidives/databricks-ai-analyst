@@ -26,7 +26,7 @@ Each step is one branch and one pull request. A step waits for the merge of the 
 | 1 | Question set and answer keys | `g2/questions` | `[read]` | Approves the set by merging |
 | 2 | Tools of the round and trial | `g2/benchmark` | `[read]` | OK before `scripts/`, `resources/` or `evaluation/score.py` change |
 | 3 | First round, tuning set | `g2/round-1` | `[quick]` | No |
-| 4 | Tuning, second round (`g2/tuning`) and third round (`g2/third-round`, decision 0025) | One for each round | `[read]` | OK before a change to the prompt, and merges it |
+| 4 | Tuning, second round and third round (decision 0025) | `g2/tuning`, then `g2/third-round` | `[read]` | OK before a change to the prompt, and merges it |
 | 5 | Final test, then Agent mode once | `g2/final` | `[read]` | OK before the final test starts |
 | 6 | Score in the README | `g2/score` | `[read]` | Merges it |
 | 7 | Gate record | `g2/gate` | `[quick]` | Decides G2 |
