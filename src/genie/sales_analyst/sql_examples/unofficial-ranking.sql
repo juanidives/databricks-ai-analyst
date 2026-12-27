@@ -19,6 +19,7 @@ SELECT
   by_category.category,
   by_category.average_item_price,
   by_category.items_sold,
+  -- How much each group weighs: always these three columns, whatever the metric is.
   by_category.orders,
   by_category.product_revenue,
   try_divide(by_category.product_revenue, total.product_revenue) AS share_of_revenue,
