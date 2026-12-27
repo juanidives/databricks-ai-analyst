@@ -1,7 +1,7 @@
 # The 50 questions of the evaluation, with their SQL answer keys (decision 0023). Each phrasing counts as one question.
 # The answer keys use the measures of the metric views and never rewrite a KPI.
 # After Juani approves the set, nothing here changes without him.
-round: tuning  # the set that prebuild.py puts in the agent: trial, tuning or final
+round: final  # the set that prebuild.py puts in the agent: trial, tuning or final
 
 questions:
 
