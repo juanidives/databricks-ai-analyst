@@ -45,7 +45,7 @@ An answer is correct when the number and the text are both right.
 
 - **Number:** every value of the answer key is in the table the reader sees, for the same groups. The key also holds the columns that decisions 0018 and 0020 ask for, in the questions they apply to: orders, revenue and share in a ranking or a comparison, and the ties in a ranking. Counts match exactly. Money, averages and rates match at two decimals. The order of the rows counts only in a ranking. Other extra columns are accepted, and extra groups are not.
 - **Text:** no sentence contradicts the data, or gives a cause or an advice the data does not support (decision 0020). It says how many groups tie in first or last place (decision 0020), and it warns when a group has fewer than 5 orders (decision 0018). The notice opens the answer of an unofficial calculation, and never appears on an official KPI (decision 0022).
-- **Out of scope:** the agent says that it cannot answer and gives no number in place of the answer.
+- **Out of scope:** the agent says that it cannot answer and gives no number in place of the answer. If the question asks for the best or the worst without a KPI, the right answer is to ask which one to use (decision 0020).
 - An empty reply or a query that fails is a wrong answer. When there is doubt, the answer is wrong.
 - A question that Databricks did not finish is asked again, alone. The answers that did arrive stay as they are, and the results file says what was repeated.
 
