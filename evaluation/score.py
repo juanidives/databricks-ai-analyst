@@ -37,16 +37,21 @@ UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 READERS = ("project manager", "verifier")
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
+# An answer key only reads. A word of this list stops the script before the key reaches Databricks.
+WRITES = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXECUTE|SET|USE)\b", re.I)
+# IDs of the workspace: with hyphens, or a long whole number.
+ID = re.compile(r"\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|(?<![0-9a-z.,])\d{11,}(?![0-9a-z]|[\d.,]*\d)", re.I)
 # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
-CODE = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}(\.{3}|…)|[0-9a-f]{8,}\b)|\b[0-9a-f]{8,}(\.{3}|…)", re.I)
+CODE = re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}[`*_]*(\.{3}|…)[0-9a-f]*|[0-9a-f]{6,}(?![0-9a-z]))"
+                  r"|(?<![0-9a-z])[0-9a-f]{8,}(\.{3}|…)", re.I)
 NOTICE = re.compile(r"not an official (company )?KPI|n[ãa]o [ée] um KPI oficial|no es un KPI oficial", re.I)
 
 
 def clean(text):
-    # No code of an order or a customer, no address and no e-mail reaches the results file.
-    text = re.sub(r"https?://\S+|\S*databricks\.com\S*", "[address]", str(text))
+    # No code of an order or a customer, no ID, no address and no e-mail reaches the results file.
+    text = re.sub(r"https?://\S+|\S*databricks\.(com|net)\S*", "[address]", str(text))
     text = re.sub(r"\S+@\S+\.\S+", "[e-mail]", text)
-    return CODE.sub("[code]", text)
+    return CODE.sub("[code]", ID.sub("[code]", text))
 
 
 def call(method, path, body=None):
@@ -57,11 +62,18 @@ def call(method, path, body=None):
     return json.loads(done.stdout)
 
 
+def in_repository(path):
+    return any((folder / ".git").exists() for folder in (path.resolve(), *path.resolve().parents))
+
+
 def git(*words):
     return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.strip()
 
 
 def round_questions(commit):
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        raise SystemExit("round.json does not hold a commit.")
+
     # Read from the commit that answered, so a later change in a question or in a key does not reach this score.
     def questions(name):
         return yaml.safe_load(git("show", f"{commit}:evaluation/{name}"))
@@ -147,8 +159,8 @@ def ask(item):
 
 
 def ask_all():
-    if args.answers.resolve().is_relative_to(ROOT):
-        raise SystemExit("The answers hold IDs of the workspace. Choose a folder outside the repository.")
+    if in_repository(args.answers):
+        raise SystemExit("The answers hold IDs of the workspace. Choose a folder outside any repository.")
     commit = check_version()
     current, items = round_questions(commit)
     version = {"commit": commit, "round": current}
@@ -186,6 +198,8 @@ def run_key(question):
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
     schema = f"{bundle['variables']['catalog']['default']}.{bundle['targets']['dev']['variables']['semantic_schema']}"
     sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
+    if not re.match(r"\s*(SELECT|WITH)\b", sql, re.I) or WRITES.search(sql):
+        raise SystemExit(f"{question['id']}: an answer key only reads. It starts with SELECT or WITH and changes nothing.")
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
@@ -295,7 +309,7 @@ def notice_in(text):
 
 
 def cell(value):
-    if number(value) is not None and len(value) < 32:
+    if number(value) is not None and len(value) < 32 and not ID.fullmatch(value):
         return value
     return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ").replace("<", "&lt;")
 
@@ -414,8 +428,8 @@ def write(about, results, judge, waiting):
 
 def score_all():
     about = json.loads((args.answers / "round.json").read_text(encoding="utf-8"))
-    if args.out.exists() and args.out.resolve().is_relative_to(ROOT):
-        raise SystemExit("This results file exists. A round is a new file.")
+    if in_repository(args.out) and (args.out.exists() or about["round"] == "trial"):
+        raise SystemExit("A round is a new file, and the trial has none in the repository.")
     items = round_questions(about["commit"])[1]
 
     def complete(file):
