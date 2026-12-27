@@ -140,7 +140,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
-| `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021) |
+| `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the new final test, the app as a bundle resource, `prod` and the second login: `evaluation/`, `src/genie/`, `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027) |
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
