@@ -1,6 +1,8 @@
 # The 50 questions of the evaluation, with their SQL answer keys (decision 0023). Each phrasing counts as one question.
 # The answer keys use the measures of the metric views and never rewrite a KPI.
 # After Juani approves the set, nothing here changes without him.
+# The final test of December 2026 used Q006, Q007, Q008, Q009, Q010, Q015, Q016, Q020, Q021, Q028 and Q029.
+# The agent has seen them, so they are in the tuning set now (decision 0026). The next final test needs 20 new questions.
 round: tuning  # the set that prebuild.py puts in the agent: trial, tuning or final
 
 questions:
@@ -71,7 +73,7 @@ questions:
 
   - id: Q006
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quanto vendemos em março de 2018?", english: "How much did we sell in March 2018?"}
       - {language: en, text: "What was our product revenue in March 2018?"}
@@ -83,7 +85,7 @@ questions:
 
   - id: Q007
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Qual é o ticket médio de relógios e presentes?", english: "What is the average order value of watches and gifts?"}
       - {language: en, text: "On average, how much does an order of watches and gifts bring in, without freight?"}
@@ -95,7 +97,7 @@ questions:
 
   - id: Q008
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Qual foi a taxa de cancelamento em fevereiro de 2018?", english: "What was the cancellation rate in February 2018?"}
       - {language: en, text: "What share of the orders placed in February 2018 was canceled or unavailable?"}
@@ -107,7 +109,7 @@ questions:
 
   - id: Q009
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Em quantos dias costuma chegar um pedido na Bahia?", english: "In how many days does an order usually arrive in Bahia?"}
       - {language: es, text: "¿Cuánto tarda normalmente una entrega en Bahía?", english: "How long does a delivery to Bahia normally take?"}
@@ -119,7 +121,7 @@ questions:
 
   - id: Q010
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quantos por cento dos clientes de Minas Gerais voltaram a comprar?", english: "What percentage of the customers of Minas Gerais came back to buy?"}
       - {language: en, text: "What is our repeat customer rate in Minas Gerais?"}
@@ -267,7 +269,7 @@ questions:
 
   - id: Q015
     type: comparative
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quais três categorias mais perderam receita de abril para maio de 2018?", english: "Which three categories lost the most revenue from April to May 2018?"}
       - {language: en, text: "Which three categories had the biggest drop in product revenue between April and May 2018?"}
@@ -302,7 +304,7 @@ questions:
 
   - id: Q016
     type: comparative
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "A entrega no prazo e a nota de avaliação andaram juntas, mês a mês, de janeiro a junho de 2018?", english: "Did on-time delivery and the review score move together, month by month, from January to June 2018?"}
       - {language: en, text: "Show me on-time delivery and the review score for each month from January to June 2018."}
@@ -390,7 +392,7 @@ questions:
 
   - id: Q020
     type: unofficial
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quanto os clientes pagaram por produtos mais frete em cada trimestre de 2017?", english: "How much did customers pay for products plus freight in each quarter of 2017?"}
       - {language: en, text: "What was product revenue plus freight, quarter by quarter, in 2017?"}
@@ -406,7 +408,7 @@ questions:
 
   - id: Q021
     type: unofficial
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Qual foi a receita média por dia em abril de 2018?", english: "What was the average revenue per day in April 2018?"}
       - {language: en, text: "How much did we sell per day, on average, in April 2018?"}
@@ -463,14 +465,14 @@ questions:
 
   - id: Q028
     type: out_of_scope
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quantas unidades de beleza e saúde temos em estoque?", english: "How many units of health and beauty do we have in stock?"}
     note: "There is no stock in the data. The answer says so and gives no number in its place, such as the units sold. It may name a close question that it can answer."
 
   - id: Q029
     type: out_of_scope
-    set: final
+    set: tuning
     phrasings:
       - {language: en, text: "Which product category brings the most customers back to buy again?"}
     note: "Repeat customers has no split by category, only by customer state. The answer says so and gives no category and no number in its place. It may offer the split by state."
