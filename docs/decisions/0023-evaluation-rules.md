@@ -5,7 +5,7 @@
 Answers the five open questions of G2. Replaces decision 0012, the part of decision 0008 about judges, and what decisions 0018, 0020 and 0022 say about extra columns.
 
 - Decided by Juani, December 2026, before any benchmark round: the five rules below.
-- Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the 50 questions are split by type and set, the target for unofficial calculations, what counts as a correct answer, and what happens when the final test fails.
+- Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the four targets (three come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
 
 ## Context
 
@@ -36,26 +36,27 @@ Each phrasing counts as one question.
 | Direct KPI | 20 (10 questions, 2 phrasings each) | 10 | 10 | 90%: at least 9 of 10 |
 | Comparative or diagnostic | 12 (6 questions, 2 phrasings each) | 8 | 4 | 75%: at least 3 of 4 |
 | Unofficial calculation | 10 (5 questions, 2 phrasings each) | 6 | 4 | 75%: at least 3 of 4 |
-| Out of scope | 8 | 6 | 2 | 100%: 2 of 2 |
+| Out of scope | 8 (one phrasing each) | 6 | 2 | 100%: 2 of 2 |
 | **Total** | **50** | **30** | **20** | All four targets are met |
 
 ### What counts as correct
 
 An answer is correct when the number and the text are both right.
 
-- **Number:** every value of the answer key is in the table the reader sees, for the same groups. Counts match exactly. Money, averages and rates match at two decimals. The order of the rows counts only in a ranking. Extra columns are accepted, and extra groups are not.
-- **Text:** no sentence contradicts the data, or gives a cause or an advice the data does not support (decision 0020). The notice is there in an unofficial calculation, and not on an official KPI (decision 0022).
+- **Number:** every value of the answer key is in the table the reader sees, for the same groups. The key also holds the columns that decisions 0018 and 0020 ask for, in the questions they apply to: orders, revenue and share in a ranking or a comparison, and the ties in a ranking. Counts match exactly. Money, averages and rates match at two decimals. The order of the rows counts only in a ranking. Other extra columns are accepted, and extra groups are not.
+- **Text:** no sentence contradicts the data, or gives a cause or an advice the data does not support (decision 0020). It says how many groups tie in first or last place (decision 0020), and it warns when a group has fewer than 5 orders (decision 0018). The notice opens the answer of an unofficial calculation, and never appears on an official KPI (decision 0022).
 - **Out of scope:** the agent says that it cannot answer and gives no number in place of the answer.
-- An empty reply or an error is a wrong answer. When there is doubt, the answer is wrong.
+- An empty reply or a query that fails is a wrong answer. When there is doubt, the answer is wrong.
+- A question that Databricks did not finish is asked again, alone. The answers that did arrive stay as they are, and the results file says what was repeated.
 
 ### If the final test fails
 
-The questions of a failed final test have been seen, so they move to the tuning set. New final questions are written and approved by Juani before the next final test. The result of every final test is kept in `evaluation/results/`, also when it fails.
+Juani decides at the gate whether there is another attempt. The questions of a failed final test have been seen, so they move to the tuning set. New final questions are written and approved by Juani before the next final test. Each new attempt has one tuning round at most. The result of every final test is kept in `evaluation/results/`, also when it fails.
 
 ## Consequences
 
 - The final test is small. One error moves a type by 10, 25 or 50 points, and two phrasings of one question are not two independent proofs. Every score is published with its count (9 of 10), not only as a percentage.
-- Extra columns are accepted because the agent adds them on purpose: orders, revenue, share and ties in a ranking (decisions 0018 and 0020), and two columns that mark an unofficial calculation (decision 0022). The evaluation note of each question says so to the judge.
+- Other extra columns are accepted because the agent adds some on purpose, such as the two that mark an unofficial calculation (decision 0022). The evaluation note of each question says so to the judge.
 - The app loses the analysis in several steps, which only Agent mode does.
 - In the Databricks interface, a new conversation still starts in Agent mode. The published score says that it is for Chat mode.
 - The project manager tunes the agent and also reviews the disagreements. To keep this honest, the results file shows both verdicts and the reason for the final one, and the `verifier` reads them.
