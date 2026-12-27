@@ -49,7 +49,7 @@ questions:
     note: "What the answer must say, and which extra columns are acceptable."
 ```
 
-- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning, and the next test needs 20 new ones: 70 in all, 50 of them for tuning (decision 0026). The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
+- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning. No new final test is planned (decision 0009). If there is one, it needs 20 new questions: 70 in all, 50 of them for tuning. The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
 - Write all 50 questions before any tuning, with the final ones. Spread them over the KPIs, the periods and the dimensions, in the words of a commercial manager.
 - Never use a question, or the same calculation with the same filter, that is already in `space.yml`, in `sql_examples/` or in `tests/reconciliation/results.md`. The agent has seen it or was fixed with it.
 - Out of scope: cover different reasons, such as a forecast, a cost, a split a KPI does not have, and a period outside the data.
@@ -65,7 +65,7 @@ questions:
 - `evaluation/score.py ask` asks each question of the round once, in a new conversation in Chat mode, and saves the answers in a folder outside the repository. It stops when the agent in Databricks is not the one of the last commit.
 - `evaluation/score.py score` runs the answer keys, compares the numbers and writes the results file: first a draft, to read the answers, and then the final one, with the two readings. It compares the table the reader sees, not the best query of the answer.
 - Both scripts run on Juani's computer: ask him before you change them, and run the `security-auditor` after the pull request.
-- A round starts from the CLI. Create `resources/benchmark.job.yml` only if stage 3 needs a job to start it.
+- A round starts from the CLI. Create `resources/benchmark.job.yml` only if a round needs a job to start it.
 - `evaluation/trial.yaml` holds questions the agent has already seen, taken from `tests/reconciliation/results.md`, in the same format. `prebuild.py` and `score.py` read that file when `round` is `trial`. Use it to try a change in the tools. It never counts for a score.
 - What the trial of December 2026 showed about the benchmark of Databricks:
   1. Ask for the mode with `databricks api post /api/2.0/genie/spaces/<space>/eval-runs` and `{"execution_mode": "GENIE_EVAL_EXECUTION_MODE_CHAT"}`. The command `genie-create-eval-run` of the CLI 1.30.0 ignores that field and only warns. No answer of the API says in which mode it ran.

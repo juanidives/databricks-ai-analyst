@@ -55,7 +55,7 @@ A real secret in public history is critical even if a later commit removed it.
 ### 4. Bundle, scripts and dependencies
 
 - `databricks.yml`, `resources/` and `src/`: no fixed host, ID, user name or e-mail. Resources use bundle variables. Permissions are no broader than needed.
-- `agent/`, when it exists: no fixed credentials, the app's service principal has read access only to what it needs, and traces hold no secrets.
+- Databricks apps: there should be none (decision 0009). Report one in the files, or in the list of apps that `stage-agent` gives you. No workflow holds a credential of Databricks.
 - `scripts/`: no commands built from outside input, unsafe deserialization, unexpected network calls, or writes outside the project.
 - `scripts/hooks/`: does a guard fail open or closed? Can it be bypassed with another spelling or another shell? Show each bypass as text; never run it.
 - Dependencies: locked in `uv.lock`, and each one used or planned. Say that you could not query an advisory database.
