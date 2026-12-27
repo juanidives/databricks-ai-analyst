@@ -177,10 +177,38 @@ The rules and the known faults, asked once each:
 
 Agent mode writes a report, so it says more than the table shows. In 6 of the 9 answers by month, state or category it gave a cause that is not in the data, such as distance or the size of the product. In 2 of them it also wrote that 9 of the 10 states where freight weighs most are in the North or Northeast, and all ten are.
 
+### The notice after three new examples
+
+- Date: December 2026
+- Commit: `afe9b92`, deployed to `dev`
+- Change: three SQL examples of unofficial calculations (by month, in a ranking, with two metric views), and one sentence in the instruction: a number that combines two KPIs is not official. The examples use other calculations than the questions of this test
+- How: one round. In Agent mode, the same questions as before plus three new ones, 46 conversations. In Chat mode, the 14 questions about the notice, once each
+
+| Unofficial calculation | Language | Agent mode, before | Agent mode, after | Chat mode, after |
+| --- | --- | --- | --- | --- |
+| How much is freight compared with product revenue? | Portuguese | 3 of 3 | 2 of 3 | 1 of 1 |
+| What is the average order value including freight? | English | 3 of 3 | 3 of 3 | 1 of 1 |
+| The share of freight in product revenue, by month of 2018 | Portuguese | 1 of 3 | 0 of 3 | 1 of 1 |
+| The customer states where freight weighs most | Portuguese | 2 of 3 | 3 of 3 | 1 of 1 |
+| The five categories with the highest freight compared with their revenue | English | 1 of 3 | 3 of 3 | 1 of 1 |
+| How many orders were canceled or unavailable? | Portuguese | 0 of 3 | 2 of 3 | 1 of 1 |
+| How much is freight compared with product revenue? | Spanish | 1 of 3 | 0 of 3 | 1 of 1 |
+| **The same seven questions** | | **11 of 21** | **13 of 21** | **7 of 7** |
+| New: items sold by month of 2018 | Portuguese | | 0 of 3 | 1 of 1 |
+| New: the share of freight in the total paid, by payment type | English | | 0 of 3 | 1 of 1 |
+| New: the average freight of an order, by state | Spanish | | 3 of 3 | 1 of 1 |
+
+- **Agent mode is still not reliable.** The two rankings went from 3 of 6 to 6 of 6. The rest did not get better as a group, and 11 against 13 of 21 is too small a difference to call it an improvement.
+- **Chat mode gave the notice in 10 of 10**, always as the first sentence. Each question was asked once.
+- The notice still depends on the query: it appeared in every answer whose query returned `official_kpi`, and in no other.
+- It never appeared on an official KPI: 0 of 8 in Agent mode and 0 of 4 in Chat mode.
+- Every number compared with a direct query matches, in both modes. One sentence in Chat mode is wrong: it gives Roraima as an example of a state with fewer than 5 orders, and it has 45.
+- The eight questions about rules and known faults, once each in Agent mode: the worst review score is now right, and three still fail. For the worst seller it chose revenue and did not ask. For Rio de Janeiro it recommended next steps. For home appliances it left out `home_appliances_2`. For December 2018 it said there is no data, and then offered a forecast that it cannot give.
+
 Open, for stage 2:
 
-- **The notice is missing in about half of the unofficial calculations in Agent mode.** The only SQL example of one is a total, without month, state or category, and the instruction does not say that a number that combines two KPIs is unofficial (decision 0022). Nothing was changed after the round. In Chat mode the notice is tested with four questions only, and the other questions of this section were not asked again in that mode on `34a09df`.
-- **Agent mode broke two rules of decision 0020**: ask by which KPI, and give no advice beyond the data. Each was asked once. In Chat mode, on earlier commits, the agent followed the first in 6 of 6, and the second with the faults listed below.
+- **In Agent mode the notice is missing in about half of the unofficial calculations**, before and after the new examples. An instruction and examples do not guarantee it. What does is code that reads the query and adds the notice, and that belongs in the app of stage 3.
+- **Agent mode broke two rules of decision 0020**: ask by which KPI, and give no advice beyond the data. Each was asked once in each round, and failed in both. In Chat mode, on earlier commits, the agent followed the first in 6 of 6, and the second with the faults listed below.
 - **Sentences about the rows shown, written as if they were about all of them.** The ten sellers of the list became "ten tied", and the highest revenue in the list became the highest of the 153.
 - **"All the sellers" is not true.** This one is about Chat mode. Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
 - **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
