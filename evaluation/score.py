@@ -37,21 +37,31 @@ UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 READERS = ("project manager", "verifier")
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
-# An answer key only reads. A word of this list stops the script before the key reaches Databricks.
-WRITES = re.compile(r"\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXECUTE|SET|USE)\b", re.I)
-# IDs of the workspace: with hyphens, or a long whole number.
-ID = re.compile(r"\b[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}\b|(?<![0-9a-z.,])\d{11,}(?![0-9a-z]|[\d.,]*\d)", re.I)
-# The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
-CODE = re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}[`*_]*(\.{3}|…)[0-9a-f]*|[0-9a-f]{6,}(?![0-9a-z]))"
-                  r"|(?<![0-9a-z])[0-9a-f]{8,}(\.{3}|…)", re.I)
+# An answer key only reads: one statement, no word that writes, and no function outside this list. The last four are not
+# functions, but they also come before a parenthesis.
+WRITES = re.compile(r"[;`]|--|/\*|\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXECUTE|SET|USE)\b", re.I)
+FUNCTIONS = {"cast", "coalesce", "count", "date_trunc", "measure", "round", "sum", "try_divide", "as", "filter", "in", "over"}
+# No amount has eleven digits before the decimals, so it is an ID.
+LONG_NUMBER = re.compile(r"(?<!\d)(?<!\d[.,])\d{11,}([.,]\d+)*")
+# What never reaches the results file, in this order: a code can hold a long number, and an ID with hyphens can hold a code.
+HIDDEN = (
+    (re.compile(r"https?://\S+|(?<!\S)\S*databricks\w*\.(com|net)\S*|\b(dbc|adb)-[0-9a-f]{8,}[\w.-]*", re.I), "[address]"),
+    (re.compile(r"(?<!\S)\S+(@|%40)\S+\.\S+"), "[e-mail]"),
+    (re.compile(r"(dapi|dose)[0-9a-f]{8,}\S*|\beyJ[\w-]{10,}\S*", re.I), "[token]"),
+    (re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32}", re.I), "[code]"),
+    # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
+    (re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}[`*_]*(\.{3}|…)[0-9a-f]*|[0-9a-f]{6,}(?![0-9a-z]))"
+                r"|(?<![0-9a-z])[0-9a-f]{8,}(\.{3}|…)", re.I), "[code]"),
+    (LONG_NUMBER, "[code]"),
+)
 NOTICE = re.compile(r"not an official (company )?KPI|n[ãa]o [ée] um KPI oficial|no es un KPI oficial", re.I)
 
 
 def clean(text):
-    # No code of an order or a customer, no ID, no address and no e-mail reaches the results file.
-    text = re.sub(r"https?://\S+|\S*databricks\.(com|net)\S*", "[address]", str(text))
-    text = re.sub(r"\S+@\S+\.\S+", "[e-mail]", text)
-    return CODE.sub("[code]", ID.sub("[code]", text))
+    text = str(text)
+    for pattern, name in HIDDEN:
+        text = pattern.sub(name, text)
+    return text
 
 
 def call(method, path, body=None):
@@ -192,14 +202,19 @@ def rows_of(statement):
     return names, result.get("data_array") or []
 
 
+def only_reads(sql):
+    called = {name.lower() for name in re.findall(r"(\w+)\s*\(", sql)}
+    return re.match(r"\s*(SELECT|WITH)\b", sql, re.I) and not WRITES.search(sql) and called <= FUNCTIONS
+
+
 def run_key(question):
     if "answer_sql" not in question:
         return None
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
     schema = f"{bundle['variables']['catalog']['default']}.{bundle['targets']['dev']['variables']['semantic_schema']}"
     sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
-    if not re.match(r"\s*(SELECT|WITH)\b", sql, re.I) or WRITES.search(sql):
-        raise SystemExit(f"{question['id']}: an answer key only reads. It starts with SELECT or WITH and changes nothing.")
+    if not only_reads(sql):
+        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
@@ -230,6 +245,11 @@ def cents(value):
     return value.quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
+def fraction(ours, theirs):
+    # The agent gives a rate as 0.9583 or already as 95.83. The key always has the first form.
+    return theirs / 100 if cents(theirs) == cents(ours * 100) else theirs
+
+
 def same(name, ours, theirs):
     ours, theirs = number(ours), number(theirs)
     if ours is None or theirs is None:
@@ -237,17 +257,23 @@ def same(name, ours, theirs):
     if name in COUNTS:
         return abs(ours - theirs) < Decimal("0.001")
     if is_rate(name):
-        return cents(ours * 100) in (cents(theirs * 100), cents(theirs))
+        return cents(ours * 100) == cents(fraction(ours, theirs) * 100)
     return cents(ours) == cents(theirs)
 
 
 def shown(name, value):
-    value = number(value)
     if value is None:
         return "none"
     if name in COUNTS:
         return f"{value:,.0f}"
     return f"{value * 100:,.2f}%" if is_rate(name) else f"{value:,.2f}"
+
+
+def both(name, ours, theirs):
+    ours, theirs = number(ours), number(theirs)
+    if is_rate(name) and ours is not None and theirs is not None:
+        theirs = fraction(ours, theirs)
+    return f"{shown(name, ours)} / {shown(name, theirs)}"
 
 
 def compare(key, answer, ranking):
@@ -309,8 +335,8 @@ def notice_in(text):
 
 
 def cell(value):
-    if number(value) is not None and len(value) < 32 and not ID.fullmatch(value):
-        return value
+    if number(value) is not None and len(value) < 32:
+        return LONG_NUMBER.sub("[code]", value)
     return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ").replace("<", "&lt;")
 
 
@@ -367,7 +393,7 @@ def score_one(code, question, key, readings):
         header = [names[i] for i in columns]
         header += [f"{name}: key / agent" + (f" ({used[name][0]})" if used[name][0] != name else "") for name in used]
         result["evidence"] = table(header, [
-            [row[i] for i in columns] + [f"{shown(name, row[names.index(name)])} / {shown(name, used[name][1][n])}" for name in used]
+            [row[i] for i in columns] + [both(name, row[names.index(name)], used[name][1][n]) for name in used]
             for n, row in enumerate(rows)])
     if key is not None and verdict == "wrong":
         result["key"] = table(*key)
