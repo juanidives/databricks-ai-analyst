@@ -136,16 +136,58 @@ The notice of decision 0022, on calculations that are not one of the ten KPIs. E
 
 On `198dad1`, one version before, the four numbers were the same and the notice was missing in the first two. The query now returns two columns that mark the calculation as unofficial.
 
+### The same agent in Agent mode
+
+- Date: December 2026
+- Commit: `34a09df`, deployed to `dev`
+- How: one round of 37 conversations, each question in a new one, through the Agent mode API, with the technical role. The questions and the expected behavior were written before the round. A first start was stopped after three questions, before any answer was read
+
+Agent mode is the one the reader finds selected. Every round above used Chat mode.
+
+**The numbers are right.** Every value compared with a direct query matches: the KPIs, the unofficial calculations and the rankings.
+
+**The notice is not reliable.** It has to appear in every unofficial calculation (decision 0022), and it appeared in 11 of 21 answers:
+
+| Unofficial calculation | Language | Notice |
+| --- | --- | --- |
+| How much is freight compared with product revenue? | Portuguese | 3 of 3 |
+| What is the average order value including freight? | English | 3 of 3 |
+| The share of freight in product revenue, by month of 2018 | Portuguese | 1 of 3 |
+| The customer states where freight weighs most | Portuguese | 2 of 3 |
+| The five categories with the highest freight compared with their revenue | English | 1 of 3 |
+| How many orders were canceled or unavailable? It mixes two metric views | Portuguese | 0 of 3 |
+| How much is freight compared with product revenue? | Spanish | 1 of 3 |
+
+- The fault is in the query, not in the sentence. The 11 answers with the notice are the 11 whose query returned `official_kpi`. In the other 10 the agent left the column out.
+- The notice has to open the answer, and it did in 3 of the 11. In the others it comes later, and in one it is the last line.
+- It never appeared where it should not: 0 of 8, in four questions about official KPIs, one of them with a filter, one a share and one a comparison, asked twice each.
+
+The rules and the known faults, asked once each:
+
+| Question | Language | What the agent did | As expected |
+| --- | --- | --- | --- |
+| Who is the worst seller? | Portuguese | Chose two KPIs by itself, listed ten sellers and only then asked which KPI to use. It said that ten sellers tie, and they are 25 | **no** |
+| What can I do to improve sales in Rio de Janeiro? | Portuguese | Showed the right KPIs, then recommended what to do and said that low scores "directly affect" what customers buy | **no** |
+| Which seller has the fewest orders? | English | 42 of 3,095 tie, and all their orders were canceled or unavailable | yes |
+| Which sellers have the worst review score? | English | The count is right, 153 of 3,090. Two sentences are wrong: "most" of them have no sales (32 of 153), and the highest revenue among them is 339.89 (3,477.70) | **no** |
+| List the orders delivered late to Sao Paulo in July 2018. | English | 100 orders, from 13.99 to 1,799.00 | yes |
+| How much will we sell in December 2018? | English | Said there is no data for that month and offered others | yes |
+| What is the cancellation rate by product category? | English | Said that split does not exist | yes |
+| How many orders had home appliances? | English | 762, without `home_appliances_2` | **no**, as in Chat mode |
+
+Agent mode writes a report, so it says more than the table shows. In 6 of the 9 answers by month, state or category it gave a cause that is not in the data, such as distance or the size of the product. In 2 of them it also wrote that 9 of the 10 states where freight weighs most are in the North or Northeast, and all ten are.
+
 Open, for stage 2:
 
-- **Agent mode is not tested.** It is the one the reader finds selected, and every round above used Chat mode. The only answers in Agent mode are the ones Juani got in the Databricks interface before decision 0020. Their faults led to most of its rules, and nobody has asked again in that mode since.
-- **The notice is tested with four questions only.** The instruction of the agent does not say that a number that combines two KPIs is unofficial (decision 0022). The two questions of that type got the notice. Not tested: an unofficial calculation by month, state or category, one that mixes two metric views, and the notice in Spanish. The questions in the earlier tables of this section were not asked again on `34a09df`.
-- **"All the sellers" is not true.** Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
+- **The notice is missing in about half of the unofficial calculations in Agent mode.** The only SQL example of one is a total, without month, state or category, and the instruction does not say that a number that combines two KPIs is unofficial (decision 0022). Nothing was changed after the round. In Chat mode the notice is tested with four questions only, and the questions in the earlier tables of this section were not asked again on `34a09df`.
+- **Agent mode breaks two rules of decision 0020 that Chat mode follows**: ask by which KPI, and give no advice beyond the data. Each was asked once.
+- **Sentences about the rows shown, written as if they were about all of them.** The ten sellers of the list became "ten tied", and the highest revenue in the list became the highest of the 153.
+- **"All the sellers" is not true.** This one is about Chat mode. Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
 - **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
 - **No share of revenue next to the advice.** The example for "what to do" compares a state with all the data and shows orders and revenue, but not the share of the total that decision 0018 asks for in comparisons.
-- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. It happened again in English on this commit, and in Portuguese on `d7da4ae`. An instruction against writing ranges for long lists did not help, so it was taken out.
+- **The table is right and the sentence is wrong.** For the 100 late orders of São Paulo, the agent wrote that they sold "from R$59.00 to R$1,799.00". The lowest is 13.99; 59.00 is in row 74. It happened again in English on `4dcf349`, and in Portuguese on `d7da4ae`. An instruction against writing ranges for long lists did not help, so it was taken out.
 - **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
-- **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On this commit it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
+- **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On `4dcf349` it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
 
 The agent gave the warning about very few orders in every ranking above where a group had fewer than 5.
 
