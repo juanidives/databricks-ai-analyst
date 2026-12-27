@@ -181,7 +181,7 @@ Agent mode writes a report, so it says more than the table shows. In 6 of the 9 
 
 - Date: December 2026
 - Commit: `afe9b92`, deployed to `dev`
-- Change: three SQL examples of unofficial calculations (by month, in a ranking, with two metric views), and one sentence in the instruction: a number that combines two KPIs is not official. The examples use other calculations than the questions of this test
+- Change: three SQL examples of unofficial calculations (by month, in a ranking, with two metric views), and one sentence in the instruction: a number that combines two KPIs is not official. The examples repeat no question of this test. Two calculations are close: the example with two metric views uses almost the formula of the canceled orders, and the older example, the freight of an order, is the new question by state without the split
 - How: one round. In Agent mode, the same questions as before plus three new ones, 46 conversations. In Chat mode, the 14 questions about the notice, once each
 
 | Unofficial calculation | Language | Agent mode, before | Agent mode, after | Chat mode, after |
@@ -202,12 +202,13 @@ Agent mode writes a report, so it says more than the table shows. In 6 of the 9 
 - **Chat mode gave the notice in 10 of 10**, always as the first sentence. Each question was asked once.
 - The notice still depends on the query: it appeared in every answer whose query returned `official_kpi`, and in no other.
 - It never appeared on an official KPI: 0 of 8 in Agent mode and 0 of 4 in Chat mode.
-- Every number compared with a direct query matches, in both modes. One sentence in Chat mode is wrong: it gives Roraima as an example of a state with fewer than 5 orders, and it has 45.
-- The eight questions about rules and known faults, once each in Agent mode: the worst review score is now right, and three still fail. For the worst seller it chose revenue and did not ask. For Rio de Janeiro it recommended next steps. For home appliances it left out `home_appliances_2`. For December 2018 it said there is no data, and then offered a forecast that it cannot give.
+- The numbers compared with a direct query match, except the items sold: the agent cut the decimals instead of rounding. One table says 7,215 for August, and the three answers say 61,134 in total. The right ones are 7,216 and 61,135.
+- Some sentences are still wrong, in both modes. In Agent mode: 15 of the first 16 states are in the North or Northeast (all 16 are), and freight is 13.8% to 17.4% of the total paid (the table also shows 5.92%, for an unknown payment type). In Chat mode: Roraima as a state with fewer than 5 orders (it has 45). Causes that are not in the data came back in 4 of the 9 answers by month, state or category.
+- The eight questions about rules and known faults, once each in Agent mode: the worst review score is now right, and three still fail. For the worst seller it chose revenue and did not ask. For Rio de Janeiro it recommended next steps. For home appliances it left out `home_appliances_2`. There is one new fault: for December 2018 it said there is no data, and then offered a forecast that it cannot give.
 
 Open, for stage 2:
 
-- **In Agent mode the notice is missing in about half of the unofficial calculations**, before and after the new examples. An instruction and examples do not guarantee it. What does is code that reads the query and adds the notice, and that belongs in the app of stage 3.
+- **In Agent mode the notice is missing in about half of the unofficial calculations**: 10 of 21 before the new examples, and 14 of 30 after them, with the new questions. An instruction and examples do not guarantee it. What does is code that reads the query and adds the notice, and that belongs in the app of stage 3.
 - **Agent mode broke two rules of decision 0020**: ask by which KPI, and give no advice beyond the data. Each was asked once in each round, and failed in both. In Chat mode, on earlier commits, the agent followed the first in 6 of 6, and the second with the faults listed below.
 - **Sentences about the rows shown, written as if they were about all of them.** The ten sellers of the list became "ten tied", and the highest revenue in the list became the highest of the 153.
 - **"All the sellers" is not true.** This one is about Chat mode. Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
