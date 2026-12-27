@@ -9,7 +9,7 @@ when both are right (decision 0023), so each question is asked in a new conversa
 
 <answers> is a folder outside the repository: it holds IDs of the workspace.
 Without --readings, the file is a draft to read the answers. Each reader writes a file and does not see the other one.
-An answer is right only when both readers say so:
+An answer is right only when both readers say so (decision 0024):
   Q001a: {text: right}
   Q001b: {text: wrong, why: "It gives a cause that is not in the data."}
   Q002a: {text: right, number: right, why: "The same months, one per column."}   # the script said wrong
@@ -340,7 +340,9 @@ def score_one(code, question, key, readings):
         verdict, reason = "wrong", "it gives a number, and the question has no answer"
     else:
         verdict, reason = "right", ""
-    if message["status"] != "COMPLETED" or (query_parts(message) and answer is None) or not (text or answer):
+    # Nobody can make this one right.
+    broken = message["status"] != "COMPLETED" or (query_parts(message) and answer is None) or not (text or answer)
+    if broken:
         verdict, reason = "wrong", f"the answer is empty or its query failed. Status: {message['status']}"
     if reason:
         notes.append(reason)
@@ -352,10 +354,10 @@ def score_one(code, question, key, readings):
     if notice != expected:
         notes.append(f"notice: {notice}, and it should be: {expected}")
 
-    said = [read_by(reader, code, reading.get(code, {}), verdict, notice != expected or not text) for reader, reading in zip(READERS, readings)]
+    said = [read_by(reader, code, reading.get(code) or {}, verdict, notice != expected or not text) for reader, reading in zip(READERS, readings)]
     numbers = [reader["number"] for reader in said] or [verdict]
     result = {"code": code, "question": question, "text": text, "notice": notice, "times": saved["times"], "computed": verdict, "notes": notes,
-              "number": "right" if set(numbers) == {"right"} else "wrong", "said": said}
+              "number": "right" if set(numbers) == {"right"} and not broken else "wrong", "said": said}
     result["final"] = "to read" if not said else \
         "right" if result["number"] == "right" and all(reader["text"] == "right" for reader in said) else "wrong"
 
@@ -399,7 +401,7 @@ def write(about, results, judge, waiting):
     else:
         lines.append("Draft: the texts are not read yet.")
     lines += ["", "## Verdicts", "",
-              "An answer is right when its number and its text are both right (decision 0023). A script compares the number with the answer key. "
+              "An answer is right when its number and its text are both right (decisions 0023 and 0024). A script compares the number with the answer key. "
               f"The {READERS[0]} and the `{READERS[1]}` read each text without seeing the verdict of the other, and both have to say that it is right. "
               "The judge is the one of the Databricks benchmark, on another answer to the same question, and it does not change the score.", ""]
     lines += table(["Question", "Language", "Type", "Number", *(f"Text, {reader}" for reader in READERS), "Final", "Judge"], [
@@ -413,7 +415,7 @@ def write(about, results, judge, waiting):
         lines.append(f"- Number: {r['number']}")
         lines.append(f"- Notice: {r['notice']}")
         lines.append(f"- Script: number {r['computed']}" + "".join(f". {note[0].upper()}{note[1:]}" for note in r["notes"]))
-        lines += [f"- {reader.capitalize()}: number {said['number']}, text {said['text']}. {clean(said['why'])}".rstrip() for reader, said in zip(READERS, r["said"])]
+        lines += [f"- {reader.capitalize()}: number {said['number']}, text {said['text']}. {cell(said['why'])}".rstrip() for reader, said in zip(READERS, r["said"])]
         if not r["said"]:
             lines.append(f"- To read with this note: {question['note']}")
         lines.append("")
@@ -443,6 +445,8 @@ def score_all():
         raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again, with --again if Databricks did not "
                          "finish them. If the round stops here, --stopped writes the answers that arrived, without a score.")
     items = {code: question for code, question in items.items() if code not in waiting}
+    if len({file.resolve() for file in args.readings}) == 1:
+        raise SystemExit("The two readings are the same file.")
     readings = [yaml.safe_load(file.read_text(encoding="utf-8")) for file in args.readings]
     for reader, reading in zip(READERS, readings):
         if different := set(reading) ^ set(items):
