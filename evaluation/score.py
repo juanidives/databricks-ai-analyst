@@ -1,7 +1,7 @@
 """Ask the questions of the round to the Genie Agent in Chat mode, and compare its answers with the answer keys.
 
-The benchmark of Databricks returns the table of an answer in Chat mode, and not its text. An answer is right only when
-both are right (decision 0023), so each question is asked once in a new conversation, which returns the two.
+In Chat mode the benchmark of Databricks returns the table of an answer or its text, never both. An answer is right only
+when both are right (decision 0023), so each question is asked in a new conversation, which returns the two.
 
   uv run python evaluation/score.py ask   <answers> --space <id> --profile <profile>
   uv run python evaluation/score.py score <answers> --space <id> --profile <profile> --warehouse <id> --out <file>
@@ -30,17 +30,19 @@ from string import Template
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
+STOPPED = ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED")
+# Errors of Databricks and not of the agent. A failed query is an answer, and it is wrong.
+UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
 # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
-CODE = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}(\.{3}|…)|[0-9a-f]{8,}\b)", re.I)
+CODE = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}(\.{3}|…)|[0-9a-f]{8,}\b)|\b[0-9a-f]{8,}(\.{3}|…)", re.I)
 NOTICE = re.compile(r"not an official (company )?KPI|n[ãa]o [ée] um KPI oficial|no es un KPI oficial", re.I)
 
 
 def clean(text):
     # No code of an order or a customer, no address and no e-mail reaches the results file.
-    text = re.sub(r"https?://\S+", "[address]", str(text))
+    text = re.sub(r"https?://\S+|\S*databricks\.com\S*", "[address]", str(text))
     text = re.sub(r"\S+@\S+\.\S+", "[e-mail]", text)
     return CODE.sub("[code]", text)
 
@@ -57,17 +59,30 @@ def git(*words):
     return subprocess.run(["git", *words], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.strip()
 
 
-def round_questions():
-    source = yaml.safe_load((ROOT / "evaluation" / "questions.yaml").read_text(encoding="utf-8"))
+def round_questions(commit):
+    # Read from the commit that answered, so a later change in a question or in a key does not reach this score.
+    def questions(name):
+        return yaml.safe_load(git("show", f"{commit}:evaluation/{name}"))
+
+    source = questions("questions.yaml")
     current = source["round"]
     if current == "trial":
-        source = yaml.safe_load((ROOT / "evaluation" / "trial.yaml").read_text(encoding="utf-8"))
+        source = questions("trial.yaml")
     items = {}
     for question in source["questions"]:
         if question["set"] == current:
             for letter, phrasing in zip("ab", question["phrasings"]):
                 items[question["id"] + letter] = question | phrasing
     return current, items
+
+
+def answered(message):
+    error = (message.get("error") or {}).get("type", "")
+    return message["status"] in STOPPED and not UNFINISHED.search(f"{message['status']} {error}")
+
+
+def query_parts(message):
+    return [part for part in message.get("attachments") or [] if "query" in part]
 
 
 # --- ask -------------------------------------------------------------------------------------------------------------
@@ -106,29 +121,35 @@ def ask(item):
     def save():
         file.write_text(json.dumps(saved, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    if "message" not in saved or (code in args.again and saved["message"]["status"] not in FINISHED):
+    def address():
+        return f"genie/spaces/{args.space}/conversations/{saved['message']['conversation_id']}/messages/{saved['message']['message_id']}"
+
+    if "message" in saved and saved["message"]["status"] not in STOPPED:
+        # The answer may have arrived after the last look.
+        saved["message"] = call("get", address())
+        save()
+    if "message" not in saved or (code in args.again and not answered(saved["message"])):
         started = call("post", f"genie/spaces/{args.space}/start-conversation", {"content": question["text"]})
         saved = {"times": saved["times"] + 1, "message": started["message"]}
         save()
-    base = f"genie/spaces/{args.space}/conversations/{saved['message']['conversation_id']}/messages/{saved['message']['message_id']}"
     limit = time.time() + 600
-    while saved["message"]["status"] not in FINISHED and time.time() < limit:
+    while saved["message"]["status"] not in STOPPED and time.time() < limit:
         time.sleep(3)
-        saved["message"] = call("get", base)
+        saved["message"] = call("get", address())
     save()
-    queries = [part for part in saved["message"].get("attachments") or [] if "query" in part]
+    queries = query_parts(saved["message"])
     if saved["message"]["status"] == "COMPLETED" and queries and "table" not in saved:
-        saved["table"] = call("get", f"{base}/attachments/{queries[-1]['attachment_id']}/query-result")["statement_response"]
-        saved["tables"] = len(queries)
+        saved["table"] = call("get", f"{address()}/attachments/{queries[-1]['attachment_id']}/query-result")["statement_response"]
         save()
-    return saved["message"]["status"]
+    return saved["message"]["status"] if answered(saved["message"]) else "not finished: ask it again with --again"
 
 
 def ask_all():
     if args.answers.resolve().is_relative_to(ROOT):
         raise SystemExit("The answers hold IDs of the workspace. Choose a folder outside the repository.")
-    current, items = round_questions()
-    version = {"commit": check_version(), "round": current}
+    commit = check_version()
+    current, items = round_questions(commit)
+    version = {"commit": commit, "round": current}
     args.answers.mkdir(parents=True, exist_ok=True)
     about = args.answers / "round.json"
     if about.exists() and {key: json.loads(about.read_text(encoding="utf-8"))[key] for key in version} != version:
@@ -160,7 +181,9 @@ def rows_of(statement):
 def run_key(question):
     if "answer_sql" not in question:
         return None
-    sql = Template(question["answer_sql"]).substitute(semantic_schema=args.schema)
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
+    schema = f"{bundle['variables']['catalog']['default']}.{bundle['targets']['dev']['variables']['semantic_schema']}"
+    sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
@@ -231,9 +254,9 @@ def compare(key, answer, ranking):
     for i, name in enumerate(names):
         if i in groups:
             continue
-        # A column with the same name goes first, so that another one with the same values does not take its place.
-        order = sorted(range(len(their_names)), key=lambda j: their_names[j] != name)
-        used[name] = next((j for j in order if all(same(name, a[i], b[j]) for a, b in zip(rows, their_rows))), None)
+        # When the agent has a column with this name, no other can take its place: April and May can be swapped.
+        options = [their_names.index(name)] if name in their_names else range(len(their_names))
+        used[name] = next((j for j in options if all(same(name, a[i], b[j]) for a, b in zip(rows, their_rows))), None)
     missing = [name for name, j in used.items() if j is None]
     used = {name: (their_names[j], [row[j] for row in their_rows]) for name, j in used.items() if j is not None}
     return ("wrong", f"not in the table, or not equal: {', '.join(missing)}", used) if missing else ("right", "", used)
@@ -269,50 +292,62 @@ def notice_in(text):
 
 
 def cell(value):
-    return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ")
+    return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ").replace("<", "&lt;")
 
 
 def table(header, rows):
-    return ["| " + " | ".join(line) + " |" for line in [header, ["---"] * len(header), *rows]]
+    return ["| " + " | ".join(map(cell, line)) + " |" for line in [header, ["---"] * len(header), *rows]]
 
 
 def score_one(code, question, key, reading):
     saved = json.loads((args.answers / f"{code}.json").read_text(encoding="utf-8"))
-    message = saved["message"]
-    text = text_of(message)
-    answer = rows_of(saved["table"]) if "table" in saved else None
-    result = {"code": code, "question": question, "text": text, "notice": notice_in(text), "times": saved["times"],
-              "status": message["status"], "why": reading.get("why", "")}
+    message, table_of_agent = saved["message"], saved.get("table") or {}
+    text, notice = text_of(message), notice_in(text_of(message))
+    answer = rows_of(table_of_agent) if "manifest" in table_of_agent else None
+    used, notes = {}, []
     if key is not None:
         verdict, reason, used = compare(key, answer, "LIMIT" in question["answer_sql"])
+    elif answer and any(number(value) is not None for row in answer[1] for value in row):
+        verdict, reason = "wrong", "it gives a number, and the question has no answer"
     else:
-        in_place = answer and any(number(value) is not None for row in answer[1] for value in row)
-        verdict, reason, used = ("wrong", "it gives a number, and the question has no answer", {}) if in_place else ("right", "", {})
-    if message["status"] != "COMPLETED":
-        verdict, reason = "wrong", f"the answer ended as {message['status']}: {clean((message.get('error') or {}).get('type', ''))}"
-    if saved.get("tables", 1) > 1:
-        reason = f"{reason}. The answer has {saved['tables']} tables, and this is the last one".strip(". ")
-    if saved.get("table", {}).get("manifest", {}).get("truncated"):
-        reason = f"{reason}. Databricks cut the table".strip(". ")
-    result |= {"computed": verdict, "reason": reason, "number": reading.get("number", verdict), "reading": reading.get("text", "to read")}
-    if reading and (not {result["number"], result["reading"]} <= {"right", "wrong"}
-                    or (result["number"] != verdict or result["reading"] == "wrong") and not result["why"]):
-        raise SystemExit(f"{code}: the reading says right or wrong, and why when a text is wrong or a number changes.")
-    result["final"] = "to read" if result["reading"] == "to read" else \
-        "right" if result["number"] == result["reading"] == "right" else "wrong"
+        verdict, reason = "right", ""
+    if message["status"] != "COMPLETED" or not text and not answer:
+        verdict, reason = "wrong", f"the answer is empty or failed, and ended as {message['status']}"
+    if reason:
+        notes.append(reason)
+    if len(query_parts(message)) > 1:
+        notes.append(f"the answer has {len(query_parts(message))} tables, and this is the last one")
+    if answer and table_of_agent["manifest"].get("truncated"):
+        notes.append("Databricks cut the table")
+    expected = {"unofficial": "opens the answer", "out_of_scope": notice}.get(question["type"], "no")
+    if notice != expected:
+        notes.append(f"notice: {notice}, and it should be: {expected}")
+
+    result = {"code": code, "question": question, "text": text, "notice": notice, "times": saved["times"], "computed": verdict,
+              "notes": notes, "why": reading.get("why", ""), "number": reading.get("number", verdict), "reading": reading.get("text", "to read")}
+    if reading:
+        if not {result["number"], result["reading"]} <= {"right", "wrong"}:
+            raise SystemExit(f"{code}: the reading says right or wrong.")
+        doubtful = result["number"] != verdict or result["reading"] == "wrong" or notice != expected
+        if doubtful and not result["why"]:
+            raise SystemExit(f"{code}: say why. The text is wrong, the notice is not the expected one, or the number changed.")
+        if not text and result["reading"] == "right":
+            raise SystemExit(f"{code}: an answer without a text cannot be right.")
+    result["final"] = "to read" if not reading else "right" if result["number"] == result["reading"] == "right" else "wrong"
+
     if key is not None and used:
         names, rows = key
         columns = [i for i, name in enumerate(names) if name not in used and any(number(row[i]) is None and row[i] for row in rows)]
-        header = [names[i] for i in columns] + [f"{name}: key / agent" for name in used]
+        header = [names[i] for i in columns]
+        header += [f"{name}: key / agent" + (f" ({used[name][0]})" if used[name][0] != name else "") for name in used]
         result["evidence"] = table(header, [
-            [cell(row[i]) for i in columns] + [f"{shown(name, row[names.index(name)])} / {shown(name, used[name][1][n])}" for name in used]
+            [row[i] for i in columns] + [f"{shown(name, row[names.index(name)])} / {shown(name, used[name][1][n])}" for name in used]
             for n, row in enumerate(rows)])
-    if verdict == "wrong":
-        if key is not None:
-            result["key"] = table(key[0], [[cell(value) for value in row] for row in key[1]])
-        if answer:
-            result["answer"] = table(answer[0], [[cell(value) for value in row] for row in answer[1][:15]])
-            result["cut"] = max(len(answer[1]) - 15, 0)
+    if key is not None and verdict == "wrong":
+        result["key"] = table(*key)
+    if answer and (key is None or verdict == "wrong"):
+        result["answer"] = table(answer[0], answer[1][:15])
+        result["cut"] = max(len(answer[1]) - 15, 0)
     return result
 
 
@@ -322,9 +357,9 @@ def write(about, results, judge):
     lines = [
         f"# Round {args.out.stem}", "",
         f"- Date: {about['date']}",
-        f"- Version: commit `{about['commit']}`, deployed to `dev`",
+        f"- Version: commit `{about['commit']}`. The agent in `dev` was the same when the questions were asked",
         f"- Questions: {len(results)}, `round: {about['round']}`",
-        "- Mode: Chat. Each question asked once, in a new conversation",
+        "- Mode: Chat, each question in a new conversation",
         "- Role of the login: TO WRITE",
         f"- Asked again, because Databricks did not finish: {', '.join(again) or 'none'}",
         "- Last `access_checks`: TO WRITE", "", "## Score", ""]
@@ -347,10 +382,11 @@ def write(about, results, judge):
     for r in results:
         question = r["question"]
         lines += [f"### {r['code']}: {r['final']}", "", f"{question['text']}" + (f" ({question['english']})" if "english" in question else ""), ""]
-        lines.append(f"- Number: {r['number']}" + (f". {r['reason'][0].upper()}{r['reason'][1:]}" if r["reason"] else ""))
+        lines.append(f"- Number: {r['number']}")
         if r["number"] != r["computed"]:
             lines.append(f"- The script said {r['computed']}, and the reading changed it")
         lines.append(f"- Text: {r['reading']}. Notice: {r['notice']}")
+        lines += [f"- The script: {note}" for note in r["notes"]]
         if r["why"]:
             lines.append(f"- Why: {clean(r['why'])}")
         lines.append("")
@@ -359,18 +395,24 @@ def write(about, results, judge):
                 lines += ([title, ""] if title else []) + r[part] + [""]
         if r.get("cut"):
             lines += [f"And {r['cut']} more rows.", ""]
-        lines += [f"> {line}".rstrip() for line in (clean(r["text"]) or "(no text)").splitlines()] + [""]
+        lines += [f"> {line}".rstrip() for line in (clean(r["text"]).replace("<", "&lt;") or "(no text)").splitlines()] + [""]
     args.out.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
 def score_all():
     about = json.loads((args.answers / "round.json").read_text(encoding="utf-8"))
-    current, items = round_questions()
-    if current != about["round"]:
-        raise SystemExit(f"The answers are of the round '{about['round']}', and questions.yaml says '{current}'.")
-    if waiting := [code for code in items if not (file := args.answers / f"{code}.json").exists()
-                   or json.loads(file.read_text(encoding="utf-8"))["message"]["status"] not in FINISHED]:
-        raise SystemExit(f"Without an answer: {', '.join(waiting)}")
+    if args.out.exists() and args.out.resolve().is_relative_to(ROOT):
+        raise SystemExit("This results file exists. A round is a new file.")
+    items = round_questions(about["commit"])[1]
+
+    def complete(file):
+        saved = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+        if not saved or not answered(saved["message"]):
+            return False
+        return "table" in saved or saved["message"]["status"] != "COMPLETED" or not query_parts(saved["message"])
+
+    if waiting := [code for code in items if not complete(args.answers / f"{code}.json")]:
+        raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again: it only fills what is missing.")
     reading = yaml.safe_load(args.reading.read_text(encoding="utf-8")) if args.reading else {}
     if unknown := set(reading) - set(items):
         raise SystemExit(f"The reading has questions that are not in this round: {sorted(unknown)}")
@@ -379,7 +421,7 @@ def score_all():
     results = [score_one(code, question, keys[code], reading.get(code, {})) for code, question in items.items()]
     write(about, results, judge_verdicts(items))
     for r in results:
-        print(r["code"], "| number", r["number"], "| text", r["reading"], "| notice:", r["notice"], "|", r["reason"])
+        print(r["code"], "| number", r["number"], "| text", r["reading"], "| notice:", r["notice"], "|", "; ".join(r["notes"]))
 
 
 if __name__ == "__main__":
@@ -390,7 +432,6 @@ if __name__ == "__main__":
     parser.add_argument("--profile", required=True)
     parser.add_argument("--again", nargs="*", default=[], help="questions that Databricks did not finish, to ask again")
     parser.add_argument("--warehouse")
-    parser.add_argument("--schema", default="workspace.dev_semantic")
     parser.add_argument("--reading", type=Path)
     parser.add_argument("--benchmark")
     parser.add_argument("--out", type=Path)
