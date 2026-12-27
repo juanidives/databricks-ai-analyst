@@ -114,7 +114,7 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 ## 🧩 How it works
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states. The chat app comes in stage 3" width="100%"/>
+  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states" width="100%"/>
 </p>
 
 - **One pipeline** takes the files from an exact copy (bronze) to clean data (silver) and a star schema (gold).
