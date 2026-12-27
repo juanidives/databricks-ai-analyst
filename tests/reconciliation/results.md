@@ -144,7 +144,7 @@ On `198dad1`, one version before, the four numbers were the same and the notice 
 
 Agent mode is the one the reader finds selected. Every round above used Chat mode.
 
-**The numbers are right.** Every value compared with a direct query matches: the KPIs, the unofficial calculations and the rankings.
+**The numbers in the tables are right, and some sentences are not.** Every value compared with a direct query matches: the KPIs, the unofficial calculations and the rankings. The wrong sentences are listed below.
 
 **The notice is not reliable.** It has to appear in every unofficial calculation (decision 0022), and it appeared in 11 of 21 answers:
 
@@ -169,7 +169,7 @@ The rules and the known faults, asked once each:
 | Who is the worst seller? | Portuguese | Chose two KPIs by itself, listed ten sellers and only then asked which KPI to use. It said that ten sellers tie, and they are 25 | **no** |
 | What can I do to improve sales in Rio de Janeiro? | Portuguese | Showed the right KPIs, then recommended what to do and said that low scores "directly affect" what customers buy | **no** |
 | Which seller has the fewest orders? | English | 42 of 3,095 tie, and all their orders were canceled or unavailable | yes |
-| Which sellers have the worst review score? | English | The count is right, 153 of 3,090. Two sentences are wrong: "most" of them have no sales (32 of 153), and the highest revenue among them is 339.89 (3,477.70) | **no** |
+| Which sellers have the worst review score? | English | The count is right, 153 of 3,090. Two sentences are wrong: "most" of them have no sales (32 of 153), and the highest revenue among them is 339.89 (3,477.70). It gave no warning about very few orders | **no** |
 | List the orders delivered late to Sao Paulo in July 2018. | English | 100 orders, from 13.99 to 1,799.00 | yes |
 | How much will we sell in December 2018? | English | Said there is no data for that month and offered others | yes |
 | What is the cancellation rate by product category? | English | Said that split does not exist | yes |
@@ -179,8 +179,8 @@ Agent mode writes a report, so it says more than the table shows. In 6 of the 9 
 
 Open, for stage 2:
 
-- **The notice is missing in about half of the unofficial calculations in Agent mode.** The only SQL example of one is a total, without month, state or category, and the instruction does not say that a number that combines two KPIs is unofficial (decision 0022). Nothing was changed after the round. In Chat mode the notice is tested with four questions only, and the questions in the earlier tables of this section were not asked again on `34a09df`.
-- **Agent mode breaks two rules of decision 0020 that Chat mode follows**: ask by which KPI, and give no advice beyond the data. Each was asked once.
+- **The notice is missing in about half of the unofficial calculations in Agent mode.** The only SQL example of one is a total, without month, state or category, and the instruction does not say that a number that combines two KPIs is unofficial (decision 0022). Nothing was changed after the round. In Chat mode the notice is tested with four questions only, and the other questions of this section were not asked again in that mode on `34a09df`.
+- **Agent mode broke two rules of decision 0020**: ask by which KPI, and give no advice beyond the data. Each was asked once. In Chat mode, on earlier commits, the agent followed the first in 6 of 6, and the second with the faults listed below.
 - **Sentences about the rows shown, written as if they were about all of them.** The ten sellers of the list became "ten tied", and the highest revenue in the list became the highest of the 153.
 - **"All the sellers" is not true.** This one is about Chat mode. Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
 - **Two faults in the advice for Rio de Janeiro.** In Portuguese it wrote a revenue of R$ 1.812.623,42 and the table says 1,811,623.42. In English it wrote that better punctuality "may help address sales challenges", which the data does not show.
@@ -189,7 +189,7 @@ Open, for stage 2:
 - **Two categories for one thing.** The source has `home_appliances` and `home_appliances_2`. The agent answers with the first one only.
 - **Empty replies.** "Show repeat customers by month" often came back empty on earlier commits: 13 of 18 times up to `9900fe9`, and once in English on `d7da4ae`. On `4dcf349` it was asked once and answered. An instruction to always write a reply did not help, so it was taken out.
 
-The agent gave the warning about very few orders in every ranking above where a group had fewer than 5.
+In Chat mode, the agent gave the warning about very few orders in every ranking above where a group had fewer than 5.
 
 Settled: the order number was hidden from the agent up to commit `54a5b13`. Asked for the order with the highest revenue in 2018, it gave 31,564.81, the total of one seller in one month, as if it were one order. Since decision 0018 the agent sees the order number, and it gave the right one in 6 of 6 attempts on the same day.
 
