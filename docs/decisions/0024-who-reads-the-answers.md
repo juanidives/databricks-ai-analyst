@@ -35,7 +35,7 @@ Rule 4 is now:
 ## Consequences
 
 - The project manager tunes the agent and also reads its answers. With this rule it cannot raise a score alone.
-- The agent often writes that a number covers all orders. With this rule the first round will show many wrong answers, and the tuning round has to fix that sentence first.
+- In 4 of the 8 trial answers, the agent wrote that a sales number covers all orders. The first round can show many wrong answers for this one reason, and the tuning has to fix it first.
 - The results file shows the verdict of each reader and the text of every answer. Anyone can check them.
 - The two readers are AI agents. Juani can open any answer in Databricks and disagree before he merges the results.
 - The judge rates another answer to the same question, because the benchmark asks again on its own. A different verdict can mean that the agent did not answer the same twice.

@@ -85,7 +85,7 @@ Before each round:
 After each round:
 
 - Run the benchmark of Databricks once in Chat mode, on the same version, for the column of the judge.
-- Write the draft with `score.py score`. The draft and the two readings stay in the scratchpad. Read every answer in full, against its note: the number, the sentences and the notice. A wrong sentence makes the answer wrong. Write your reading in a file, in the format of `score.py`.
+- Write the draft with `score.py score`. The draft and the two readings stay in the scratchpad. Read every answer in full, against its note: the number, the sentences and the notice. A wrong sentence makes the answer wrong. Write your reading in a file, in the format of `score.py`. It does not change after the `verifier` answers.
 - Give the same draft to a new `verifier`, with the stage `reading`. It never sees your verdicts, and it reads a round only once. Save its answer as it came.
 - Run `score.py score` again with `--readings` and `--benchmark`, now with `--out` in `evaluation/results/`. An answer is right only when both readings say so.
 - The script can be wrong about a number, for example when the agent puts the months in columns and not in rows. Its verdict changes only when both readers change it, with the reason. When the readers, the script or the judge do not agree, explain it in the results file.
@@ -103,8 +103,8 @@ Tuning (step 4):
 Final test (step 5):
 
 - The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test.
-- Set `round: final`, deploy and run the 20 questions once, in Chat mode. A bad score is never a reason to run it again.
-- Then run the same 20 questions once in Agent mode with the benchmark of Databricks, for information only. In that mode its result is the text of the answer (documentation, December 2026), so the two readers also compare its numbers with the answer keys. Its score never counts for the gate.
+- Set `round: final`, deploy and ask the 20 questions once, in Chat mode. Run the benchmark for the column of the judge now, while the agent holds these questions. A bad score is never a reason to run it again.
+- Then run the same 20 questions once in Agent mode with the benchmark of Databricks, for information only. In that mode its result is the text of the answer (documentation, December 2026), and `score.py` does not read it. Write its draft by hand, with each text next to the values of the answer key, and give it to the two readers. Its score never counts for the gate.
 - Set `round: tuning` again and deploy.
 - If a target is not met, follow "If the final test fails" in decision 0023. Tell Juani the score first, and the reasons after.
 
