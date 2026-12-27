@@ -1,4 +1,4 @@
-"""Assemble the Genie Agent from src/genie/sales_analyst into one JSON file per target, in build/.
+"""Assemble the Genie Agent from src/genie/sales_analyst, with the questions of the evaluation round, in build/.
 
 The bundle runs it every time it is loaded, so the agent in Databricks is always the one in the repository.
 The JSON cannot hold bundle variables, so the schema names are read from databricks.yml and written here.
@@ -12,6 +12,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 AGENT = ROOT / "src" / "genie" / "sales_analyst"
+EVALUATION = ROOT / "evaluation"
 
 
 def read_yaml(path):
@@ -62,6 +63,28 @@ def sql_example(path, schema):
     }
 
 
+def benchmark(schema):
+    # Only the set of the round goes in, so the agent never holds a final question before the final test (decision 0023).
+    source = read_yaml(EVALUATION / "questions.yaml")
+    current = source["round"]
+    if current == "trial":
+        source = read_yaml(EVALUATION / "trial.yaml")
+    chosen = [question for question in source["questions"] if question["set"] == current]
+    if not chosen:
+        raise SystemExit(f"questions.yaml: no question belongs to the round '{current}'")
+    items = []
+    for question in chosen:
+        sql = Template(question.get("answer_sql", "")).substitute(semantic_schema=schema).strip()
+        for letter, phrasing in zip("ab", question["phrasings"]):
+            items.append({
+                "id": new_id(question["id"] + letter),
+                "question": [phrasing["text"]],
+                "answer": [{"format": "SQL", "content": [sql] if sql else []}],
+                "evaluation_note": [question["note"]],
+            })
+    return {"questions": by_id(items)}
+
+
 def build(semantic, gold):
     space = read_yaml(AGENT / "space.yml")
     sources = read_yaml(AGENT / "tables.yml")
@@ -85,5 +108,9 @@ catalog = bundle["variables"]["catalog"]["default"]
 for target, settings in bundle["targets"].items():
     file = ROOT / "build" / target / "sales_analyst.geniespace.json"
     file.parent.mkdir(parents=True, exist_ok=True)
-    space = build(*(f"{catalog}.{settings['variables'][schema]}" for schema in ("semantic_schema", "gold_schema")))
+    semantic, gold = (f"{catalog}.{settings['variables'][schema]}" for schema in ("semantic_schema", "gold_schema"))
+    space = build(semantic, gold)
+    # The rounds run in dev. The agent of the business users holds no evaluation question.
+    if target == "dev":
+        space["benchmarks"] = benchmark(semantic)
     file.write_text(json.dumps(space, indent=2, ensure_ascii=False), encoding="utf-8")
