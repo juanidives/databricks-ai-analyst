@@ -12,7 +12,7 @@ Juani is a data leader. This project exists to show how he leads data and AI wor
 ## At the start of every session
 
 1. If `docs/pipeline.md` does not exist, go to "First session" below.
-2. If the session starts on a branch whose pull request is merged, update `main` and switch to it in both repositories before you read anything (last steps of "Git" below). An old branch shows old documents.
+2. If the guards are installed and the session starts on a branch whose pull request is merged, update `main` and switch to it in both repositories before you read the project files ("After he merges", in "Git" below). An old branch shows old documents. If the branch has uncommitted changes or commits that are not in the pull request, stay on it and tell Juani.
 3. Read `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, the newest file in `evaluation/results/` if there is one, and the last entries of `private/logs/lessons.md`.
 4. If `docs/pipeline.md` marks the git guards as installed, run `py -3 scripts/hooks/test_installed.py`, alone in its own call: the guard blocks it inside a longer command. If it reports them out of date, tell Juani to reinstall.
 5. Report in Spanish, short, in this format:
