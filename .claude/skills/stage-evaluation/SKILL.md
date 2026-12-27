@@ -62,16 +62,17 @@ questions:
 ### 2. Tools of the round and trial
 
 - `scripts/prebuild.py` adds to the agent only the questions of the set named in `round`. The agent never holds a final question before the final test.
-- `evaluation/score.py` reads a finished run through the CLI, runs the answer keys, compares the numbers and writes the draft of the results file. It compares the table the reader sees, not the best query of the answer.
-- Both scripts run on Juani's computer: ask him before you write them, and run the `security-auditor` after the pull request.
+- `evaluation/score.py ask` asks each question of the round once, in a new conversation in Chat mode, and saves the answers in a folder outside the repository. It stops when the agent in Databricks is not the one of the last commit.
+- `evaluation/score.py score` runs the answer keys, compares the numbers and writes the results file: first a draft, to read the texts, and then the final one, with the reading. It compares the table the reader sees, not the best query of the answer.
+- Both scripts run on Juani's computer: ask him before you change them, and run the `security-auditor` after the pull request.
 - A round starts from the CLI. Create `resources/benchmark.job.yml` only if stage 3 needs a job to start it.
-- Trial: a few questions the agent has already seen, taken from `tests/reconciliation/results.md`. They live in `evaluation/trial.yaml`, in the same format, and `prebuild.py` reads that file when `round` is `trial`. They never count for a score. The trial settles what the documentation does not prove:
-  1. a run starts in Chat mode (`execution_mode`), and the answer of the API confirms it;
-  2. the judge accepts the extra columns that the note accepts;
-  3. the judge finds a wrong sentence next to a right table;
-  4. the judge rates a refusal, with a note and no SQL;
-  5. the result holds the text of the answer and not only the table.
-- When the judge fails at one of these, the project manager reads every answer for it, and the results file says so. The trial has no results file: what it showed goes into the pull request and into the first results file.
+- `evaluation/trial.yaml` holds questions the agent has already seen, taken from `tests/reconciliation/results.md`, in the same format. `prebuild.py` and `score.py` read that file when `round` is `trial`. Use it to try a change in the tools. It never counts for a score.
+- What the trial of December 2026 showed about the benchmark of Databricks:
+  1. It runs in Chat mode only when it starts with `databricks api post /api/2.0/genie/spaces/<space>/eval-runs` and `{"execution_mode": "GENIE_EVAL_EXECUTION_MODE_CHAT"}`. The command `genie-create-eval-run` of the CLI 1.30.0 does not know that field and only warns. No answer of the API says in which mode it ran.
+  2. In Chat mode the result has the query and its table, or a text when there is no query. Never both.
+  3. The judge did not see a missing sentence that the note asked for, in two runs of two. It found a wrong number, and it accepted the extra columns that the note accepts.
+  4. A question with a note and no answer key comes back as "needs review", also when the agent invents a number.
+- For these reasons the score comes from the conversations, and the benchmark is a second opinion (decision 0023, rule 4).
 
 ### 3 to 5. The rounds
 
@@ -83,8 +84,10 @@ Before each round:
 
 After each round:
 
-- Read every answer in full: the number, the sentences and the notice. A wrong sentence makes the answer wrong.
-- Compare three things for each answer: the number against the key, the verdict of the judge, and your own reading. When they do not agree, write both verdicts, the final one and why. In doubt, it is wrong.
+- Write the draft with `score.py score` and read every answer in full: the number, the sentences and the notice. A wrong sentence makes the answer wrong.
+- Give the same draft to the `verifier`, before you show it your verdicts, with "What counts as correct" of decision 0023, and ask for one verdict per text. When you do not agree, the text is wrong, and the results file says why.
+- Run the benchmark of Databricks once in Chat mode, on the same version, for the column of the judge.
+- When the verdict of the script on a number is wrong, for example with the same months in columns and not in rows, the reading can change it, with the reason. When the judge says something else, write both verdicts and why. In doubt, it is wrong.
 - Every run on the tuning or the final set gets its results file, also one that stops. Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
 - Save the results the same day. Databricks shows the tables of a run for one week only.
 - Never correct a verdict in the interface, and never use its buttons to change a question or a key. What changes, changes in the repository.
@@ -100,7 +103,7 @@ Final test (step 5):
 
 - The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test.
 - Set `round: final`, deploy and run the 20 questions once, in Chat mode. A bad score is never a reason to run it again.
-- Then run the same 20 questions once in Agent mode, for information only. Its score never counts for the gate.
+- Then run the same 20 questions once in Agent mode with the benchmark of Databricks, for information only. In that mode its result is the text of the answer (documentation, December 2026). Its score never counts for the gate.
 - Set `round: tuning` again and deploy.
 - If a target is not met, follow "If the final test fails" in decision 0023. Tell Juani the score first, and the reasons after.
 

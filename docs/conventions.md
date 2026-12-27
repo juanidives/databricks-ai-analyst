@@ -62,8 +62,8 @@ databricks-ai-analyst/               public repository
 ├── build/                           Genie JSON assembled by prebuild; out of Git
 ├── evaluation/
 │   ├── questions.yaml               questions, phrasings, set and SQL answer key
-│   ├── trial.yaml                   questions to try the benchmark, never scored
-│   ├── score.py                     compares a run with the answer keys
+│   ├── trial.yaml                   questions to try the tools, never scored
+│   ├── score.py                     asks the questions, compares the answers with the keys
 │   └── results/                     score of each round
 ├── tests/
 │   ├── access/                      what each role sees

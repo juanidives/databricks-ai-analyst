@@ -4,7 +4,8 @@
 
 Answers the five open questions of G2. Replaces decision 0012, the part of decision 0008 about judges, and what decisions 0018, 0020 and 0022 say about extra columns.
 
-- Decided by Juani, December 2026, before any benchmark round: the five rules below, and the target of 100% for direct KPIs.
+- Decided by Juani, December 2026, before any benchmark round: the five rules, and the target of 100% for direct KPIs.
+- Rule 4 changed in December 2026, after a trial and before any round. It gave the reading of the text to the AI judge of the Databricks benchmark, and in the trial the judge did not see a missing sentence. The new rule 4 is a draft of the project manager, approved when Juani merges.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the other three targets (two come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
 
 ## Context
@@ -24,7 +25,7 @@ The first plan had 40 questions, with 25% held back for the final test (decision
 1. The targets are measured on a final test of 20 questions. The set grows from 40 to 50 questions and includes unofficial calculations.
 2. The two phrasings of a question always stay in the same set, tuning or final.
 3. The targets are fixed before the first benchmark round. After that, they change only with a new decision record.
-4. The number is compared with the SQL answer key that Juani approved. The AI judge of the benchmark reads the text. The project manager reviews every disagreement between the two.
+4. Each question is asked once, in a new conversation, as the app will do. A script compares the number with the SQL answer key that Juani approved. The project manager reads the text of every answer, and the `verifier` reads it again without seeing that verdict. When the two do not agree, the answer is wrong. The AI judge of the Databricks benchmark gives a second opinion, and it does not change the score.
 5. The app asks Genie in Chat mode, and that is the mode measured. Agent mode is measured once, for information only.
 
 ### Questions and targets
@@ -60,6 +61,7 @@ Juani decides at the gate whether there is another attempt. The questions of a f
 - Other extra columns are accepted because the agent adds some on purpose, such as the two that mark an unofficial calculation (decision 0022). The evaluation note of each question says so to the judge.
 - The app loses the analysis in several steps, which only Agent mode does.
 - In the Databricks interface, a new conversation still starts in Agent mode. The published score says that it is for Chat mode.
-- The project manager tunes the agent and also reviews the disagreements. To keep this honest, the results file shows both verdicts and the reason for the final one, and the `verifier` reads them.
-- The Databricks API can start a benchmark run in Chat mode ([documentation](https://docs.databricks.com/api/genie/v1/genie-create-eval-run), December 2026). Nobody has run one here yet. A short trial, with questions outside the set, comes before the first round.
+- The project manager tunes the agent and also reads its answers. To keep this honest, the `verifier` reads them too, on its own, and the results file shows the text of every answer, so anyone can check the verdict.
+- The benchmark of Databricks cannot give the score. A trial in December 2026 ran 8 questions outside the set twice, once in Chat mode and once in a mode that the API does not report. Each result had the query and its table, or a text when there was no query, and never both. One question was a control: its note asked for a notice that the agent does not give on an official KPI, and said that without it the answer is wrong. The judge rated it as good both times. It did find the wrong number of the other control, and it accepted the extra columns.
+- The judge rates another answer to the same question, because the benchmark asks again on its own. A different verdict can mean that the agent did not answer the same twice.
 - To tune the agent, the `stage-evaluation` skill may also write in `src/genie/`. It never changes a metric view.
