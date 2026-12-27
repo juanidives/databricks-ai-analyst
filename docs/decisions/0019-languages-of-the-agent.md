@@ -19,7 +19,7 @@ Decision 0014 put the agent's questions and answers in English, so that everyone
 
 ## Consequences
 
-- Test questions, suggested questions, the synonyms of the metric views and the answers of the agent quoted in the results are the only text in another language inside the files. A reader without Portuguese follows them through the translation, and each synonym in Portuguese translates the name or an English synonym of the same KPI or dimension.
+- Test questions, suggested questions, the synonyms of the metric views and the answers of the agent quoted in the results are the only text in another language inside the files. A reader without Portuguese follows them through the translation, except for the answers, which are quoted as given. Each synonym in Portuguese translates the name or an English synonym of the same KPI or dimension.
 - The synonyms in Portuguese were approved by Juani in December 2026, after the first round: only in Portuguese, the agent marked two official KPIs as not official.
 - The agent has one list of suggested questions, the same for every reader, so a reader who asks in Spanish or English sees them in Portuguese.
 - The answer key does not change with the language: the same question has the same numbers in the three languages.
