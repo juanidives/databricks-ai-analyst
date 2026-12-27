@@ -51,7 +51,7 @@ Not run yet.
 2. How the 25% is held back. The 40 questions are 24 different ones, 16 of them with two phrasings. If the two phrasings of a question fall in different sets, the final test is no longer unseen.
 3. When the targets are fixed. Decision 0012 reviews them after the first benchmark round. Changing a target after seeing a score can look like moving the goalposts.
 4. Who checks the sentence. The benchmark compares the table of the answer with the answer key, not the text the reader sees first. The table can be right and the sentence wrong: in a list of 100 orders, the agent wrote 59.00 as the lowest revenue, and it was 13.99 ([first questions](../tests/reconciliation/results.md), December 2026).
-5. Which mode is measured. A new conversation in Databricks starts in Agent mode, and every round so far used Chat mode. The Agent mode API answered "Not Found" from the CLI, so no round could use it.
+5. Which mode is measured. A new conversation in Databricks starts in Agent mode, and the built-in benchmark of Databricks measures Chat mode only (official Databricks agent skills, December 2026). The Agent mode API answers from the CLI, so a script of our own can measure that mode. In a first round there, the numbers in the tables were right, some sentences were wrong, and the notice on unofficial calculations was missing in 10 of 21 answers ([the same agent in Agent mode](../tests/reconciliation/results.md#the-same-agent-in-agent-mode), December 2026).
 
 ### Decision
 
