@@ -23,4 +23,4 @@ Decision 0014 put the agent's questions and answers in English, so that everyone
 - The agent has one list of suggested questions, the same for every reader, so a reader who asks in Spanish or English sees them in Portuguese.
 - The answer key does not change with the language: the same question has the same numbers in the three languages.
 - Category names stay in English in the data (decision 0014). How the agent writes them in an answer in Portuguese or Spanish is still open.
-- Open for stage 2: how the languages share the 50 questions of decision 0023. Juani decides it with the question set.
+- The 50 questions of decision 0023 are 25 in Brazilian Portuguese, 21 in English and 4 in Spanish. The final test has 10, 9 and 1 of them. The two phrasings of a question are in different languages, so the same number is asked in two. Approved by Juani with the question set, December 2026.
