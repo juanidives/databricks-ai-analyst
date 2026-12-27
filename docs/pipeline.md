@@ -29,8 +29,8 @@ The estimate assumes 8 to 10 hours per week.
 | Official Databricks agent skills (Claude Code plugin) | All stages | Ready (plugin 0.2.63) |
 | `stage-data` skill | Stage 1 | Ready |
 | `check-kpi` checklist | G1 | Ready |
-| `stage-evaluation` skill | Stage 2 | Build before G2 |
-| `check-evaluation` checklist | G2 | Build before G2 |
+| `stage-evaluation` skill | Stage 2 | Ready |
+| `check-evaluation` checklist | G2 | Ready |
 | `stage-agent` skill | Stage 3 | Build before G3 |
 | `check-release` checklist | G3 | Build before G3 |
 
