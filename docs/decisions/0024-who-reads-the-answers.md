@@ -28,7 +28,7 @@ Rule 4 is now:
 
 > For the score, each question is asked once, in a new conversation in Chat mode. A script compares the number with the SQL answer key that Juani approved. The project manager and the `verifier` read every answer, each without seeing the verdict of the other. An answer is right only when both say that it is right. The AI judge of the Databricks benchmark gives a second opinion, and it does not change the score.
 
-- The verdict of the script on a number changes only when both readers change it, and both say why.
+- A number that the script called wrong is right only when both readers say so, and both say why. One reader is enough to call a number wrong. An empty reply or a failed query is always wrong.
 - The `verifier` reads each round once. Nobody asks for another reading to get another verdict.
 - A sentence that says wrongly what a KPI counts is a wrong sentence, also next to a right number. Example: "this value covers all orders", about the product revenue, which leaves out canceled and unavailable orders.
 

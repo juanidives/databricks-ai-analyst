@@ -84,12 +84,12 @@ Before each round:
 
 After each round:
 
-- Run the benchmark of Databricks once in Chat mode, on the same version, for the column of the judge.
+- Run the benchmark of Databricks once in Chat mode, on the same version, for the column of the judge. In the final test it runs earlier (step 5).
 - Write the draft with `score.py score`. The draft and the two readings stay in the scratchpad. Read every answer in full, against its note: the number, the sentences and the notice. A wrong sentence makes the answer wrong. Write your reading in a file, in the format of `score.py`. It does not change after the `verifier` answers.
 - Give the same draft to a new `verifier`, with the stage `reading`. It never sees your verdicts, and it reads a round only once. Save its answer as it came.
 - Run `score.py score` again with `--readings` and `--benchmark`, now with `--out` in `evaluation/results/`. An answer is right only when both readings say so.
 - The script can be wrong about a number, for example when the agent puts the months in columns and not in rows. Its verdict changes only when both readers change it, with the reason. When the readers, the script or the judge do not agree, explain it in the results file.
-- Every run on the tuning or the final set gets its results file, also one that stops. Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
+- Every run on the tuning or the final set gets its results file, also one that stops (`score.py score --stopped`). Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
 - Save the results the same day. The answers are in a temporary folder, and Databricks shows the tables of a benchmark run for one week only.
 - Never correct a verdict in the interface, and never use its buttons to change a question or a key. What changes, changes in the repository.
 
