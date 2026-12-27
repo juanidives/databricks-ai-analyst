@@ -7,11 +7,13 @@
   <img src="https://img.shields.io/badge/Databricks-Free_Edition-051221?style=flat&logo=databricks&logoColor=FF3621" alt="Databricks Free Edition"/>
   <img src="https://img.shields.io/badge/Genie-AI_agent-051221?style=flat" alt="Genie AI agent"/>
   <img src="https://img.shields.io/badge/KPIs-10_checked-051221?style=flat" alt="10 KPIs checked"/>
+  <a href="#-how-often-it-is-right"><img src="https://img.shields.io/badge/Final_test-15_of_20-051221?style=flat" alt="Final test: 15 of 20"/></a>
   <img src="https://img.shields.io/badge/Claude_Code-agents_%26_skills-051221?style=flat&logo=anthropic" alt="Claude Code agents and skills"/>
 </p>
 
 <p align="center">
   <a href="#-what-is-checked">Checks</a> ·
+  <a href="#-how-often-it-is-right">Score</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-decisions-that-shape-the-numbers">Decisions</a> ·
   <a href="#-how-the-project-is-run">How it is run</a> ·
@@ -48,8 +50,41 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 
 Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access test gives one login each role in turn. A test with a second login comes in stage 3, before any business user gets access.
 
-> [!NOTE]
-> The agent has no accuracy score yet. Stage 2 asks it [50 questions](evaluation/questions.yaml). The ones with a number have an SQL answer key, and the others a note that says what the right answer is. The [targets](docs/decisions/0023-evaluation-rules.md) were set before the first round, and 20 of the questions are kept for a final test. The score will be published here with an explanation of each error.
+---
+
+## 🎯 How often it is right
+
+**15 of 20 answers were right in the final test.** An answer counts as right only when the number and every sentence around it are right.
+
+| Type of question | Example | Right | Target | |
+| --- | --- | --- | --- | --- |
+| One KPI | What was our product revenue in March 2018? | 9 of 10 | 10 of 10 | ❌ Not met |
+| A comparison | Which three categories lost the most revenue from April to May? | 1 of 4 | at least 3 of 4 | ❌ Not met |
+| A calculation that is not an official KPI | How much did we sell per day in April 2018? | 3 of 4 | at least 3 of 4 | ✅ Met |
+| A question the data cannot answer | How many units do we have in stock? | 2 of 2 | 2 of 2 | ✅ Met |
+
+**The number was right in all 18 answers that have one. The 5 errors are in the text around it:**
+
+| The question | What the agent wrote | What is true |
+| --- | --- | --- |
+| Did on-time delivery and the review score move together, month by month? (2 errors, one in each language) | Both went up together until June | In May 2018 on-time delivery fell from 95.50% to 93.44%, and the score went up |
+| Which three categories had the biggest drop in revenue? | Compared them with "the other 42 categories" | The three are among the 42, so the others are 39 |
+| What is the repeat customer rate in Minas Gerais? | They bought more than once "in that state" | The KPI counts purchases in any state |
+| How much did customers pay for products plus freight in each quarter of 2017? | The right numbers, without a warning | It is not an official KPI, so the answer had to say so and show the formula |
+
+**The decision:** I accepted the agent with two of the four targets not met and these limits written down. Before the test, it went through three rounds of adjustments, and new rules in its prompt did not remove all the errors in the text. So in stage 3 the code of the app will do two things: add the warning when a number is not an official KPI, and check the sentences about trends against the table. That covers three of the five errors. The other two, the count of categories and the meaning of repeat customers, have no fix planned yet. Then 20 new questions will measure the agent again.
+
+**Other limits of the same version,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md): it can leave columns out of a ranking, miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
+
+**How to read this score**
+
+- The [targets](docs/decisions/0023-evaluation-rules.md) were set before the first round and did not change after it.
+- The agent had never seen the 20 questions. They are 11 different ones, 9 of them asked in two ways, so this is a small test.
+- The AI that adjusts the agent wrote the questions and saw them again before the second of the three rounds. No change was taken from them.
+- [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test one step of the reading was out of order, and the [results file](evaluation/results/2026-12-27-r04.md) says what it means for the score.
+- The agent does not always answer in the same way. Asked again by the benchmark of Databricks, 16 of the 18 numbers were right.
+
+Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026. For information only, the same test in Agent mode, where the agent writes longer reports, had [12 of 20](evaluation/results/2026-12-27-r05.md).
 
 ---
 
@@ -66,7 +101,7 @@ It answers in the language of the question. The first questions were asked in Po
 | What can I do to improve sales in Rio de Janeiro? | Compares the state with all the data and points to the KPI to look at next. Prices and campaigns stay out: the data says nothing about them |
 | How much will we sell in December 2018? | Says that the data cannot answer |
 
-Examples from the [first questions](tests/reconciliation/results.md), December 2026, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae), and the one with freight, asked on [`34a09df`](https://github.com/juanidives/databricks-ai-analyst/commit/34a09df). The same file lists what still fails.
+Examples from the [first questions](tests/reconciliation/results.md), December 2026, version [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), except the one about the worst seller, asked on [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae), and the one with freight, asked on [`34a09df`](https://github.com/juanidives/databricks-ai-analyst/commit/34a09df). The same file lists what failed in those questions.
 
 ---
 
@@ -127,8 +162,8 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | Stage | Delivers | Gate | Status |
 | --- | --- | --- | --- |
 | 1. Data and KPIs | Pipeline, KPIs, access rules and the first version of the agent | G1: every KPI matches a manual query | Built |
-| 2. Evaluation | Questions with an answer key, and a published score | G2: the agent meets its accuracy targets | Next |
-| 3. Agent and app | Chat app, automated deployment and demo video | G3: release | Planned |
+| 2. Evaluation | Questions with an answer key, and a published score | G2: I decide with the score of the final test, against targets set before it | Built. Accepted with two of the four targets not met |
+| 3. Agent and app | Chat app, automated deployment and demo video | G3: release | Next |
 
 Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 
@@ -177,7 +212,7 @@ databricks-ai-analyst/
 │   ├── access/           who sees which customer state
 │   └── genie/            instructions and SQL examples of the agent
 ├── tests/                KPIs against manual SQL, tables against files, access by role
-├── evaluation/           the questions of the evaluation, with their answer keys
+├── evaluation/           the questions, their answer keys and the results of each round
 ├── docs/                 decisions, gates, risks and conventions
 ├── .claude/              agents, skills and permissions
 └── data/README.md        how to download Olist
@@ -201,7 +236,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
    databricks bundle run access_checks -t dev --profile <profile>    # what each role sees
    ```
 
-4. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question.
+4. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
 
 These steps built `dev` one by one. A rebuild on an empty workspace will be tested before the release, in stage 3.
 
