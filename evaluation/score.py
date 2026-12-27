@@ -37,17 +37,18 @@ UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 READERS = ("project manager", "verifier")
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
-# An answer key only reads, and only from Databricks. A second statement, a word that writes or a function that reaches
-# outside stops the script before the key is sent.
-FORBIDDEN = re.compile(r";|\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXECUTE|SET|USE"
-                       r"|http_request|ai_\w+|vector_search|remote_query|read_files|(try_|list_)?secrets?|(try_)?reflect|java_method)\b", re.I)
-LONG_NUMBER = re.compile(r"(?<!\d)(?<!\d[.,])\d{11,}(?![\d.,]*\d)")
+# An answer key only reads: one statement, no word that writes, and no function outside this list. The last four are not
+# functions, but they also come before a parenthesis.
+WRITES = re.compile(r"[;`]|--|/\*|\b(INSERT|UPDATE|DELETE|MERGE|DROP|ALTER|CREATE|REPLACE|TRUNCATE|GRANT|REVOKE|COPY|CALL|EXECUTE|SET|USE)\b", re.I)
+FUNCTIONS = {"cast", "coalesce", "count", "date_trunc", "measure", "round", "sum", "try_divide", "as", "filter", "in", "over"}
+# No amount has eleven digits before the decimals, so it is an ID.
+LONG_NUMBER = re.compile(r"(?<!\d)(?<!\d[.,])\d{11,}([.,]\d+)*")
 # What never reaches the results file, in this order: a code can hold a long number, and an ID with hyphens can hold a code.
 HIDDEN = (
-    (re.compile(r"https?://\S+|\S*databricks\w*\.(com|net)\S*", re.I), "[address]"),
-    (re.compile(r"\S+@\S+\.\S+"), "[e-mail]"),
-    (re.compile(r"(dapi|dose)[0-9a-f]{8,}\S*|\beyJ[\w-]{10,}\S*"), "[token]"),
-    (re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", re.I), "[code]"),
+    (re.compile(r"https?://\S+|(?<!\S)\S*databricks\w*\.(com|net)\S*|\b(dbc|adb)-[0-9a-f]{8,}[\w.-]*", re.I), "[address]"),
+    (re.compile(r"(?<!\S)\S+(@|%40)\S+\.\S+"), "[e-mail]"),
+    (re.compile(r"(dapi|dose)[0-9a-f]{8,}\S*|\beyJ[\w-]{10,}\S*", re.I), "[token]"),
+    (re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32}", re.I), "[code]"),
     # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
     (re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}[`*_]*(\.{3}|…)[0-9a-f]*|[0-9a-f]{6,}(?![0-9a-z]))"
                 r"|(?<![0-9a-z])[0-9a-f]{8,}(\.{3}|…)", re.I), "[code]"),
@@ -201,14 +202,19 @@ def rows_of(statement):
     return names, result.get("data_array") or []
 
 
+def only_reads(sql):
+    called = {name.lower() for name in re.findall(r"(\w+)\s*\(", sql)}
+    return re.match(r"\s*(SELECT|WITH)\b", sql, re.I) and not WRITES.search(sql) and called <= FUNCTIONS
+
+
 def run_key(question):
     if "answer_sql" not in question:
         return None
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
     schema = f"{bundle['variables']['catalog']['default']}.{bundle['targets']['dev']['variables']['semantic_schema']}"
     sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
-    if not re.match(r"\s*(SELECT|WITH)\b", sql, re.I) or FORBIDDEN.search(sql):
-        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, changes nothing and calls nothing outside.")
+    if not only_reads(sql):
+        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
@@ -329,8 +335,8 @@ def notice_in(text):
 
 
 def cell(value):
-    if number(value) is not None and len(value) < 32 and not LONG_NUMBER.fullmatch(value):
-        return value
+    if number(value) is not None and len(value) < 32:
+        return LONG_NUMBER.sub("[code]", value)
     return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ").replace("<", "&lt;")
 
 
