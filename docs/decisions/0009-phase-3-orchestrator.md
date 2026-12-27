@@ -14,13 +14,13 @@ Business users need a place to ask. There were three options:
 | --- | --- | --- |
 | Genie, in Databricks | It has conversation, charts and history, with the same KPIs and the same filter by state. Nothing to build or maintain | A wrong sentence can reach the reader |
 | An app of our own | Its code can stop some wrong sentences | It covers 3 of the 5 known errors (decision 0026), and its first version has no conversation, charts or history |
-| An orchestrator: a second model in front of Genie | It can choose between sources, join answers and take actions | This project has one source and no actions. In a test of five questions, with one model, it corrected none of the three wrong answers |
+| An orchestrator: a second model in front of Genie | It can choose between sources, join answers and take actions | This project has one source and no actions. In a test of five questions, a second model told to answer with what Genie says passed on the three wrong answers |
 
 What the [test app](../../tests/agent-bricks/results.md) showed, with the Agent Bricks CLI (version 0.14.0, December 2026):
 
 - It can be deployed on Free Edition, and the identity of the reader reaches Genie: a manager of one state saw one state.
 - Genie already understands the question, writes the query and writes the answer. In the other two of the five questions, the second model left out the note about the states or the period of the number. This was one model (`gpt-oss-120b`) and one AI reader, so it is not a score.
-- To use the identity of the reader, Agent Bricks creates a database that keeps every question and answer. The answer given to a manager was read again with another role of the same login, without the filter by state.
+- To use the identity of the reader, Agent Bricks creates a database that keeps every question and answer. An answer is kept as it was written: the one given to a manager was read again with another role of the same login, and it had not changed. Nobody tried it with a manager who reads the answer of someone with more states.
 
 ## Decision
 

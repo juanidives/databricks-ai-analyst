@@ -16,21 +16,21 @@ What a test app showed before decision [0009](../../docs/decisions/0009-phase-3-
 | Does the identity of the reader reach Genie? | Yes. With the role of manager of RJ, the app showed one state, with R$ 1,811,623.42 of product revenue. With the technical role it showed 27 states, with R$ 13,494,400.74. Both match the [access results](../access/results.md) |
 | Does the app itself have access? | No. A question with the identity of the app was refused |
 | Does the code get the query and the table? | Yes, with the text |
-| What does it keep? | Every question and answer, in a database that Agent Bricks creates when the app uses the identity of the reader. The answer given to the manager of RJ was read again with the technical role, by the same login. Nobody tried it with the login of another person |
+| What does it keep? | Every question and answer, in a database that Agent Bricks creates when the app uses the identity of the reader. The answer given to the manager of RJ was read again, as it was, with the technical role, by the same login. Nobody tried it with the login of another person, or with a manager who reads an answer about more states |
 
 ## Genie alone and with a second model
 
-Five questions of the tuning set, asked once from a local copy of the app. The second model received the same answer of Genie that is compared here.
+Five questions of the tuning set, asked once from a local copy of the app, with the technical role, which sees all the states. The second model received the same answer of Genie that is compared here.
 
 | Question | Genie | The second model |
 | --- | --- | --- |
 | Q016a | Wrong. In May 2018 on-time delivery fell and the score rose, so they did not move together in every month | Repeats the error, adds "Sim" (yes), and shows the table that denies it |
 | Q020a | Wrong. Products plus freight is not an official KPI, and the notice and the formula are missing | Does not add the notice |
 | Q010b | Right | Leaves out the period of the number |
-| Q015b | Wrong, table included. Categories without sales in May got no change in revenue and came first. The right ones are baby, home_appliances and auto | Repeats the three wrong categories |
+| Q015b | Wrong, table included. The query gave an empty change to the categories without sales in May, and put them first. By the answer key, the right ones are baby, home_appliances and auto | Repeats the three wrong categories |
 | Q006a | Right | Leaves out the note that the number covers only the states the reader can see |
 
-Genie had three wrong answers of five, and the second model corrected none. In the other two it left something out.
+Genie had three wrong answers of five, and the second model passed them on, as its instructions asked. In the other two it left something out. A model told to check the answer was not tried.
 
 With the Genie tool that comes with Agent Bricks, this model also invented conversation numbers in each of three tries, and in one of them it answered that it could not reach the data. The five answers above use a simpler tool, which takes only the question.
 
@@ -103,6 +103,14 @@ Genie:
 > - **fashion_sport** (R$89.90 in April, R$0.00 in May)
 > - **home_comfort_2** (R$12.90 in April, R$0.00 in May)
 > All three categories saw their product revenue fall to zero in May 2018.
+
+The table of Genie, with the empty change:
+
+| category | revenue_april | revenue_may | revenue_change | rank |
+| --- | --- | --- | --- | --- |
+| fashio_female_clothing | 174.95 | 0.00 | | 1 |
+| fashion_sport | 89.90 | 0.00 | | 1 |
+| home_comfort_2 | 12.90 | 0.00 | | 1 |
 
 The second model:
 
