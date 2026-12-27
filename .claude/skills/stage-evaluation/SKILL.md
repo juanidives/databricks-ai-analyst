@@ -12,7 +12,7 @@ Writes only in `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.ym
 ## Before you start
 
 - Load `databricks-core` and `databricks-genie-agents`. They hold the technical know-how; this file holds the order and the rules.
-- Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and it runs in both.
+- Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and the documentation lists both. Then try it: the API refused Agent mode in December 2026.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
 - Read decisions 0008, 0016 to 0020 and 0022 to 0025, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
 - The free use of Genie Agents ends at the end of January 2027 (risk R9). Every round runs before that date, with the login of a person.
@@ -33,7 +33,7 @@ Each step is one branch and one pull request. A step waits for the merge of the 
 
 ### 1. Question set and answer keys
 
-`evaluation/questions.yaml` is the only home of the 50 questions:
+`evaluation/questions.yaml` is the only home of the questions, 50 in the first attempt:
 
 ```yaml
 round: tuning              # the set that prebuild.py puts in the agent: trial, tuning or final
@@ -49,7 +49,7 @@ questions:
     note: "What the answer must say, and which extra columns are acceptable."
 ```
 
-- Count the questions by type and set against the table of decision 0023. The questions of a finished final test count as tuning, and the next test needs 20 new ones (decision 0026). The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
+- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning, and the next test needs 20 new ones: 70 in all, 50 of them for tuning (decision 0026). The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
 - Write all 50 questions before any tuning, with the final ones. Spread them over the KPIs, the periods and the dimensions, in the words of a commercial manager.
 - Never use a question, or the same calculation with the same filter, that is already in `space.yml`, in `sql_examples/` or in `tests/reconciliation/results.md`. The agent has seen it or was fixed with it.
 - Out of scope: cover different reasons, such as a forecast, a cost, a split a KPI does not have, and a period outside the data.

@@ -50,7 +50,7 @@ December 2026, checklist `check-evaluation`, 34 items. First review: FAIL, with 
 - Blocker, closed: the questions of the failed final test had not moved to the tuning set (decision 0026).
 - README, fixed before its merge: one error described wrongly, limits of the last tuning round left out, and tuning scores without a link.
 - Departure from decision 0024: in the final test, the reading of the `verifier` arrived before the project manager had saved its own. The `verifier` alone gives 15 of 20, so the score cannot be too low because of it, and it could be too high.
-- Limit: 11 different questions, written by the AI that tunes the agent, are a small test.
+- Limit: 11 different questions are a small test. The AI that tunes the agent wrote them and saw them again before the second tuning round. No change was taken from them.
 
 ### Open questions
 
@@ -88,7 +88,7 @@ Not run yet.
 
 1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven?
 2. Rebuild from zero. `dev` was built little by little. Nobody has run the steps of the README on an empty workspace, where the Genie Agent would be deployed before its metric views exist.
-3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin.
+3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin. How is each one checked?
 
 ### Decision
 
