@@ -110,7 +110,7 @@ Final test (step 5):
 
 - date, commit, mode, value of `round`, login role, how the run was started and how it ended, with the questions that were asked again;
 - the commit and the result of the last `access_checks`;
-- correct answers by type, with the count and the target (`9 of 10`, 90%, met);
+- correct answers by type, with the count and the target (`10 of 10`, 100%, met);
 - one line per question: ID, language, number (right or wrong), text (right or wrong), judge, final verdict;
 - the answers, one block per question: every value compared, of the agent and of the key, the text of the agent, and whether the notice opens it. The `verifier` cannot open Databricks, so this is its evidence;
 - every error explained in business words, and every disagreement with its reason;
