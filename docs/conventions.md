@@ -68,6 +68,7 @@ databricks-ai-analyst/               public repository
 │   └── results/                     score of each round
 ├── tests/
 │   ├── access/                      what each role sees
+│   ├── agent-bricks/                what the test app of decision 0009 showed
 │   └── reconciliation/              gold against CSV, KPI against manual SQL
 ├── scripts/
 │   ├── prebuild.py                  assembles the Genie JSON with the round's questions

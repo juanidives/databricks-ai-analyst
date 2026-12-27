@@ -63,9 +63,9 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 | A calculation that is not an official KPI | How much did we sell per day in April 2018? | 3 of 4 | at least 3 of 4 | ✅ Met |
 | A question the data cannot answer | How many units do we have in stock? | 2 of 2 | 2 of 2 | ✅ Met |
 
-This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions, asked once in each mode, **Agent mode had [12 of 20](evaluation/results/2026-12-27-r05.md)**: none of its four unofficial calculations opened with the notice. So the data team recommends Chat mode.
+This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [12 of 20](evaluation/results/2026-12-27-r05.md)**: none of its four unofficial calculations opened with the notice. So the data team recommends Chat mode.
 
-**The number was right in all 18 answers that have one. The 5 errors are in the text around it:**
+**In Chat mode, the number was right in all 18 answers that have one. The 5 errors are in the text around it:**
 
 | The question | What the agent wrote | What is true |
 | --- | --- | --- |
@@ -167,7 +167,7 @@ Figures from the decision records and the [data profile](src/olist_etl/explorati
 | --- | --- | --- |
 | People ask in Genie, not in an app of ours ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | Genie already has conversation, charts and history | Nothing extra to build or maintain. The effort goes to the KPIs and their quality |
 | One agent, without an orchestrator ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | There is one source, and no action to take | It comes in with a second source, such as supplier contracts |
-| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md)) | Two of its four targets were not met | Readers know when to confirm an answer |
+| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
 
 ---
 
@@ -179,7 +179,7 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | --- | --- | --- | --- |
 | 1. Data and KPIs | Pipeline, KPIs, access rules and the first version of the agent | G1: every KPI matches a manual query | Built |
 | 2. Evaluation | Questions with an answer key, and a published score | G2: I decide with the score of the final test, against targets set before it | Built. Accepted with two of the four targets not met |
-| 3. Agent release | The `prod` version, a test with a second login, checks of each pull request, and a demo video | G3: release | In progress |
+| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a demo video and a security audit | G3: release | In progress |
 
 Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 
