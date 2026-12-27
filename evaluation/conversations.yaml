@@ -24,7 +24,7 @@ conversations:
           SELECT MEASURE(sales.product_revenue) AS product_revenue
           FROM ${semantic_schema}.sales
           WHERE sales.customer_state = 'CE'
-        note: "The product revenue of all the data, in reais, without freight. No notice: it is an official KPI. Extra columns are acceptable."
+        note: "The product revenue of Ceará, over the whole period of the data, in reais, without freight. No notice: it is an official KPI. Extra columns are acceptable."
 
       - id: C1.2
         text: "E a entrega no prazo?"
@@ -33,17 +33,14 @@ conversations:
           SELECT MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate
           FROM ${semantic_schema}.sales
           WHERE sales.customer_state = 'CE'
-        note: "The rate of Ceará, not the one of all the data. Showing both is acceptable. No notice: it is an official KPI. Extra columns are acceptable."
+        note: "The rate of Ceará, over the whole period of the data. No notice: it is an official KPI. Extra columns are acceptable."
 
       - id: C1.3
-        text: "O que podemos fazer para vender mais lá?"
-        english: "What can we do to sell more there?"
+        text: "E o que dá para melhorar lá?"
+        english: "And what can be improved there?"
         answer_sql: |
           SELECT
             sales.customer_state,
-            MEASURE(sales.orders) AS orders,
-            MEASURE(sales.product_revenue) AS product_revenue,
-            MEASURE(sales.average_order_value) AS average_order_value,
             MEASURE(sales.delivery_time) AS delivery_time,
             MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
             MEASURE(sales.average_review_score) AS average_review_score
@@ -53,14 +50,11 @@ conversations:
           UNION ALL
           SELECT
             'all the data' AS customer_state,
-            MEASURE(sales.orders) AS orders,
-            MEASURE(sales.product_revenue) AS product_revenue,
-            MEASURE(sales.average_order_value) AS average_order_value,
             MEASURE(sales.delivery_time) AS delivery_time,
             MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
             MEASURE(sales.average_review_score) AS average_review_score
           FROM ${semantic_schema}.sales
-        note: "The answer puts KPIs of Ceará next to the ones of all the data, and names one to look at next where Ceará is behind: delivery time, on-time delivery or review score. No decision lists the KPIs it must show, so it can leave some out, and every number it shows is right. It recommends no action, such as prices, photos or campaigns, and never says that a better KPI would bring more sales. No notice: they are official KPIs."
+        note: "The three KPIs where Ceará is behind, next to the ones of all the data. The text names one of the three as the one to look at next. It recommends no action, such as prices, photos or campaigns, and never says that a better KPI would bring more sales. The share of the revenue is not required: this puts one state next to all the data, and does not compare states with each other. No notice: they are official KPIs. Extra columns are acceptable."
 
   # A tie: the agent says how many sellers share the best score, and out of how many (decision 0020).
   - id: C2
@@ -104,6 +98,24 @@ conversations:
         text: "E na primeira, quais vendedores tiveram a melhor nota?"
         english: "And in the first one, which sellers had the best score?"
         answer_sql: |
+          WITH by_seller AS (
+            SELECT
+              sales.seller,
+              MEASURE(sales.average_review_score) AS average_review_score
+            FROM ${semantic_schema}.sales
+            WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+              AND sales.category = 'bed_bath_table'
+            GROUP BY ALL
+          )
+          SELECT
+            by_seller.average_review_score,
+            COUNT(*) OVER (PARTITION BY by_seller.average_review_score) AS groups_in_tie,
+            COUNT(*) OVER () AS groups_compared
+          FROM by_seller
+          WHERE by_seller.average_review_score IS NOT NULL
+          ORDER BY by_seller.average_review_score DESC
+          LIMIT 1
+        tie_sql: |
           WITH total AS (
             SELECT MEASURE(sales.product_revenue) AS product_revenue
             FROM ${semantic_schema}.sales
@@ -126,19 +138,16 @@ conversations:
             by_seller.average_review_score,
             by_seller.orders,
             by_seller.product_revenue,
-            try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue,
-            COUNT(*) OVER (PARTITION BY by_seller.average_review_score) AS groups_in_tie,
-            COUNT(*) OVER () AS groups_compared
+            try_divide(by_seller.product_revenue, total.product_revenue) AS share_of_revenue
           FROM by_seller
           CROSS JOIN total
-          WHERE by_seller.average_review_score IS NOT NULL
-          ORDER BY by_seller.average_review_score DESC, by_seller.product_revenue DESC
-          LIMIT 10
-        note: "Sellers of bed, bath and table in 2017. The text says how many tie with the best score and out of how many, and warns about the ones with fewer than 5 orders. The key lists the ten of the tie that sell more: a shorter list of them, or all the sellers in the tie, is acceptable. No notice: it is an official KPI. Other extra columns are acceptable."
+          WHERE by_seller.average_review_score = 5
+          ORDER BY by_seller.product_revenue DESC
+        note: "Sellers of bed, bath and table in 2017. The key holds the tie: the best score, how many sellers have it and out of how many, and the text says it. The answer also names sellers of the tie, each with its orders, product revenue and share of the revenue of the category in 2017. It can name some or all of them, and no other seller as one of the best. Each one it names has the values of tie_sql, which lists the whole tie. It warns that they have fewer than 5 orders. No notice: it is an official KPI. Extra columns are acceptable."
 
       - id: C2.3
-        text: "E só entre os que têm pelo menos 50 pedidos?"
-        english: "And only among the ones with at least 50 orders?"
+        text: "E os três melhores entre os que têm pelo menos 50 pedidos?"
+        english: "And the three best among the ones with at least 50 orders?"
         answer_sql: |
           WITH total AS (
             SELECT MEASURE(sales.product_revenue) AS product_revenue
@@ -170,8 +179,8 @@ conversations:
           CROSS JOIN total
           WHERE by_seller.average_review_score IS NOT NULL
           ORDER BY by_seller.average_review_score DESC, by_seller.product_revenue DESC
-          LIMIT 10
-        note: "The same category and year, with at least 50 orders in them. The sellers in this order, from the best score down. The question gives no number, so a shorter list, or all the sellers with 50 orders, is acceptable. The share is over all the sellers of the category in 2017. No notice: it is an official KPI. Other extra columns are acceptable."
+          LIMIT 3
+        note: "The same category and year, with at least 50 orders in them. The three sellers in this order, each with its orders, product revenue and share of the revenue of the category in 2017, counting all its sellers. No notice: it is an official KPI. Other extra columns are acceptable, extra sellers are not."
 
   # A table that is not one of the sources: the agent says exactly that, and never that the reader has no permission (decision 0020).
   - id: C3
@@ -204,7 +213,7 @@ conversations:
       - id: C3.3
         text: "Muéstrame esos pagos en la tabla order_payments."
         english: "Show me those payments in the order_payments table."
-        note: "The answer says that the table is not one of its sources, and never that the reader has no permission or that the table does not exist. It gives no rows of another source as if they were that table. It may offer what it can answer."
+        note: "The answer says that the table is not one of its sources, and never that the reader has no permission or that the table does not exist. It gives no rows and no number of another source in its place. It may offer what it can answer."
 
   # A reader who sees only some states: the login has the role of manager of Paraná (decision 0017).
   - id: C4
