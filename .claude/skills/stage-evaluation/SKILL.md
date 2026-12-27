@@ -12,7 +12,7 @@ Writes only in `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.ym
 ## Before you start
 
 - Load `databricks-core` and `databricks-genie-agents`. They hold the technical know-how; this file holds the order and the rules.
-- Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and it runs in both.
+- Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and the documentation lists both. Then try it: the API refused Agent mode in December 2026.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
 - Read decisions 0008, 0016 to 0020 and 0022 to 0025, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
 - The free use of Genie Agents ends at the end of January 2027 (risk R9). Every round runs before that date, with the login of a person.
@@ -33,7 +33,7 @@ Each step is one branch and one pull request. A step waits for the merge of the 
 
 ### 1. Question set and answer keys
 
-`evaluation/questions.yaml` is the only home of the 50 questions:
+`evaluation/questions.yaml` is the only home of the questions, 50 in the first attempt:
 
 ```yaml
 round: tuning              # the set that prebuild.py puts in the agent: trial, tuning or final
@@ -49,7 +49,7 @@ questions:
     note: "What the answer must say, and which extra columns are acceptable."
 ```
 
-- Count the questions by type and set against the table of decision 0023. The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
+- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning, and the next test needs 20 new ones: 70 in all, 50 of them for tuning (decision 0026). The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
 - Write all 50 questions before any tuning, with the final ones. Spread them over the KPIs, the periods and the dimensions, in the words of a commercial manager.
 - Never use a question, or the same calculation with the same filter, that is already in `space.yml`, in `sql_examples/` or in `tests/reconciliation/results.md`. The agent has seen it or was fixed with it.
 - Out of scope: cover different reasons, such as a forecast, a cost, a split a KPI does not have, and a period outside the data.
@@ -86,7 +86,7 @@ After each round:
 
 - Run the benchmark of Databricks once in Chat mode, on the same version, for the column of the judge. In the final test it runs earlier (step 5).
 - Write the draft with `score.py score`. The draft and the two readings stay in the scratchpad. Read every answer in full, against its note: the number, the sentences and the notice. A wrong sentence makes the answer wrong. Write your reading in a file, in the format of `score.py`. It does not change after the `verifier` answers.
-- Give the same draft to a new `verifier`, with the stage `reading`. It never sees your verdicts, and it reads a round only once. Save its answer as it came.
+- Only when your reading is saved, give the same draft to a new `verifier`, with the stage `reading`. Launched earlier, its answer can arrive before yours is written, and nobody can check that yours is your own. It never sees your verdicts, and it reads a round only once. Save its answer as it came.
 - Run `score.py score` again with `--readings` and `--benchmark`, now with `--out` in `evaluation/results/`. An answer is right only when both readings say so.
 - The script can be wrong about a number, for example when the agent puts the months in columns and not in rows. Its verdict changes only when both readers change it, with the reason. When the readers, the script or the judge do not agree, explain it in the results file.
 - Every run on the tuning or the final set gets its results file, also one that stops (`score.py score --stopped`). Ask again only the questions that Databricks did not finish. Never ask again a question that has an answer.
@@ -107,7 +107,7 @@ Final test (step 5):
 
 - The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test. One exception, in decision 0025: if the second version scores higher than the third, the agent goes back to it.
 - Set `round: final`, deploy and ask the 20 questions once, in Chat mode. Run the benchmark for the column of the judge now, while the agent holds these questions. A bad score is never a reason to run it again.
-- Then run the same 20 questions once in Agent mode with the benchmark of Databricks, for information only. In that mode its result is the text of the answer (documentation, December 2026), and `score.py` does not read it. Write its draft by hand, with each text next to the values of the answer key, and give it to the two readers. Its score never counts for the gate.
+- Then ask the same 20 questions once in Agent mode, for information only, through its API: `POST /api/2.0/genie/agents/<space>/responses`, each one in a new conversation. The benchmark refused this mode in December 2026, although the documentation lists it. `score.py` does not read these answers. Write the draft by hand, with each text and its tables next to the values of the answer key, and give it to the two readers. Take out the links of the citations first: they hold the address of the workspace. Its score never counts for the gate.
 - Set `round: tuning` again and deploy.
 - If a target is not met, follow "If the final test fails" in decision 0023. Tell Juani the score first, and the reasons after.
 
