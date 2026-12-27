@@ -6,6 +6,7 @@ Answers the five open questions of G2. Replaces decision 0012, the part of decis
 
 - Decided by Juani, December 2026, before any benchmark round: the five rules below, and the target of 100% for direct KPIs.
 - Rule 4 replaced by decision 0024 in December 2026, before any benchmark round.
+- Rule 5 changed by decision 0009 in December 2026, after the final test: there is no app, and the reader chooses the mode. The score stays measured in Chat mode.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the other three targets (two come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
 
 ## Context

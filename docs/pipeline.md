@@ -2,7 +2,7 @@
 
 Where the project stands. The project manager keeps this file current.
 
-- Current stage: 3, Agent and app. Open since December 2026, with Juani's go. Next step: the deploy test of the agent tool (decision 0009).
+- Current stage: 3, Agent release. Open since December 2026, with Juani's go. People ask in Genie, without an app of our own (decision 0009). Next step: the five conversations.
 - Gates: G1 and G2 closed in December 2026. G2 closed with two of the four targets not met (decision 0026).
 - Git guards: Installed (December 2026). Agents work on branches; Juani merges.
 
@@ -12,9 +12,9 @@ Where the project stands. The project manager keeps this file current.
 | --- | --- | --- | --- | --- |
 | 1. Data and KPIs | 1 and 2 | Repository and bundle; bronze to gold pipeline; KPI metric views; Genie Agent configured | G1: KPIs approved | Every KPI matches a manual SQL query |
 | 2. Evaluation | 3 and 4 | 50 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test, or the limits accepted by Juani (decision 0023) |
-| 3. Agent and app | 5 and 6 | Orchestrator agent; chat app; new final test, on the app; `prod` with a second login; automated deployment; README and demo video | G3: release | Score of the app seen by Juani (decision 0026); README and demo ready; security audit with no critical finding |
+| 3. Agent release | 5 and 6 | Five conversations with the agent; `prod` with a second login; checks of each pull request in GitHub; README and demo video | G3: release | Access proven with a second login, or no business user has permission; README and demo ready; security audit with no critical finding |
 
-The estimate assumes 8 to 10 hours per week. The one of stage 3 is older than the new final test, `prod` and the second login (decision 0027): a new one comes after the deploy test.
+The estimate assumes 8 to 10 hours per week. Stage 3 keeps its two weeks: the orchestrator, the app and the automated deployment left the plan, and `prod` with a second login came in (decisions 0009 and 0017).
 
 ## Tools
 
@@ -55,7 +55,7 @@ The tools of a stage are built after the previous gate closes.
 - [x] Profile the data: period, order status, nulls and duplicates; months with few orders at both ends, orders with more than one review, and split payments
 - [x] Check the name of the default catalog: `workspace`
 - [x] Test a simple Genie Agent on one table: done directly with the agent on the ten KPIs (December 2026)
-- [x] Test Agent Bricks CLI on Free Edition: a sample agent, run on a local machine, answers with a model of the account, without memory or sessions (December 2026). The deploy moves to the first step of stage 3, because it creates an app (risk R1, decision 0009)
+- [x] Test Agent Bricks CLI on Free Edition: a sample agent, run on a local machine, answers with a model of the account, without memory or sessions (December 2026). The deploy, the first step of stage 3, works too, and the project does not use it (decision 0009)
 - [x] List the models available on the account: 8 chat models and 3 embedding models (December 2026, risk R3)
 - [x] Decide the KPI rules (decisions 0007 and 0016)
 - [x] Confirm the dataset (decision 0004)
@@ -68,4 +68,7 @@ The tools of a stage are built after the previous gate closes.
 | Sales forecasting with machine learning | Moves the focus from an analytics agent to data science |
 | Real-time data | The dataset is historical and has no live feed |
 | Assistant over documents (Knowledge Assistant) | Not available on Free Edition |
+| Orchestrator, with Agent Bricks | One source and no actions today. It comes in with a second source, such as supplier contracts, or an action, such as opening a claim (decision 0009) |
+| App of our own | Genie already has conversation, charts and history. It comes in when readers need something that Genie does not give (decision 0009) |
+| Automated deployment from GitHub | Free Edition would need a stored credential (G3 question 4). Juani starts each deploy on his computer |
 | Classic dashboard | The agent is the interface of version 1; a dashboard comes in only if time allows |

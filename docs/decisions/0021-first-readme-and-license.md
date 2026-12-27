@@ -8,6 +8,8 @@
 
 Answers G1 questions 3 and 4.
 
+- Changed by decision 0009 in December 2026: the checks of pull requests hold no Databricks credential, and there is no automated deployment.
+
 ## Context
 
 The repository is public and had no README and no license. A visitor saw folders and no explanation, and without a license nobody may reuse the code.

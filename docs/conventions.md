@@ -47,7 +47,7 @@ databricks-ai-analyst/               public repository
 │       ├── project-manager/         status, next step, gates and retrospective
 │       ├── stage-data/              phase 1: pipeline, metric views and Genie
 │       ├── stage-evaluation/        phase 2: questions, benchmarks and score
-│       ├── stage-agent/             phase 3: orchestrator, app and release
+│       ├── stage-agent/             phase 3: prod, README, demo and release
 │       ├── check-kpi/               G1 checklist
 │       ├── check-evaluation/        G2 checklist
 │       └── check-release/           G3 checklist
@@ -63,12 +63,14 @@ databricks-ai-analyst/               public repository
 ├── evaluation/
 │   ├── questions.yaml               questions, phrasings, set and SQL answer key
 │   ├── trial.yaml                   questions to try the tools, never scored
+│   ├── conversations.yaml           five conversations of stage 3, never scored (decision 0009)
+│   ├── mode_usage.sql               how many questions in each mode, naming nobody (decision 0009)
 │   ├── score.py                     asks the questions, compares the answers with the keys
 │   └── results/                     score of each round
 ├── tests/
 │   ├── access/                      what each role sees
+│   ├── agent-bricks/                what the test app of decision 0009 showed
 │   └── reconciliation/              gold against CSV, KPI against manual SQL
-├── agent/                           phase 3: agentbricks init project, own environment
 ├── scripts/
 │   ├── prebuild.py                  assembles the Genie JSON with the round's questions
 │   └── hooks/                       git guards
@@ -80,7 +82,7 @@ databricks-ai-analyst/               public repository
 │   ├── risks.md
 │   └── images/                      README banner and diagram; screenshots without the address bar
 ├── data/README.md                   how to download Olist and upload it to the Volume
-├── .github/workflows/               pr.yml and main.yml
+├── .github/workflows/               checks of each pull request
 └── private/                         private repository, ignored by the public one
     ├── handover/                    handover.md, kept as sent
     └── logs/
@@ -132,7 +134,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- | --- |
 | G1 | Data and KPIs | The KPI rules, after every KPI matches a manual SQL query |
 | G2 | Evaluation | Whether the agent meets the accuracy targets on the final test, and what to do if it does not. The question set and its answer keys are approved earlier, before the first benchmark round |
-| G3 | Agent and app | The README, the demo and whether to publish |
+| G3 | Agent release | The README, the demo and whether to publish |
 
 ## Who writes where
 
@@ -140,8 +142,8 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
-| `stage-agent` skill | `agent/`, `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the new final test, the app as a bundle resource, `prod` and the second login: `evaluation/`, `src/genie/`, `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027) |
-| Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
+| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027) |
+| Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; `tests/agent-bricks/` (decision 0009); until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
 | Juani | Every gate approval, every KPI rule and every approved answer key |

@@ -30,7 +30,7 @@ You are Juani's project manager (skill `project-manager`). At the start of every
 | --- | --- | --- |
 | Data and KPIs | `stage-data` | G1 |
 | Evaluation | `stage-evaluation` | G2 |
-| Agent and app | `stage-agent` | G3 |
+| Agent release | `stage-agent` | G3 |
 
 Each stage skill and its checklist are built before the stage starts; `docs/pipeline.md` shows their status. Load the stage skill before you start a stage. When the stage work is done:
 

@@ -63,7 +63,9 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 | A calculation that is not an official KPI | How much did we sell per day in April 2018? | 3 of 4 | at least 3 of 4 | ✅ Met |
 | A question the data cannot answer | How many units do we have in stock? | 2 of 2 | 2 of 2 | ✅ Met |
 
-**The number was right in all 18 answers that have one. The 5 errors are in the text around it:**
+This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [12 of 20](evaluation/results/2026-12-27-r05.md)**: none of its four unofficial calculations opened with the notice. So the data team recommends Chat mode.
+
+**In Chat mode, the number was right in all 18 answers that have one. The 5 errors are in the text around it:**
 
 | The question | What the agent wrote | What is true |
 | --- | --- | --- |
@@ -72,7 +74,11 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 | What is the repeat customer rate in Minas Gerais? | They bought more than once "in that state" | The KPI counts purchases in any state |
 | How much did customers pay for products plus freight in each quarter of 2017? | The right numbers, without a warning | It is not an official KPI, so the answer had to say so and show the formula |
 
-**The decision:** I accepted the agent with two of the four targets not met and these limits written down. Before the test, it went through three rounds of adjustments, and new rules in its prompt did not remove all the errors in the text. So in stage 3 the code of the app will do two things: add the warning when a number is not an official KPI, and check the sentences about trends against the table. That covers three of the five errors. The other two, the count of categories and the meaning of repeat customers, have no fix planned yet. Then 20 new questions will measure the agent again.
+**The decision:** I accepted the agent with two of the four targets not met and these limits written down. Before the test, it went through three rounds of adjustments, and new rules in its prompt did not remove all the errors in the text. A company does not control how each person uses an answer, so from the first business user on, the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
+
+- **Recommends** the table when the text and the table disagree, and a check with the data team before a comparison supports a decision.
+- **Watches** which mode people use and which questions repeat.
+- **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
 **Other limits of the same version,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md): it can leave columns out of a ranking, miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
 
@@ -84,7 +90,7 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 - [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test one step of the reading was out of order, and the [results file](evaluation/results/2026-12-27-r04.md) says what it means for the score.
 - The agent does not always answer in the same way. Asked again by the benchmark of Databricks, 16 of the 18 numbers were right.
 
-Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026. For information only, the same test in Agent mode, where the agent writes longer reports, had [12 of 20](evaluation/results/2026-12-27-r05.md).
+Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
 
 ---
 
@@ -108,7 +114,7 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 ## 🧩 How it works
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states. The chat app comes in stage 3" width="100%"/>
+  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states" width="100%"/>
 </p>
 
 - **One pipeline** takes the files from an exact copy (bronze) to clean data (silver) and a star schema (gold).
@@ -155,6 +161,16 @@ Figures from the decision records and the [data profile](src/olist_etl/explorati
 
 ---
 
+## 🧱 Decisions that shape the solution
+
+| Decision | Reason | Effect |
+| --- | --- | --- |
+| People ask in Genie, not in an app of ours ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | Genie already has conversation, charts and history | Nothing extra to build or maintain. The effort goes to the KPIs and their quality |
+| One agent, without an orchestrator ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | There is one source, and no action to take | It comes in with a second source, such as supplier contracts |
+| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
+
+---
+
 ## 🤖 How the project is run
 
 The work is done by AI agents in [Claude Code](https://claude.com/claude-code), and I approve every gate by merging a pull request.
@@ -163,7 +179,7 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | --- | --- | --- | --- |
 | 1. Data and KPIs | Pipeline, KPIs, access rules and the first version of the agent | G1: every KPI matches a manual query | Built |
 | 2. Evaluation | Questions with an answer key, and a published score | G2: I decide with the score of the final test, against targets set before it | Built. Accepted with two of the four targets not met |
-| 3. Agent and app | Chat app, automated deployment and demo video | G3: release | Next |
+| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a demo video and a security audit | G3: release | In progress |
 
 Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 

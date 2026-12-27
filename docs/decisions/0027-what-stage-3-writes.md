@@ -4,6 +4,8 @@
 
 Proposed by the project manager, December 2026. Approved when Juani merges. Changes one row of the table "Who writes where" in the conventions. The questions, the targets and the KPI rules stay the same.
 
+Changed by decision 0009 in December 2026: there is no app and no second final test. Of the table below, only the two rows of decision 0017 stay. In their place, stage 3 also writes the five conversations and their results in `evaluation/`. Points 4 and 5 no longer apply. The other points stay.
+
 ## Context
 
 The plan gave stage 3 an agent, a chat app, automated deployment, a README and a demo video. So the conventions let the `stage-agent` skill write only in `agent/`, `.github/workflows/`, `README.md` and `docs/images/`.

@@ -208,7 +208,7 @@ Agent mode writes a report, so it says more than the table shows. In 6 of the 9 
 
 Open, for stage 2:
 
-- **In Agent mode the notice is missing in about half of the unofficial calculations**: 10 of 21 before the new examples, and 14 of 30 after them, with the new questions. An instruction and examples do not guarantee it. What does is code that reads the query and adds the notice, and that belongs in the app of stage 3.
+- **In Agent mode the notice is missing in about half of the unofficial calculations**: 10 of 21 before the new examples, and 14 of 30 after them, with the new questions. An instruction and examples do not guarantee it. What does is code that reads the query and adds the notice, in an app. Decision 0009 leaves that app out.
 - **Agent mode broke two rules of decision 0020**: ask by which KPI, and give no advice beyond the data. Each was asked once in each round, and failed in both. In Chat mode, on earlier commits, the agent followed the first in 6 of 6, and the second with the faults listed below.
 - **Sentences about the rows shown, written as if they were about all of them.** The ten sellers of the list became "ten tied", and the highest revenue in the list became the highest of the 153.
 - **"All the sellers" is not true.** This one is about Chat mode. Asked for the sellers with the worst review score, in English, the agent kept only the ones with the lowest score before counting. It wrote "153 sellers tied out of 153 compared", and for toys that all the sellers have the lowest score. The list is right and the total is wrong. In Portuguese, on `d7da4ae`, it gave the right one, 153 of 3,090. This breaks rule 4 of decision 0020.
