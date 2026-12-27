@@ -42,10 +42,10 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Verdicts
 
-21. **B** For each question, the final verdict follows from the values, the text and the notice in the answers block, by "What counts as correct" in decision 0023. Read every answer.
-22. **B** The `verifier` read every text before it saw the verdict of the project manager, and each text they did not agree on is wrong. When the script or the judge says something else, the file shows both verdicts and the reason.
+21. **B** For each question, the final verdict follows from the values, the text and the notice in the answers block, by "What counts as correct" in decision 0023. Check all the final ones and a sample of the others.
+22. **B** The file shows the verdict of the project manager and the one of the `verifier` for every answer (decision 0024). An answer is right only when both say so, and a number that the script called wrong is right only when both changed it and said why. Every disagreement is explained.
 23. **B** An unofficial calculation whose answer does not open with the notice, or an official KPI with it, is a wrong answer.
-24. The file says that the judge does not change the score, that it rates another answer, and who read the texts.
+24. The file says that the judge does not change the score and that it rates another answer.
 25. The totals by type are the sum of the lines.
 
 ## Score

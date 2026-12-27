@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, December 2026. Handover decision D5. Decision 0023 replaces the part about judges: the project manager and the `verifier` read the text of every answer, and the AI judge of Databricks is a second opinion.
+Decided in planning, December 2026. Handover decision D5. Decision 0024 replaces the part about judges: the project manager and the `verifier` read the text of every answer, and the AI judge of Databricks is a second opinion.
 
 ## Context
 
