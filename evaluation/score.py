@@ -33,6 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 FINISHED = ("COMPLETED", "FAILED", "CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
+# The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
+CODE = re.compile(r"\b(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}(\.{3}|…)|[0-9a-f]{8,}\b)", re.I)
 NOTICE = re.compile(r"not an official (company )?KPI|n[ãa]o [ée] um KPI oficial|no es un KPI oficial", re.I)
 
 
@@ -40,7 +42,7 @@ def clean(text):
     # No code of an order or a customer, no address and no e-mail reaches the results file.
     text = re.sub(r"https?://\S+", "[address]", str(text))
     text = re.sub(r"\S+@\S+\.\S+", "[e-mail]", text)
-    return re.sub(r"\b[0-9a-f]{32}\b", "[code]", text)
+    return CODE.sub("[code]", text)
 
 
 def call(method, path, body=None):
@@ -132,7 +134,7 @@ def ask_all():
     if about.exists() and {key: json.loads(about.read_text(encoding="utf-8"))[key] for key in version} != version:
         raise SystemExit("This folder holds the answers of another version or another round. Use a new folder.")
     if not about.exists():
-        about.write_text(json.dumps(version | {"date": f"{datetime.now():%Y-%m-%d}"}), encoding="utf-8")
+        about.write_text(json.dumps(version | {"date": f"{datetime.now():%B %Y}"}), encoding="utf-8")
 
     def attempt(item):
         try:
@@ -140,7 +142,7 @@ def ask_all():
         except RuntimeError as error:
             return item[0], f"not finished: {error}"
 
-    with ThreadPoolExecutor(5) as pool:
+    with ThreadPoolExecutor(10) as pool:
         for code, status in pool.map(attempt, items.items()):
             print(code, status, flush=True)
 
@@ -281,8 +283,11 @@ def score_one(code, question, key, reading):
     answer = rows_of(saved["table"]) if "table" in saved else None
     result = {"code": code, "question": question, "text": text, "notice": notice_in(text), "times": saved["times"],
               "status": message["status"], "why": reading.get("why", "")}
-    verdict, reason, used = ("right" if not answer else "wrong", "", {}) if key is None else \
-        compare(key, answer, "LIMIT" in question["answer_sql"])
+    if key is not None:
+        verdict, reason, used = compare(key, answer, "LIMIT" in question["answer_sql"])
+    else:
+        in_place = answer and any(number(value) is not None for row in answer[1] for value in row)
+        verdict, reason, used = ("wrong", "it gives a number, and the question has no answer", {}) if in_place else ("right", "", {})
     if message["status"] != "COMPLETED":
         verdict, reason = "wrong", f"the answer ended as {message['status']}: {clean((message.get('error') or {}).get('type', ''))}"
     if saved.get("tables", 1) > 1:
@@ -290,8 +295,9 @@ def score_one(code, question, key, reading):
     if saved.get("table", {}).get("manifest", {}).get("truncated"):
         reason = f"{reason}. Databricks cut the table".strip(". ")
     result |= {"computed": verdict, "reason": reason, "number": reading.get("number", verdict), "reading": reading.get("text", "to read")}
-    if result["number"] != verdict and not result["why"]:
-        raise SystemExit(f"{code}: the reading changes the verdict on the number and does not say why.")
+    if reading and (not {result["number"], result["reading"]} <= {"right", "wrong"}
+                    or (result["number"] != verdict or result["reading"] == "wrong") and not result["why"]):
+        raise SystemExit(f"{code}: the reading says right or wrong, and why when a text is wrong or a number changes.")
     result["final"] = "to read" if result["reading"] == "to read" else \
         "right" if result["number"] == result["reading"] == "right" else "wrong"
     if key is not None and used:
@@ -318,7 +324,8 @@ def write(about, results, judge):
         f"- Date: {about['date']}",
         f"- Version: commit `{about['commit']}`, deployed to `dev`",
         f"- Questions: {len(results)}, `round: {about['round']}`",
-        "- Mode: Chat. Each question asked once, in a new conversation, with the technical role",
+        "- Mode: Chat. Each question asked once, in a new conversation",
+        "- Role of the login: TO WRITE",
         f"- Asked again, because Databricks did not finish: {', '.join(again) or 'none'}",
         "- Last `access_checks`: TO WRITE", "", "## Score", ""]
     if read:
@@ -375,19 +382,20 @@ def score_all():
         print(r["code"], "| number", r["number"], "| text", r["reading"], "| notice:", r["notice"], "|", r["reason"])
 
 
-parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-parser.add_argument("step", choices=("ask", "score"))
-parser.add_argument("answers", type=Path)
-parser.add_argument("--space", required=True)
-parser.add_argument("--profile", required=True)
-parser.add_argument("--again", nargs="*", default=[], help="questions that Databricks did not finish, to ask again")
-parser.add_argument("--warehouse")
-parser.add_argument("--schema", default="workspace.dev_semantic")
-parser.add_argument("--reading", type=Path)
-parser.add_argument("--benchmark")
-parser.add_argument("--out", type=Path)
-args = parser.parse_args()
-if args.step == "score" and not (args.warehouse and args.out):
-    parser.error("score needs --warehouse and --out")
-sys.stdout.reconfigure(encoding="utf-8")
-ask_all() if args.step == "ask" else score_all()
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("step", choices=("ask", "score"))
+    parser.add_argument("answers", type=Path)
+    parser.add_argument("--space", required=True)
+    parser.add_argument("--profile", required=True)
+    parser.add_argument("--again", nargs="*", default=[], help="questions that Databricks did not finish, to ask again")
+    parser.add_argument("--warehouse")
+    parser.add_argument("--schema", default="workspace.dev_semantic")
+    parser.add_argument("--reading", type=Path)
+    parser.add_argument("--benchmark")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args()
+    if args.step == "score" and not (args.warehouse and args.out):
+        parser.error("score needs --warehouse and --out")
+    sys.stdout.reconfigure(encoding="utf-8")
+    ask_all() if args.step == "ask" else score_all()
