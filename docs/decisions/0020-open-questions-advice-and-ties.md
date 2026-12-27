@@ -23,7 +23,7 @@ Juani asked the agent in the Databricks interface who the worst seller was and w
 
 ## Consequences
 
-- An instruction alone was not enough for rule 4: 153 sellers have the lowest review score, 1.00, and the agent still named one as the worst. Rankings now return two more columns, how many groups tie and how many were compared. The answer keys of stage 2 need them too, because an extra column counts as wrong (decision 0018).
+- An instruction alone was not enough for rule 4: 153 sellers have the lowest review score, 1.00, and the agent still named one as the worst. Rankings now return two more columns, how many groups tie and how many were compared. The answer keys of stage 2 need them too. Decision 0023 accepts extra columns.
 - Without the number of groups compared, the agent once took the 42 sellers in the tie for all the sellers and wrote that nobody had sold anything.
 - Rule 4 holds for any filter: a seller, category or state is in the `sales` metric view only when it has orders, so zero sales always means that none of them counted.
 - The agent has to be tested in Agent mode too, because it is the one the reader finds selected.

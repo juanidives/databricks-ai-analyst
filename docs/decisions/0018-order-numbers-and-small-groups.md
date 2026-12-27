@@ -30,5 +30,5 @@ Two questions were open when the Genie Agent was built.
 - The total is what the reader has access to. For the manager of one state, the share is over the sales of that state.
 - Hiding small groups in the agent would not protect anyone: in `prod`, the same reader sees each order in gold, with the customer code masked and only for their states (decision 0017).
 - Other questions keep their own columns: a change between two periods, a share of orders, or a table that joins several metric views. Cancellation rate and repeat customers exist by state but not by seller or category, and the smallest state has 44 customers.
-- These are instructions and SQL examples, not a lock: the agent can fail to follow them. Stage 2 measures how often it does, and its answer keys for rankings need the same columns, because an extra column counts as wrong.
+- These are instructions and SQL examples, not a lock: the agent can fail to follow them. Stage 2 measures how often it does, and its answer keys for rankings need the same columns. Decision 0023 accepts extra columns.
 - The filter by state and the masks do not change.

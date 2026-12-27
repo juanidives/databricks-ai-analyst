@@ -6,7 +6,7 @@ Ordered from most to least severe. The biggest risk is scope creep that keeps th
 | --- | --- | --- | --- | --- |
 | R6 | Scope grows and the project never closes | High | High | Each phase can be published on its own; new ideas go to "Later" |
 | R8 | The solution becomes harder to explain than the problem it solves | Medium | High | Nothing goes in without a reason the owner can explain to the business |
-| R5 | The agent is tuned to its own test questions and the score inflates | Medium | High | 25% of the questions held back for the final test |
+| R5 | The agent is tuned to its own test questions and the score inflates | Medium | High | 20 of the 50 questions held back for the final test, with the two phrasings of a question always in the same set (decision 0023) |
 | R2 | The Free Edition account is deleted for inactivity | Low | High | Everything can be rebuilt from GitHub through the bundle; use the account every week |
 | R4 | Ambiguous questions pull accuracy down | High | Medium | Instructions, SQL examples and synonyms in the metric views |
 | R9 | The free use of Genie Agents ends at the end of January 2027, and then each user has a monthly allowance. A service principal has no free use ([documentation](https://docs.databricks.com/aws/en/genie/monitor-cost), December 2026) | High | Medium | Run the benchmark rounds of stage 2 before that date, with the login of a person. The chat app asks with the identity of the person, not with a shared one (decision 0017). Before stage 3, check what applies on Free Edition |
