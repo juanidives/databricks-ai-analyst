@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, December 2026. Handover decision D5. Decision 0023 replaces the part about judges: the AI judge also reads the text of the answers that have an SQL answer key.
+Decided in planning, December 2026. Handover decision D5. Decision 0024 replaces the part about judges: the project manager and the `verifier` read the text of every answer, and the AI judge of Databricks is a second opinion.
 
 ## Context
 
@@ -15,5 +15,5 @@ Answer key in SQL: a number is right or wrong. Judges are used only where there 
 ## Consequences
 
 - Each question with a number has a SQL query on top of the metric views. Juani approves the set before the first benchmark round.
-- Genie benchmarks compare the agent's result with the answer key's result.
+- The agent's result is compared with the answer key's result.
 - Out-of-scope questions have no SQL. They are evaluated against a note that describes the expected refusal.

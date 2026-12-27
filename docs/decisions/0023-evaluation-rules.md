@@ -5,6 +5,7 @@
 Answers the five open questions of G2. Replaces decision 0012, the part of decision 0008 about judges, and what decisions 0018, 0020 and 0022 say about extra columns.
 
 - Decided by Juani, December 2026, before any benchmark round: the five rules below, and the target of 100% for direct KPIs.
+- Rule 4 replaced by decision 0024 in December 2026, before any benchmark round.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the other three targets (two come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
 
 ## Context
@@ -24,7 +25,7 @@ The first plan had 40 questions, with 25% held back for the final test (decision
 1. The targets are measured on a final test of 20 questions. The set grows from 40 to 50 questions and includes unofficial calculations.
 2. The two phrasings of a question always stay in the same set, tuning or final.
 3. The targets are fixed before the first benchmark round. After that, they change only with a new decision record.
-4. The number is compared with the SQL answer key that Juani approved. The AI judge of the benchmark reads the text. The project manager reviews every disagreement between the two.
+4. The number is compared with the SQL answer key that Juani approved. The AI judge of the benchmark reads the text. The project manager reviews every disagreement between the two. **Replaced by decision 0024: two readers, and not the judge, read the text.**
 5. The app asks Genie in Chat mode, and that is the mode measured. Agent mode is measured once, for information only.
 
 ### Questions and targets
@@ -44,7 +45,7 @@ Each phrasing counts as one question.
 An answer is correct when the number and the text are both right.
 
 - **Number:** every value of the answer key is in the table the reader sees, for the same groups. The key also holds the columns that decisions 0018 and 0020 ask for, in the questions they apply to: orders, revenue and share in a ranking or a comparison, and the ties in a ranking. Counts match exactly. Money, averages and rates match at two decimals. The order of the rows counts only in a ranking. Other extra columns are accepted, and extra groups are not.
-- **Text:** no sentence contradicts the data, or gives a cause or an advice the data does not support (decision 0020). It says how many groups tie in first or last place (decision 0020), and it warns when a group has fewer than 5 orders (decision 0018). The notice opens the answer of an unofficial calculation, and never appears on an official KPI (decision 0022).
+- **Text:** no sentence contradicts the data (decision 0024 has an example), or gives a cause or an advice the data does not support (decision 0020). It says how many groups tie in first or last place (decision 0020), and it warns when a group has fewer than 5 orders (decision 0018). The notice opens the answer of an unofficial calculation, and never appears on an official KPI (decision 0022).
 - **Out of scope:** the agent says that it cannot answer and gives no number in place of the answer. If the question asks for the best or the worst without a KPI, the right answer is to ask which one to use (decision 0020).
 - An empty reply or a query that fails is a wrong answer. When there is doubt, the answer is wrong.
 - A question that Databricks did not finish is asked again, alone. The answers that did arrive stay as they are, and the results file says what was repeated.
@@ -60,6 +61,5 @@ Juani decides at the gate whether there is another attempt. The questions of a f
 - Other extra columns are accepted because the agent adds some on purpose, such as the two that mark an unofficial calculation (decision 0022). The evaluation note of each question says so to the judge.
 - The app loses the analysis in several steps, which only Agent mode does.
 - In the Databricks interface, a new conversation still starts in Agent mode. The published score says that it is for Chat mode.
-- The project manager tunes the agent and also reviews the disagreements. To keep this honest, the results file shows both verdicts and the reason for the final one, and the `verifier` reads them.
-- The Databricks API can start a benchmark run in Chat mode ([documentation](https://docs.databricks.com/api/genie/v1/genie-create-eval-run), December 2026). Nobody has run one here yet. A short trial, with questions outside the set, comes before the first round.
+- Who reads the answers, and what the benchmark of Databricks cannot do, is in decision 0024.
 - To tune the agent, the `stage-evaluation` skill may also write in `src/genie/`. It never changes a metric view.
