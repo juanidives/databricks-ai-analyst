@@ -5,7 +5,7 @@ Record of each gate. Juani decides.
 | Gate | Closes | Date | Decision |
 | --- | --- | --- | --- |
 | G1 | Data and KPIs | December 2026 | Approved. Juani approves by merging this record |
-| G2 | Evaluation | | Not started |
+| G2 | Evaluation | December 2026 | Accepted with its limits: two of the four targets are not met. Juani approves by merging this record |
 | G3 | Agent and app | | Not started |
 
 ## G1 — Data and KPIs
@@ -43,7 +43,14 @@ Accepted with the gate:
 
 ### Verifier summary
 
-Not run yet.
+December 2026, checklist `check-evaluation`, 34 items. First review: FAIL, with one blocker and 32 items passed. What it found was fixed before this record.
+
+- The score holds: 15 of 20 on the final test, in Chat mode, version `8ee5c88` ([results](../evaluation/results/2026-12-27-r04.md)). All 20 answers were read again, and no verdict changed.
+- Two targets are met, unofficial calculations (3 of 4) and out of scope (2 of 2). Two are not: direct KPIs (9 of 10, and the target is 10) and comparisons (1 of 4, and the target is 3).
+- Blocker, closed: the questions of the failed final test had not moved to the tuning set (decision 0026).
+- README, fixed before its merge: one error described wrongly, limits of the last tuning round left out, and tuning scores without a link.
+- Departure from decision 0024: in the final test, the reading of the `verifier` arrived before the project manager had saved its own. The `verifier` alone gives 15 of 20, so the score cannot be too low because of it, and it could be too high.
+- Limit: 11 different questions, written by the AI that tunes the agent, are a small test.
 
 ### Open questions
 
@@ -55,7 +62,21 @@ Not run yet.
 
 ### Decision
 
-Not started.
+The agent is accepted with its limits, and with two of the four targets not met (decision 0026). Juani approves by merging this record. The reason: the 18 numbers of the final test are right, its 5 errors are in the text, and new rules in the prompt did not remove all the errors of this kind during the three tuning rounds. The code of the app can do part of what the prompt does not guarantee.
+
+The limits, on this version:
+
+- A wrong sentence next to a right table: a trend, how many groups were compared, what a KPI counts, which orders a rate covers, a lower rate read as fewer cancellations.
+- The notice can be missing on an unofficial calculation.
+- From the [last tuning round](../evaluation/results/2026-12-27-r03.md): columns left out of a ranking, one of two categories with almost the same name missed, a query that fails, and the incomplete months at the end of the data read as a drop.
+- The same question can get another answer. Asked again by the benchmark of Databricks, 16 of the 18 numbers of the final test were right.
+- Agent mode had [12 of 20](../evaluation/results/2026-12-27-r05.md), for information only. No unofficial calculation opened with the notice.
+
+Accepted with the gate:
+
+- In stage 3 the code of the app adds the notice and checks the sentences about trends. Then 20 new questions measure the answer of the app, with the same targets. Two of the five errors have no planned fix: how many groups were compared, and what a KPI counts.
+- What stage 2 did not measure moves to G3 (decision 0026).
+- Stage 3 has not started. It waits for Juani's go.
 
 ## G3 — Agent and app
 
@@ -67,6 +88,7 @@ Not run yet.
 
 1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven?
 2. Rebuild from zero. `dev` was built little by little. Nobody has run the steps of the README on an empty workspace, where the Genie Agent would be deployed before its metric views exist.
+3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin.
 
 ### Decision
 

@@ -131,7 +131,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | Gate | Closes | Juani decides |
 | --- | --- | --- |
 | G1 | Data and KPIs | The KPI rules, after every KPI matches a manual SQL query |
-| G2 | Evaluation | Whether the agent meets the accuracy targets on the final test. The question set and its answer keys are approved earlier, before the first benchmark round |
+| G2 | Evaluation | Whether the agent meets the accuracy targets on the final test, and what to do if it does not. The question set and its answer keys are approved earlier, before the first benchmark round |
 | G3 | Agent and app | The README, the demo and whether to publish |
 
 ## Who writes where

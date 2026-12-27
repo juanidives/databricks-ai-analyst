@@ -2,8 +2,8 @@
 
 Where the project stands. The project manager keeps this file current.
 
-- Current stage: 2, Evaluation.
-- Open gate: G2. G1 closed in December 2026.
+- Current stage: none open. Stage 2, Evaluation, closed in December 2026. Stage 3, Agent and app, has not started: it waits for Juani's go.
+- Gates: G1 and G2 closed in December 2026. G2 closed with two of the four targets not met (decision 0026).
 - Git guards: Installed (December 2026). Agents work on branches; Juani merges.
 
 ## Stages and gates
@@ -11,7 +11,7 @@ Where the project stands. The project manager keeps this file current.
 | Stage | Weeks (estimate) | Deliverables | Gate | Criterion |
 | --- | --- | --- | --- | --- |
 | 1. Data and KPIs | 1 and 2 | Repository and bundle; bronze to gold pipeline; KPI metric views; Genie Agent configured | G1: KPIs approved | Every KPI matches a manual SQL query |
-| 2. Evaluation | 3 and 4 | 50 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test |
+| 2. Evaluation | 3 and 4 | 50 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test, or the limits accepted by Juani (decision 0023) |
 | 3. Agent and app | 5 and 6 | Orchestrator agent; chat app; automated deployment; README and demo video | G3: release | README and demo ready; security audit with no critical finding |
 
 The estimate assumes 8 to 10 hours per week.
