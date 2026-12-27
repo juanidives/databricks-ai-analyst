@@ -63,6 +63,8 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Free Edition: before a step that adds an app, a pipeline or an AI Search endpoint, check the limits in handover section 7 and what is already deployed.
 - Score honesty: never tune the Genie Agent against questions with `set: final`, and never edit a file in `evaluation/results/`.
 - Before you estimate, say what the estimate is based on.
+- Before you propose a new piece, say what it shows about how Juani leads and what Databricks already gives. If the only reason is technical, propose not to build it (risk R8).
+- The first time a new tool runs on Juani's computer, use a question without private data and read its log: turning tracing off in a tool does not turn it off in its libraries. A local server listens on 127.0.0.1 only.
 
 ## Databricks work
 
