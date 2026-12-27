@@ -5,7 +5,7 @@ when both are right (decision 0023), so each question is asked in a new conversa
 
   uv run python evaluation/score.py ask   <answers> --space <id> --profile <profile>
   uv run python evaluation/score.py score <answers> --space <id> --profile <profile> --warehouse <id> --out <file>
-                                          [--reading <file>] [--benchmark <run id>]
+                                          [--reading <file>] [--benchmark <run id>] [--stopped]
 
 <answers> is a folder outside the repository: it holds IDs of the workspace.
 Without --reading, the file is a draft to read the answers. The reading says if each text is right:
@@ -276,10 +276,11 @@ def judge_verdicts(items):
     with ThreadPoolExecutor(8) as pool:
         details = pool.map(lambda result: call("get", f"{base}/{result['result_id']}"), results)
     names = {hashlib.md5(code.encode()).hexdigest(): code for code in items}
-    return {names[d["benchmark_question_id"]]: d.get("assessment", d["eval_run_status"]).lower().replace("_", " ") for d in details}
+    return {names.get(d["benchmark_question_id"]): d.get("assessment", d["eval_run_status"]).lower().replace("_", " ") for d in details}
 
 
 def text_of(message):
+    # The summary, and the question the agent may add. The description of the query only repeats what was asked.
     return "\n\n".join(part["text"].get("content", "") for part in message.get("attachments") or [] if "text" in part)
 
 
@@ -292,6 +293,8 @@ def notice_in(text):
 
 
 def cell(value):
+    if number(value) is not None and len(value) < 32:
+        return value
     return clean(value if value is not None else "none").replace("|", "/").replace("\n", " ").replace("<", "&lt;")
 
 
@@ -311,8 +314,8 @@ def score_one(code, question, key, reading):
         verdict, reason = "wrong", "it gives a number, and the question has no answer"
     else:
         verdict, reason = "right", ""
-    if message["status"] != "COMPLETED" or not text and not answer:
-        verdict, reason = "wrong", f"the answer is empty or failed, and ended as {message['status']}"
+    if message["status"] != "COMPLETED" or (query_parts(message) and answer is None) or not (text or answer):
+        verdict, reason = "wrong", f"the answer is empty or its query failed. Status: {message['status']}"
     if reason:
         notes.append(reason)
     if len(query_parts(message)) > 1:
@@ -328,11 +331,9 @@ def score_one(code, question, key, reading):
     if reading:
         if not {result["number"], result["reading"]} <= {"right", "wrong"}:
             raise SystemExit(f"{code}: the reading says right or wrong.")
-        doubtful = result["number"] != verdict or result["reading"] == "wrong" or notice != expected
+        doubtful = result["number"] != verdict or result["reading"] == "wrong" or notice != expected or not text
         if doubtful and not result["why"]:
-            raise SystemExit(f"{code}: say why. The text is wrong, the notice is not the expected one, or the number changed.")
-        if not text and result["reading"] == "right":
-            raise SystemExit(f"{code}: an answer without a text cannot be right.")
+            raise SystemExit(f"{code}: say why. The text is wrong or empty, the notice is not the expected one, or the number changed.")
     result["final"] = "to read" if not reading else "right" if result["number"] == result["reading"] == "right" else "wrong"
 
     if key is not None and used:
@@ -351,7 +352,7 @@ def score_one(code, question, key, reading):
     return result
 
 
-def write(about, results, judge):
+def write(about, results, judge, waiting):
     read = all(result["final"] != "to read" for result in results)
     again = [result["code"] for result in results if result["times"] > 1]
     lines = [
@@ -363,7 +364,9 @@ def write(about, results, judge):
         "- Role of the login: TO WRITE",
         f"- Asked again, because Databricks did not finish: {', '.join(again) or 'none'}",
         "- Last `access_checks`: TO WRITE", "", "## Score", ""]
-    if read:
+    if waiting:
+        lines.append(f"The round stopped and has no score. Without a complete answer: {', '.join(waiting)}.")
+    elif read:
         rows = []
         for kind, target in TARGETS.items():
             group = [result["final"] == "right" for result in results if result["question"]["type"] == kind]
@@ -411,15 +414,18 @@ def score_all():
             return False
         return "table" in saved or saved["message"]["status"] != "COMPLETED" or not query_parts(saved["message"])
 
-    if waiting := [code for code in items if not complete(args.answers / f"{code}.json")]:
-        raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again: it only fills what is missing.")
+    waiting = [code for code in items if not complete(args.answers / f"{code}.json")]
+    if waiting and not args.stopped:
+        raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again, with --again if Databricks did not "
+                         "finish them. If the round stops here, --stopped writes the answers that arrived, without a score.")
+    items = {code: question for code, question in items.items() if code not in waiting}
     reading = yaml.safe_load(args.reading.read_text(encoding="utf-8")) if args.reading else {}
     if unknown := set(reading) - set(items):
         raise SystemExit(f"The reading has questions that are not in this round: {sorted(unknown)}")
     with ThreadPoolExecutor(8) as pool:
         keys = dict(zip(items, pool.map(run_key, items.values())))
     results = [score_one(code, question, keys[code], reading.get(code, {})) for code, question in items.items()]
-    write(about, results, judge_verdicts(items))
+    write(about, results, judge_verdicts(items), waiting)
     for r in results:
         print(r["code"], "| number", r["number"], "| text", r["reading"], "| notice:", r["notice"], "|", "; ".join(r["notes"]))
 
@@ -434,6 +440,7 @@ if __name__ == "__main__":
     parser.add_argument("--warehouse")
     parser.add_argument("--reading", type=Path)
     parser.add_argument("--benchmark")
+    parser.add_argument("--stopped", action="store_true", help="write a round that did not finish, without a score")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.step == "score" and not (args.warehouse and args.out):
