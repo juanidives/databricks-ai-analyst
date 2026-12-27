@@ -4,14 +4,14 @@
 
 Answers the five open questions of G2. Replaces decision 0012, the part of decision 0008 about judges, and what decisions 0018, 0020 and 0022 say about extra columns.
 
-- Decided by Juani, December 2026, before any benchmark round: the five rules below.
-- Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the four targets (three come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
+- Decided by Juani, December 2026, before any benchmark round: the five rules below, and the target of 100% for direct KPIs.
+- Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, how the questions are counted and split by type and set, the other three targets (two come from the proposal of decision 0012, and the one for unofficial calculations is new), what counts as a correct answer, and what happens when the final test fails.
 
 ## Context
 
 The first plan had 40 questions, with 25% held back for the final test (decision 0012). Five things were not settled:
 
-- Of about 10 final questions, 5 would be direct KPIs. One error gives 80%, so a target of 90% would mean no error at all.
+- Of about 10 final questions, 5 would be direct KPIs. Five right answers are little proof, and one error already gives 80%, below the 90% of that plan.
 - "How much did we sell in March?" and "What was the revenue in March?" are the same question. With one in each set, the final test is no longer unseen.
 - A target that changes after the score is known proves nothing.
 - The table can be right and the sentence wrong ([results](../../tests/reconciliation/results.md), December 2026).
@@ -33,7 +33,7 @@ Each phrasing counts as one question.
 
 | Type | Total | Tuning | Final test | Target on the final test |
 | --- | --- | --- | --- | --- |
-| Direct KPI | 20 (10 questions, 2 phrasings each) | 10 | 10 | 90%: at least 9 of 10 |
+| Direct KPI | 20 (10 questions, 2 phrasings each) | 10 | 10 | 100%: 10 of 10 |
 | Comparative or diagnostic | 12 (6 questions, 2 phrasings each) | 8 | 4 | 75%: at least 3 of 4 |
 | Unofficial calculation | 10 (5 questions, 2 phrasings each) | 6 | 4 | 75%: at least 3 of 4 |
 | Out of scope | 8 (one phrasing each) | 6 | 2 | 100%: 2 of 2 |
@@ -55,7 +55,8 @@ Juani decides at the gate whether there is another attempt. The questions of a f
 
 ## Consequences
 
-- The final test is small. One error moves a type by 10, 25 or 50 points, and two phrasings of one question are not two independent proofs. Every score is published with its count (9 of 10), not only as a percentage.
+- An official KPI has one right answer, so its target accepts no error. One wrong answer about a direct KPI is enough to miss it, also when the number is right and the sentence is not. The agent has a known fault on this type of question: asked for the orders of home appliances, it leaves out the category `home_appliances_2` ([results](../../tests/reconciliation/results.md), December 2026). Faults like this one have to be solved in the tuning rounds.
+- The final test is small. One error moves a type by 10, 25 or 50 points, and two phrasings of one question are not two independent proofs. Every score is published with its count (3 of 4), not only as a percentage.
 - Other extra columns are accepted because the agent adds some on purpose, such as the two that mark an unofficial calculation (decision 0022). The evaluation note of each question says so to the judge.
 - The app loses the analysis in several steps, which only Agent mode does.
 - In the Databricks interface, a new conversation still starts in Agent mode. The published score says that it is for Chat mode.
