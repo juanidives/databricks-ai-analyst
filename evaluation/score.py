@@ -87,6 +87,9 @@ def check_version():
     subprocess.run([sys.executable, ROOT / "scripts" / "prebuild.py"], check=True)
     ours = json.loads((ROOT / "build" / "dev" / "sales_analyst.geniespace.json").read_text(encoding="utf-8"))
     theirs = json.loads(call("get", f"genie/spaces/{args.space}?include_serialized_space=true")["serialized_space"])
+    for agent in (ours, theirs):
+        # Databricks keeps the metric views in the same list as the tables.
+        agent["data_sources"] = [source for group in agent["data_sources"].values() for source in group]
     different = [part for part in ours.keys() | theirs.keys() if plain(ours.get(part)) != plain(theirs.get(part))]
     if different:
         raise SystemExit(f"The agent in Databricks is not the one of the repository: {sorted(different)}. Deploy first.")
