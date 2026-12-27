@@ -6,7 +6,7 @@ Record of each gate. Juani decides.
 | --- | --- | --- | --- |
 | G1 | Data and KPIs | December 2026 | Approved. Juani approves by merging this record |
 | G2 | Evaluation | December 2026 | Accepted with its limits: two of the four targets are not met. Juani approves by merging this record |
-| G3 | Agent and app | | Open |
+| G3 | Agent release | | Open |
 
 ## G1 — Data and KPIs
 
@@ -74,11 +74,11 @@ The limits, on this version:
 
 Accepted with the gate:
 
-- In stage 3 the code of the app adds the notice and checks the sentences about trends. Then 20 new questions measure the answer of the app, with the same targets. Two of the five errors have no planned fix: how many groups were compared, and what a KPI counts.
+- In stage 3 the code of the app adds the notice and checks the sentences about trends. Then 20 new questions measure the answer of the app, with the same targets. Two of the five errors have no planned fix: how many groups were compared, and what a KPI counts. **Changed by decision 0009: there is no app and no second test, and the limits stay.**
 - What stage 2 did not measure moves to G3 (decision 0026).
 - Stage 3 has not started. It waits for Juani's go.
 
-## G3 — Agent and app
+## G3 — Agent release
 
 ### Verifier summary
 
@@ -88,9 +88,9 @@ Not run yet.
 
 1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven?
 2. Rebuild from zero. `dev` was built little by little. Nobody has run the steps of the README on an empty workspace, where the Genie Agent would be deployed before its metric views exist. Proposal: the first deploy to `prod` follows those steps in their order. It does not test the upload of the files or an empty workspace.
-3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin. How is each one checked? Proposal: one question for each, with the expected answer written before, asked to the app in its tuning round and outside the score.
-4. Credential for the automated deployment. Decision 0021 plans a Databricks credential in GitHub. Databricks also offers a login that stores no secret, and an account administrator sets it up ([documentation](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation-policy)). Free Edition gives no access to the account level ([limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations), December 2026). Is a credential stored in GitHub, or does Juani start the deploy on his computer while GitHub only runs checks without a credential?
-5. Category names. They are in English in the data. How does the agent write them in an answer in Portuguese or Spanish (decision 0019)?
+3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin. How is each one checked? Proposal: one in each of the five conversations of decision 0009, with the expected answer written before, and outside the score.
+4. Credential for the automated deployment. Decision 0021 plans a Databricks credential in GitHub. Databricks also offers a login that stores no secret, and an account administrator sets it up ([documentation](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation-policy)). Free Edition gives no access to the account level ([limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations), December 2026). Is a credential stored in GitHub, or does Juani start the deploy on his computer while GitHub only runs checks without a credential? **Answered by decision 0009, which plans simple checks: no credential in GitHub, and Juani starts each deploy.**
+5. Category names. They are in English in the data. How does the agent write them in an answer in Portuguese or Spanish (decision 0019)? Proposal: as they are in the data, because the agent does not change in this stage (decision 0009).
 
 ### Decision
 

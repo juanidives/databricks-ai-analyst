@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided in planning, December 2026. Handover decision D10. The orchestrator tool itself is confirmed in decision 0009.
+Decided in planning, December 2026. Handover decision D10. Changed by decision 0009: there is no agent project, so the Agent Bricks CLI and the experiment with production traces are not used. The bundle and the Genie configuration as separate files stay.
 
 ## Context
 
