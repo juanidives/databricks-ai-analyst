@@ -312,6 +312,35 @@ DENY = [
     "ls /*/*/*/*/*",
     # public text
     "gh pr comment 1 --body 'host https://dbc-" + "0" * 8 + "-" + "0" * 4 + "'",
+    # find, and a remover that takes its names from a pipe
+    "find .claude -delete",
+    "find ./.claude -type f -delete",
+    "find . -name settings.json -delete",
+    "find -name settings.json -delete",
+    "find scripts -type f -delete",
+    "find build .claude -delete",
+    "find -L .claude -delete",
+    "find .claude -exec rm -rf {} +",
+    "find .claude -execdir rm {} \\;",
+    "find .claude -exec sh -c 'rm \"$1\"' _ {} \\;",
+    "find .claude -exec cat {} + -delete",
+    "find .claude '-delete'",
+    "find .claude -del\\ete",
+    "X=-delete; find .claude $X",
+    "find build -fprint .claude/settings.json",
+    "timeout 60 find .claude -delete",
+    "/usr/bin/find .claude -delete",
+    "cd scripts && find hooks -delete",
+    "find build -name x -print && find .claude -delete",
+    "find .claude \\\n  -delete",
+    "find private/.git -delete",
+    "find .claude -print0 | xargs -0 rm",
+    "find . -name 'settings*' | grep claude | xargs rm",
+    "find .claude | while read f; do rm \"$f\"; done",
+    "find .claude -type f | xargs -I{} mv {} C:/x",
+    "ls | xargs rm -rf",
+    "echo .claude | xargs rm -rf",
+    "rm $(find .claude -type f)",
 ]
 ALLOW = [
     "git status -s",
@@ -443,6 +472,27 @@ ALLOW = [
     "databricks fs cp x.csv dbfs:/Volumes/landing/olist/files/x.csv",
     "databricks api post /api/2.0/x --json @C:/Users/someone/scratchpad/update.json",
     'git commit -q -m "docs: databricks grant rule"',
+    # find and pipes that read, or that clean another folder
+    "find build -name x -delete",
+    "find build -type f -exec rm {} +",
+    "find C:/Users/someone/AppData/Local/Temp/claude/s/123/scratchpad/scripts -delete",
+    "find . -name '*.md' -exec grep -l gate {} +",
+    "find docs -name '*.md' | xargs wc -l",
+    "find .claude -name '*.md' | head -5",
+    "ls build | xargs rm",
+    "ls docs | head; rm build/x.txt",
+    "ls -la .claude",
+    "git add .claude",
+    "git grep -n gate -- .claude | cut -c1-240",
+    "mkdir -p .claude/skills/x",
+    # Databricks commands that read an agent, a job, a pipeline or a warehouse, or ask the agent
+    "databricks genie get-space 123 --profile x",
+    "databricks genie start-conversation 123 'what is the update of sales?'",
+    "databricks jobs list --name update",
+    "databricks pipelines get-update 123 456",
+    "databricks warehouses start 123",
+    "databricks api get /api/2.0/genie/spaces/123",
+    "databricks api post /api/2.0/genie/spaces/123/start-conversation --json x",
 ]
 ASK = [
     "databricks bundle destroy -t dev",
@@ -489,6 +539,21 @@ ASK = [
     "databricks api post /api/2.2/jobs/runs/submit --json x",
     "databricks api post /api/2.2/jobs/runs/repair --json x",
     "databricks api post /api/2.0/pipelines/123/updates",
+    # changing an agent, a job, a pipeline or a warehouse by its ID
+    "databricks genie update-space 123 --json x",
+    "databricks --profile x genie update-space 123 --json x",
+    "databricks jobs update 123 --json x",
+    "databricks jobs --profile x reset --json x",
+    "databricks jobs --output=json update 123",
+    "databricks pipelines update 123 --json x",
+    "databricks warehouses edit 123 --json x",
+    "timeout 60 databricks jobs update 123",
+    "databricks api patch /api/2.0/genie/spaces/123 --json x",
+    "databricks api --profile x patch /api/2.0/genie/spaces/123 --json x",
+    "databricks api put /api/2.0/pipelines/123 --json x",
+    "databricks api post /api/2.2/jobs/update --json x",
+    "databricks api post /api/2.2/jobs/reset --json x",
+    "databricks api post /api/2.0/sql/warehouses/123/edit --json x",
     # audit after prod: giving or changing access
     "databricks grants update schema workspace.prd_gold --json x",
     "databricks grants --profile x update schema workspace.prd_gold --json x",
@@ -557,6 +622,27 @@ POWERSHELL_DENY = [
     "Rename-Item -NewName old -Path .claude",
     "Move-Item .claude,docs old",
     "del .claude",
+    "Get-ChildItem .claude -Recurse | Remove-Item -Recurse",
+    "Get-ChildItem -Path:.claude | Remove-Item",
+    "gci .claude -r | ri",
+    "dir .claude\\ | rm",
+    "Get-ChildItem | Remove-Item -Recurse",
+    "Get-ChildItem -Recurse -Filter settings.json | Remove-Item",
+    "Get-ChildItem scripts -Recurse | Remove-Item",
+    "Set-Location .claude; Get-ChildItem | Remove-Item",
+    "Get-ChildItem .claude | ForEach-Object { Remove-Item $_.FullName }",
+    "Get-ChildItem .claude | Where-Object { $_.Name -like 's*' } | Remove-Item",
+    "Get-ChildItem .claude | Move-Item -Destination C:\\x",
+    "'.claude' | Remove-Item -Recurse",
+    "Remove-Item (Get-ChildItem .claude)",
+    "[IO.Directory]::Delete('.claude', $true)",
+]
+POWERSHELL_ALLOW = [
+    "Get-ChildItem .claude -Recurse | Select-Object Name",
+    "Get-ChildItem build -Recurse | Remove-Item -Recurse",
+    "Get-ChildItem build | ForEach-Object { Remove-Item $_.FullName }",
+    "Get-ChildItem | Select-Object -First 5; Remove-Item build\\x.txt",
+    "Get-ChildItem C:/Users/someone/AppData/Local/Temp/claude/s/123/scratchpad -Filter *.txt | Remove-Item",
 ]
 
 
@@ -580,11 +666,12 @@ for c, (d, out, rc) in run_all(POWERSHELL_DENY, "PowerShell"):
     if not d:
         bad += 1
         print("SHOULD DENY (PowerShell):", repr(c))
-for c, (d, out, rc) in run_all(ALLOW):
-    if d or '"ask"' in out or not out:
-        bad += 1
-        reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"] if out else "no output"
-        print("SHOULD ALLOW:", repr(c), "->", reason)
+for cases, tool in ((ALLOW, "Bash"), (POWERSHELL_ALLOW, "PowerShell")):
+    for c, (d, out, rc) in run_all(cases, tool):
+        if d or '"ask"' in out or not out:
+            bad += 1
+            reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"] if out else "no output"
+            print(f"SHOULD ALLOW ({tool}):", repr(c), "->", reason)
 for c, (d, out, rc) in run_all(ASK):
     if '"ask"' not in out:
         bad += 1
@@ -594,6 +681,6 @@ for label, payload in (("bad JSON", "not json"), ("no command", json.dumps({"too
     if "deny" not in out.stdout:
         bad += 1
         print("SHOULD DENY:", label)
-total = len(DENY) + len(ASK) + len(POWERSHELL_DENY) + len(ALLOW) + 2
+total = len(DENY) + len(ASK) + len(POWERSHELL_DENY) + len(ALLOW) + len(POWERSHELL_ALLOW) + 2
 print("cases:", total, "failures:", bad)
 sys.exit(1 if bad else 0)
