@@ -15,7 +15,7 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Language
 
 - Juani talks to the agents in Spanish or Portuguese. Agents answer in the language he writes in.
-- Every file is written in English: system files, code, tables, the README and the agent's name and instructions. So are commit messages and pull requests (decision 0014).
+- Every file is written in English: system files, code, tables, the README and the agent's name and instructions. So are commit messages and pull requests (decision 0014). The only exception is `README.pt-BR.md`, the translation of the README, with its two images (decision 0032).
 - The agent answers in the language of the question. It is tested in Brazilian Portuguese and English, with a smaller check in Spanish. Test questions are written in those languages, each with an English translation next to it. Suggested questions are in Brazilian Portuguese, and the metric views have synonyms in both English and Portuguese (decision 0019).
 
 ## Homes
@@ -33,7 +33,8 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ```text
 databricks-ai-analyst/               public repository
 ├── CLAUDE.md                        project manager role, paths, stages and rules
-├── README.md                        business case
+├── README.md                        business case, the default page
+├── README.pt-BR.md                  its translation to Brazilian Portuguese (decision 0032)
 ├── LICENSE                          MIT, for the code (decision 0021)
 ├── pyproject.toml                   dependencies for scripts and tests, managed by uv
 ├── uv.lock                          locked versions; .venv stays out of Git
@@ -147,7 +148,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
-| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027). For the states in the answers only: `src/semantic/`, `src/genie/`, and in `evaluation/` the 20 new questions and their results (decision 0029). For the only door of the business users: `src/platform/`, `src/semantic/`, `src/genie/sales_analyst/tables.yml`, `scripts/prebuild.py`, `tests/access/`, `databricks.yml` and `resources/` (decision 0031) |
+| `stage-agent` skill | `.github/workflows/`, `README.md`, `README.pt-BR.md` (decision 0032) and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027). For the states in the answers only: `src/semantic/`, `src/genie/`, and in `evaluation/` the 20 new questions and their results (decision 0029). For the only door of the business users: `src/platform/`, `src/semantic/`, `src/genie/sales_analyst/tables.yml`, `scripts/prebuild.py`, `tests/access/`, `databricks.yml` and `resources/` (decision 0031) |
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`, `docs/databricks-structure.md`; `tests/agent-bricks/` (decision 0009); until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
@@ -165,6 +166,7 @@ A KPI rule or an approved answer key changes only after Juani approves the chang
 ## Publication
 
 - The README is a business case: the problem, a one-line solution, the architecture, the result with a number, and how to reproduce it. Affirmative wording.
+- `README.md` is the source of `README.pt-BR.md`: a change to one goes in the same pull request as the same change in the other (decision 0032).
 - Every published number carries a date, a version and a link to its benchmark round or trace.
 - Public documents write the dates of the project as month and year (`December 2026`), because an exact day looks old soon. The version gives the exact moment (decision 0021).
 - Numbers in public documents have two decimals or none, as in the metric views: money and averages with two, rates as percentages with two, counts with none. A test can compare more decimals than it shows (decision 0021).
