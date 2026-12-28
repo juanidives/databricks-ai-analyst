@@ -159,7 +159,7 @@ The tables moved from `workspace.dev_gold` to `dev_gold.olist`, and so did the o
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 93 of 93 checks match
 
-| Compared with the old schemas, before they are deleted | Result |
+| Compared with the old schemas, before they were deleted | Result |
 | --- | --- |
 | Masked customer codes that stay the same, worked out with the key of each schema | 99,441 of 99,441 |
 | People in the access list with another role or state | 0 |
