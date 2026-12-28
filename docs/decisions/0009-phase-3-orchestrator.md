@@ -38,7 +38,7 @@ What the [test app](../../tests/agent-bricks/results.md) showed, with the Agent 
 
 ## Consequences
 
-- Stage 3 delivers `prod` with a second login, simple checks in GitHub, the README with a video, and the security audit.
+- Stage 3 delivers `prod` with a second login, simple checks in GitHub, the README with a short demo (decision 0010), and the security audit.
 - Errors in the text can still reach the reader. The README shows them next to the score.
 - Risks R1 and R3 close.
 - Two readers read the five conversations, as in decision 0024, and by what counts as correct in decision 0023.
