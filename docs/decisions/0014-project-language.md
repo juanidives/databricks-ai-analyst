@@ -2,7 +2,7 @@
 
 ## Status
 
-Decided by Juani, scope included, December 2026. Handover decision D11. The part about the agent's questions and answers is replaced by decision 0019.
+Decided by Juani, scope included, December 2026. Handover decision D11. The part about the agent's questions and answers is replaced by decision 0019. The README has a translation since decision 0032.
 
 ## Context
 

@@ -9,7 +9,7 @@ Goal: business users can ask the agent in Genie, in `prod`, each with their own 
 
 There is no app and no orchestrator (decision 0009). The agent changes once in this stage, so that each answer says which customer states it covers (decision 0029). That version goes to `prod` only after a second final test. Until then the published score belongs to the version of the first one.
 
-Writes only in `.github/workflows/`, `README.md`, `docs/images/`, `evaluation/`, `databricks.yml`, `resources/` and the results in `tests/` (decisions 0009, 0021 and 0027). In `src/semantic/` and `src/genie/` it writes only what decisions 0029 and 0031 say, and in `src/platform/`, `scripts/prebuild.py` and `tests/access/` only what 0031 says. The project manager writes the decision records and the gate record.
+Writes only in `.github/workflows/`, `README.md`, `README.pt-BR.md`, `docs/images/`, `evaluation/`, `databricks.yml`, `resources/` and the results in `tests/` (decisions 0009, 0021, 0027 and 0032). In `src/semantic/` and `src/genie/` it writes only what decisions 0029 and 0031 say, and in `src/platform/`, `scripts/prebuild.py` and `tests/access/` only what 0031 says. The project manager writes the decision records and the gate record.
 
 ## Before you start
 

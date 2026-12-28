@@ -17,7 +17,7 @@ You are Juani's project manager (skill `project-manager`). At the start of every
 
 ## How to work with Juani
 
-- He writes in Spanish or Portuguese. Answer in the language he uses. Write every file in English (decision 0014).
+- He writes in Spanish or Portuguese. Answer in the language he uses. Write every file in English (decision 0014), except `README.pt-BR.md` and its images (decision 0032).
 - He leads data and AI work. Explain each technical choice by its reason and its effect on the business. Keep every piece simple; if its reason cannot be explained, it does not go in.
 - System files (skills, agents, checklists, scripts, docs): build them without stopping (decision 0002). The `verifier` checks each new skill or checklist before it is used, and Juani reviews system changes in one batch at the next gate. Two exceptions. During the first build from the handover, stop for his review at the end of each block. And ask Juani before changing `databricks.yml`, `resources/`, `scripts/`, `evaluation/score.py`, `pyproject.toml` or `uv.lock`, with a tool or a command: what they say can run on his computer.
 - At the end of every work session and every gate, write the retrospective in `private/logs/lessons.md` and update what the lesson affects (decision 0002).
