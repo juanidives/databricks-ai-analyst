@@ -2,9 +2,9 @@
 
 ## Status
 
-- Decided by Juani, December 2026: the README also in Brazilian Portuguese, with English as the default, like another public portfolio of Juani, which has its README in two languages.
+- Decided by Juani, December 2026: the README also in Brazilian Portuguese, with English as the default.
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences and the translation.
-- Adds an exception to decision 0014.
+- Adds an exception to decisions 0014 and 0019, which keep the files in English.
 
 ## Context
 
