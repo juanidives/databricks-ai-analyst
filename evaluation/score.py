@@ -185,6 +185,8 @@ def ask_all():
     if args.role not in readers:
         raise SystemExit(f"No question of this round is asked as '{args.role}'. The readers are: {', '.join(readers)}.")
     items = {code: question for code, question in items.items() if asked_as(question) == args.role}
+    if others := set(args.again) - items.keys():
+        raise SystemExit(f"--again names questions that are not asked as '{args.role}': {', '.join(sorted(others))}.")
     check_role(args.role)
     version = {"commit": commit, "round": current}
     args.answers.mkdir(parents=True, exist_ok=True)
@@ -203,6 +205,7 @@ def ask_all():
     with ThreadPoolExecutor(10) as pool:
         for code, status in pool.map(attempt, items.items()):
             print(code, status, flush=True)
+    check_role(args.role, "The role changed while asking, so these answers do not count: start again in a new folder.")
     print(f"Asked as: {args.role}. Readers of this round: {', '.join(readers)}.")
 
 
@@ -226,33 +229,34 @@ def semantic_schema():
     return f"dev_semantic.{bundle['variables']['project']['default']}"
 
 
-def run_sql(sql):
+def run_sql(name, sql):
+    if not only_reads(sql):
+        raise SystemExit(f"{name}: this script only reads. It takes one SELECT, without comments, and with the functions of the list.")
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
         reply = call("get", f"sql/statements/{reply['statement_id']}")
     if reply["status"]["state"] != "SUCCEEDED":
-        raise RuntimeError(f"The query failed: {clean(reply['status'])[:300]}")
+        raise RuntimeError(f"{name}: the query failed: {clean(reply['status'])[:300]}")
     return rows_of(reply)
 
 
 def run_key(question):
     if "answer_sql" not in question:
         return None
-    sql = Template(question["answer_sql"]).substitute(semantic_schema=semantic_schema())
-    if not only_reads(sql):
-        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
-    return run_sql(sql)
+    return run_sql(question["id"], Template(question["answer_sql"]).substitute(semantic_schema=semantic_schema()))
 
 
-def check_role(reader):
+def check_role(reader, advice="Change its role first."):
     """Stop when the login does not see the states of this reader: every number would be the one of somebody else."""
     # The time makes the query new, so Databricks cannot answer it from its cache, with the states of the role before.
-    rows = run_sql(f"SELECT customer_state, '{datetime.now().isoformat()}' AS asked_at FROM {semantic_schema()}.sales GROUP BY ALL")[1]
+    sql = f"SELECT customer_state, '{datetime.now().isoformat()}' AS asked_at FROM {semantic_schema()}.sales GROUP BY ALL"
+    rows = run_sql("States of the login", sql)[1]
     states = {row[0] for row in rows}
+    # Brazil has 27 states, and the data has them all.
     right = len(states) == 27 if reader == EVERY_STATE else states == {reader.removeprefix("manager of ")}
     if not right:
-        raise SystemExit(f"The login sees {len(states)} states, and they are not the ones of this reader: {reader}. Change its role first.")
+        raise SystemExit(f"The login sees {len(states)} states, and they are not the ones of this reader: {reader}. {advice}")
 
 
 def number(value):
@@ -350,9 +354,11 @@ def judge_verdicts(items):
         with ThreadPoolExecutor(8) as pool:
             details = list(pool.map(lambda result: call("get", f"{base}/{result['result_id']}"), results))
         found = {names.get(d["benchmark_question_id"]): d.get("assessment", d["eval_run_status"]).lower().replace("_", " ") for d in details}
-        # Each reader has its own run. A question in two of them was judged once with the role of somebody else.
+        # A run has one role. With the questions of two readers in it, the judge read some answers of the wrong one.
+        if len({asked_as(items[code]) for code in found.keys() & items.keys()}) > 1:
+            raise SystemExit("A run of the benchmark holds the questions of two readers. Start one run for each reader, with its questions only.")
         if twice := verdicts.keys() & found.keys() & items.keys():
-            raise SystemExit(f"In two runs of the benchmark: {', '.join(sorted(twice))}. Start each run with the questions of its reader only.")
+            raise SystemExit(f"In two runs of the benchmark: {', '.join(sorted(twice))}. Give one run for each reader.")
         verdicts |= found
     return verdicts
 
@@ -451,7 +457,7 @@ def write(about, results, judge, waiting):
         f"- Questions: {len(results)}, `round: {about['round']}`",
         "- Mode: Chat, each question in a new conversation",
         f"- Asked as: {readers}",
-        "- Role of the login after the round: TO WRITE",
+        "- Role of the login while asking, and after the round: TO WRITE",
         f"- Asked again, because Databricks did not finish: {', '.join(again) or 'none'}",
         "- Last `access_checks`: TO WRITE", "", "## Score", ""]
     if waiting:
@@ -508,8 +514,8 @@ def score_all():
 
     waiting = [code for code in items if not complete(args.answers / f"{code}.json")]
     if waiting and not args.stopped:
-        raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again, with --again if Databricks did not "
-                         "finish them. If the round stops here, --stopped writes the answers that arrived, without a score.")
+        raise SystemExit(f"Without a complete answer: {', '.join(waiting)}. Run ask again, with --role for the ones of a manager, and "
+                         "with --again if Databricks did not finish them. If the round stops here, --stopped writes the answers that arrived, without a score.")
     items = {code: question for code, question in items.items() if code not in waiting}
     if len({file.resolve() for file in args.readings}) == 1:
         raise SystemExit("The two readings are the same file.")
