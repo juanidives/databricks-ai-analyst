@@ -4,7 +4,7 @@
 # The final test of December 2026 used Q006, Q007, Q008, Q009, Q010, Q015, Q016, Q020, Q021, Q028 and Q029.
 # The agent has seen them, so they are in the tuning set now (decision 0026).
 # The second final test uses the 20 new ones, Q030 to Q040, at the end of this file (decision 0029).
-round: final   # the set that prebuild.py puts in the agent: trial, tuning or final
+round: tuning  # the set that prebuild.py puts in the agent: trial, tuning or final
 
 questions:
 
