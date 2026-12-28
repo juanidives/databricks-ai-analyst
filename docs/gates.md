@@ -68,7 +68,7 @@ The limits, on this version:
 
 - A wrong sentence next to a right table: a trend, how many groups were compared, what a KPI counts, which orders a rate covers, a lower rate read as fewer cancellations.
 - The notice can be missing on an unofficial calculation.
-- From the [last tuning round](../evaluation/results/2026-12-27-r03.md): columns left out of a ranking, one of two categories with almost the same name missed, a query that fails, and the incomplete months at the end of the data read as a drop.
+- From the [last tuning round](../evaluation/results/2026-12-27-r03.md): columns left out of a ranking, one of two categories with almost the same name missed, and a query that fails. In the tries before that round, the incomplete months at the end of the data read as a drop.
 - The same question can get another answer. Asked again by the benchmark of Databricks, 16 of the 18 numbers of the final test were right.
 - Agent mode had [12 of 20](../evaluation/results/2026-12-27-r05.md), for information only. No unofficial calculation opened with the notice.
 
@@ -94,7 +94,7 @@ Not run yet.
 6. What the readers are told. The data team recommends and does not control (decision 0009). How does a reader learn what it recommends? **Answered: each person gets this message when they enter the group:**
    - Ask in Chat mode. It was right more often in our tests.
    - If the text and the table disagree, trust the table.
-   - Before you decide something important with a comparison, ask the data team to check it.
+   - Before you decide something important with a comparison, a ranking or a share of the total, ask the data team to check it.
    - The data team can read your questions.
 7. The schema `default`. Databricks lets every user of the workspace create tables there, so a business user could save a copy of what they already see. Is that permission taken out? **Answered: yes. In December 2026 the permission to create tables, materialized views and volumes there was taken from every user ([access results](../tests/access/results.md#the-schema-default)).**
 8. Gold after the warehouse stops. A business user is refused on the filtered tables of `prod_gold` until a KPI is asked, and on the customer codes until the technical role reads them ([access results](../tests/access/results.md#the-second-login-on-the-version-with-the-states), December 2026). The warehouse stops after 10 minutes without questions, so it can happen in ordinary use. No KPI and no question to the agent failed in any test, and no data was shown to anyone who may not see it. Three ways out: business users read gold through views, which read the list and the key with the permission of their owner ([documentation](https://docs.databricks.com/aws/en/views/)), as the metric views do; business users keep the KPIs and the agent, and gold is closed to them; or the limit is accepted. **Answered: decision 0031. Business users enter `prod_semantic` only, in every project, and gold belongs to the data team. The second login tested it in `prod` with the warehouse just started: every KPI and every question to the agent was answered, and gold was refused ([access results](../tests/access/results.md#one-door-for-business-users-in-prod)).**

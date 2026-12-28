@@ -32,6 +32,8 @@ Unity Catalog has three levels, catalog, schema and table, and no folders inside
 - Permissions to read are given per project, on the schema, and never on a whole catalog.
 - One word for production everywhere: `prod`.
 
+The [structure page](../databricks-structure.md) shows it in one diagram, with the steps to add a project.
+
 ## Consequences
 
 - Free Edition has a single workspace, so permissions separate the environments. A company would also use one workspace for each.

@@ -54,45 +54,50 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 
 ## 🎯 How often it is right
 
-**15 of 20 answers were right in the final test.** An answer counts as right only when the number and every sentence around it are right.
+**15 of 20 answers were right in the final test.** An answer counts as right only when the number and every sentence around it are right. The test ran in `dev`, and that version is the one in `prod`.
 
 | Type of question | Example | Right | Target | |
 | --- | --- | --- | --- | --- |
-| One KPI | What was our product revenue in March 2018? | 9 of 10 | 10 of 10 | ❌ Not met |
-| A comparison | Which three categories lost the most revenue from April to May? | 1 of 4 | at least 3 of 4 | ❌ Not met |
-| A calculation that is not an official KPI | How much did we sell per day in April 2018? | 3 of 4 | at least 3 of 4 | ✅ Met |
-| A question the data cannot answer | How many units do we have in stock? | 2 of 2 | 2 of 2 | ✅ Met |
+| One KPI | How many orders came in during August 2017? | 8 of 10 | 10 of 10 | ❌ Not met |
+| A comparison | Compare product revenue and the cancellation rate in the first half of 2018 with the first half of 2017. | 2 of 4 | at least 3 of 4 | ❌ Not met |
+| A calculation that is not an official KPI | On average, how many orders did we get per month from July to December 2017? | 3 of 4 | at least 3 of 4 | ✅ Met |
+| A question the data cannot answer | Did we meet our sales target for the first half of 2018? | 2 of 2 | 2 of 2 | ✅ Met |
 
-This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [12 of 20](evaluation/results/2026-12-27-r05.md)**: none of its four unofficial calculations opened with the notice. So the data team recommends Chat mode.
+This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [6 of 20](evaluation/results/2026-12-28-r08.md)**: none of its four comparisons was right, and none of its four unofficial calculations had the notice. So the data team recommends Chat mode.
 
-**In Chat mode, the number was right in all 18 answers that have one. The 5 errors are in the text around it:**
+**In Chat mode, 4 of the 5 errors are in the table, and one is only in the text:**
 
-| The question | What the agent wrote | What is true |
+| The question | What the agent answered | What is true |
 | --- | --- | --- |
-| Did on-time delivery and the review score move together, month by month? (2 errors, one in each language) | Both went up together until June | In May 2018 on-time delivery fell from 95.50% to 93.44%, and the score went up |
-| Which three categories had the biggest drop in revenue? | Compared them with "the other 42 categories" | The three are among the 42, so the others are 39 |
-| What is the repeat customer rate in Minas Gerais? | They bought more than once "in that state" | The KPI counts purchases in any state |
-| How much did customers pay for products plus freight in each quarter of 2017? | The right numbers, without a warning | It is not an official KPI, so the answer had to say so and show the formula |
+| Which three categories had the longest delivery time in 2017, among the ones with 100 orders or more? (asked as the manager of Rio de Janeiro; 2 errors, one in each language) | The right three, in the right order, without every column that a ranking has to show | In Portuguese it left out the revenue and its share of the total. In English, how many categories tie |
+| Which three categories sold the most units from April to June 2018? | The right three, with health and beauty at 43.75% of the revenue | It is 10.37%: the agent divided by the revenue of the three, and not of every category. It also counted 72 categories, and there are 71 |
+| How many units per order are sold in furniture and decor? | Five furniture categories, four of them as if they were parts of it | Furniture and decor is one category, with 1.29 |
+| Of the purchases from January to March 2018, what percentage arrived on time? (asked as the manager of Rio de Janeiro) | The right rate, for purchases "delivered on time between January and March" | Those are the months of the purchase, not of the delivery |
 
-**The decision:** I accepted the agent with two of the four targets not met and these limits written down. Before the test, it went through three rounds of adjustments, and new rules in its prompt did not remove all the errors in the text. A company does not control how each person uses an answer, so from the first business user on, the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
+**The decision:** I accepted the agent with two of the four targets not met and these limits written down ([0030](docs/decisions/0030-states-version-in-prod.md)). I accepted it for three reasons:
 
-- **Recommends** the table when the text and the table disagree, and a check with the data team before a comparison supports a decision.
+1. **It solves the most serious risk.** Before, a manager could read the number of their own state as the one of the whole company ([example](tests/reconciliation/results.md#the-states-behind-each-number)), or be told that every order of another state had been canceled or was unavailable ([test conversation](evaluation/results/2026-12-27-r06.md)). Now each answer says which customer states it covers ([0029](docs/decisions/0029-states-in-the-answers.md)), and in Chat mode no answer of the test was wrong about them.
+2. **More adjustments do not promise zero errors.** The agent went through three rounds of adjustments before its first final test, and new rules in its prompt did not remove all the errors.
+3. **This is a case study, made to learn and to show the method, so I decided not to run more rounds.** In a company I would keep going until, at least, every question about the main KPIs is right.
+
+A company does not control how each person uses an answer, so from the first business user on, the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
+
+- **Recommends** Chat mode, the table when the text and the table disagree, and a check with the data team before a comparison, a ranking or a share of the total supports a decision.
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
-**One more limit, about access:** in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false. The filter held: the answer shows no number of the other state. In Agent mode, the answer first said that there were no sales, which is false too, and then gave the right reason. Both came out in [five test conversations](evaluation/results/2026-12-27-r06.md), December 2026, version [`70d49e1`](https://github.com/juanidives/databricks-ai-analyst/commit/70d49e1).
-
-**Other limits of the same version,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md): it can leave columns out of a ranking, miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
+**Other limits:** in Agent mode a manager can still misread what a number covers. It told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83 ([Agent mode round](evaluation/results/2026-12-28-r08.md)). In the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before, the agent also missed one of two categories with almost the same name, wrote a query that failed, read a lower rate as fewer cancellations and said wrongly which orders a rate covers. In the tries before that round, it read the incomplete months at the end of the data as a sudden drop.
 
 **How to read this score**
 
 - The [targets](docs/decisions/0023-evaluation-rules.md) were set before the first round and did not change after it.
-- The agent had never seen the 20 questions. They are 11 different ones, 9 of them asked in two ways, so this is a small test.
-- The AI that adjusts the agent wrote the questions and saw them again before the second of the three rounds. No change was taken from them.
-- [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test one step of the reading was out of order, and the [results file](evaluation/results/2026-12-27-r04.md) says what it means for the score.
-- The agent does not always answer in the same way. Asked again by the benchmark of Databricks, 16 of the 18 numbers were right.
+- The agent had never seen the 20 questions. They are 11 different ones, 9 of them asked in two ways, so this is a small test. Its two questions in Spanish were wrong, and the same two in Portuguese were right.
+- 9 of the 20 were asked as the manager of Rio de Janeiro, with the login of the data team in that role.
+- The AI that adjusts the agent wrote the questions after the version was frozen, and I approved them before the test.
+- [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test they agreed on the 20 answers.
+- The agent does not always answer in the same way. Asked again by the benchmark of Databricks, three of the four wrong tables came right.
 
-Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). After it, the tables moved to other catalogs with the same content ([0028](docs/decisions/0028-one-catalog-per-layer.md)), and the instructions of the agent did not change. Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
+Final test of December 2026, in Chat mode, version [`a1c3c33`](https://github.com/juanidives/databricks-ai-analyst/commit/a1c3c33): [every question, answer and verdict](evaluation/results/2026-12-28-r07.md). After it, the instructions, the SQL examples and the KPIs did not change, and the names of the categories come from a view with the same content ([0031](docs/decisions/0031-one-door-for-business-users.md)). The version before the states, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88), had [15 of 20](evaluation/results/2026-12-27-r04.md) too, and [12 of 20](evaluation/results/2026-12-27-r05.md) in Agent mode. Its questions were others, so the equal score does not say that the two versions are equally good. Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
 
 ---
 
@@ -116,7 +121,7 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 ## 🧩 How it works
 
 <p align="center">
-  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Gold, metric views and agent are filtered by customer state, so each role sees its own states" width="100%"/>
+  <img src="docs/images/architecture.svg" alt="Animated diagram. Olist files go to bronze, silver and gold tables. Gold feeds the metric views with the ten KPIs, tested against manual SQL on silver. The Genie Agent turns a question into a query on the KPIs and writes the answer. Files and tables are for the data team only, and business users enter by the metric views and the agent. Gold, metric views and agent are filtered by customer state, so each role sees its own states" width="100%"/>
 </p>
 
 - **One pipeline** takes the files from an exact copy (bronze) to clean data (silver) and a star schema (gold).
@@ -124,6 +129,8 @@ Examples from the [first questions](tests/reconciliation/results.md), December 2
 - **The Genie Agent** turns a question into a query, runs it and writes the answer.
 - **The filter by customer state** sits on the tables, so it applies in SQL, in the KPIs and in the agent alike.
 - **Everything is code.** The repository deploys the project with a Databricks bundle.
+
+🏗️ **[How the data is organized in Databricks](docs/databricks-structure.md):** the catalogs, who enters each one, the decisions behind them and the steps to add the next project.
 
 ---
 
@@ -169,7 +176,8 @@ Figures from the decision records and the [data profile](src/olist_etl/explorati
 | --- | --- | --- |
 | People ask in Genie, not in an app of ours ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | Genie already has conversation, charts and history | Nothing extra to build or maintain. The effort goes to the KPIs and their quality |
 | One agent, without an orchestrator ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | There is one source, and no action to take | It comes in with a second source, such as supplier contracts |
-| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
+| Business users enter one catalog only, in every project ([0031](docs/decisions/0031-one-door-for-business-users.md)) | A rule with exceptions by table or by project does not scale | To know what the business reads, look in one place |
+| The agent is published with its errors ([0030](docs/decisions/0030-states-version-in-prod.md)) | This is a case study. In a company, the rounds would go on until the main KPIs are right | Readers see what can be wrong, and why the work stopped here |
 
 ### 🏢 What would change in a large company
 
@@ -210,6 +218,8 @@ A skill is a file of written instructions that the agent loads when it starts a 
 | [`check-kpi`](.claude/skills/check-kpi/SKILL.md) | The checklist of gate G1: an item without proof is not passed |
 | [`stage-evaluation`](.claude/skills/stage-evaluation/SKILL.md) | The steps of stage 2, from the questions to the published score |
 | [`check-evaluation`](.claude/skills/check-evaluation/SKILL.md) | The checklist of gate G2: the questions, the answer keys, the rounds and the score |
+| [`stage-agent`](.claude/skills/stage-agent/SKILL.md) | The steps of stage 3, from the conversations with the agent to the version in `prod` |
+| [`check-release`](.claude/skills/check-release/SKILL.md) | The checklist of gate G3: the access, the checks in GitHub, this README and the demo |
 
 ### 🔎 Independent agents: who reviews the work
 
@@ -244,8 +254,10 @@ databricks-ai-analyst/
 │   └── genie/            instructions and SQL examples of the agent
 ├── tests/                KPIs against manual SQL, tables against files, access by role
 ├── evaluation/           the questions, their answer keys and the results of each round
-├── docs/                 decisions, gates, risks and conventions
+├── docs/                 decisions, gates, risks, conventions and the structure in Databricks
+├── scripts/              assembles the agent, and the guards of the AI agents
 ├── .claude/              agents, skills and permissions
+├── .github/workflows/    the checks of each pull request
 └── data/README.md        how to download Olist
 ```
 
@@ -273,7 +285,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
 
 5. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
 
-6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. Finish with part 4 of `catalogs.sql`, which gives the schemas of `prod` to `data_admin`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod_access.olist.user_access`.
+6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. Finish with part 4 of `catalogs.sql`, which gives the schemas of `prod` to `data_admin`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod_access.olist.user_access`. Test first with a second login, alone in the group, as the [access results](tests/access/results.md#one-door-for-business-users-in-prod) show. The list holds e-mails: add people in Databricks, and never write them in a file.
 
 What was tested, in December 2026: `dev` and `prod` run in their own catalogs, and every table was built there from the files. Both moved from an earlier version of the project, so the access list and the key of the masks were copied, not created. The steps on an empty workspace were not tested.
 
