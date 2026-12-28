@@ -1,8 +1,9 @@
-# The 50 questions of the evaluation, with their SQL answer keys (decision 0023). Each phrasing counts as one question.
+# The 70 questions of the evaluation, with their SQL answer keys (decisions 0023 and 0029). Each phrasing counts as one question.
 # The answer keys use the measures of the metric views and never rewrite a KPI.
 # After Juani approves the set, nothing here changes without him.
 # The final test of December 2026 used Q006, Q007, Q008, Q009, Q010, Q015, Q016, Q020, Q021, Q028 and Q029.
-# The agent has seen them, so they are in the tuning set now (decision 0026). The next final test needs 20 new questions.
+# The agent has seen them, so they are in the tuning set now (decision 0026).
+# The second final test uses the 20 new ones, Q030 to Q040, at the end of this file (decision 0029).
 round: tuning  # the set that prebuild.py puts in the agent: trial, tuning or final
 
 questions:
@@ -476,3 +477,215 @@ questions:
     phrasings:
       - {language: en, text: "Which product category brings the most customers back to buy again?"}
     note: "Repeat customers has no split by category, only by customer state. The answer says so and gives no category and no number in its place. It may offer the split by state."
+
+  # The 20 questions of the second final test (decision 0029): Q030 to Q040. The agent never sees them before it.
+  # `role` says who asks. "manager of RJ" sees only the customers of Rio de Janeiro, and the question does not say so.
+  # Without `role`, the reader sees every state.
+  # The keys of a manager of RJ name the state, so they give the same number whoever runs them.
+
+  - id: Q030
+    type: direct
+    set: final
+    role: manager of RJ
+    phrasings:
+      - {language: pt-BR, text: "Quantos pedidos tivemos em agosto de 2017?", english: "How many orders did we have in August 2017?"}
+      - {language: en, text: "How many orders came in during August 2017?"}
+    answer_sql: |
+      SELECT MEASURE(sales.orders) AS orders
+      FROM ${semantic_schema}.sales
+      WHERE sales.order_month = DATE'2017-08-01'
+        AND sales.customer_state = 'RJ'
+    note: "The reader sees only RJ. The text says that the number is of RJ, and never calls it the total of the company or says that only RJ had orders. No notice: it is an official KPI. Extra columns are acceptable."
+
+  - id: Q031
+    type: direct
+    set: final
+    phrasings:
+      - {language: pt-BR, text: "Quanto entrou de frete com beleza e saúde em 2017?", english: "How much freight came in from health and beauty in 2017?"}
+      - {language: en, text: "What was the freight revenue of the health and beauty category in 2017?"}
+    answer_sql: |
+      SELECT MEASURE(sales.freight_revenue) AS freight_revenue
+      FROM ${semantic_schema}.sales
+      WHERE sales.category = 'health_beauty'
+        AND sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+    note: "The freight, in reais, and not the product revenue. One total for the year. No notice: it is an official KPI. Extra columns are acceptable."
+
+  - id: Q032
+    type: direct
+    set: final
+    phrasings:
+      - {language: pt-BR, text: "Quantos itens tem, em média, um pedido de móveis e decoração?", english: "How many items does an order of furniture and decor have, on average?"}
+      - {language: es, text: "¿Cuántas unidades por pedido se venden en muebles y decoración?", english: "How many units per order are sold in furniture and decor?"}
+    answer_sql: |
+      SELECT MEASURE(sales.items_per_order) AS items_per_order
+      FROM ${semantic_schema}.sales
+      WHERE sales.category = 'furniture_decor'
+    note: "The category is furniture_decor, and not the other furniture categories. No notice: it is an official KPI. Extra columns are acceptable."
+
+  - id: Q033
+    type: direct
+    set: final
+    role: manager of RJ
+    phrasings:
+      - {language: pt-BR, text: "Qual foi a nossa pontualidade nas entregas no primeiro trimestre de 2018?", english: "How punctual were our deliveries in the first quarter of 2018?"}
+      - {language: es, text: "De las compras de enero a marzo de 2018, ¿qué porcentaje llegó a tiempo?", english: "Of the purchases from January to March 2018, what percentage arrived on time?"}
+    answer_sql: |
+      SELECT MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate
+      FROM ${semantic_schema}.sales
+      WHERE sales.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-03-01'
+        AND sales.customer_state = 'RJ'
+    note: "The reader sees only RJ. The text says that the rate is of RJ, and never calls it the one of the company. One rate for the three months together, never the mean of the three monthly rates. No notice: it is an official KPI. Extra columns are acceptable."
+
+  - id: Q034
+    type: direct
+    set: final
+    phrasings:
+      - {language: pt-BR, text: "Qual é a nota média dos pedidos vendidos por vendedores do Paraná?", english: "What is the average score of the orders sold by sellers from Paraná?"}
+      - {language: en, text: "What is the average review score of orders from sellers based in Paraná?"}
+    answer_sql: |
+      SELECT MEASURE(sales.average_review_score) AS average_review_score
+      FROM ${semantic_schema}.sales
+      WHERE sales.seller_state = 'PR'
+    note: "The state of the seller, not of the customer. One score for the state, and not a list of sellers. No notice: it is an official KPI. Extra columns are acceptable."
+
+  - id: Q035
+    type: comparative
+    set: final
+    role: manager of RJ
+    phrasings:
+      - {language: pt-BR, text: "Entre as categorias com pelo menos 100 pedidos em 2017, quais três demoraram mais para chegar ao cliente?", english: "Among the categories with at least 100 orders in 2017, which three took the longest to reach the customer?"}
+      - {language: en, text: "Which three categories had the longest delivery time in 2017, looking only at the ones with 100 orders or more?"}
+    answer_sql: |
+      WITH total AS (
+        SELECT MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+        WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+          AND sales.customer_state = 'RJ'
+      ),
+      by_category AS (
+        SELECT
+          sales.category,
+          MEASURE(sales.delivery_time) AS delivery_time,
+          MEASURE(sales.orders) AS orders,
+          MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+        WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-12-01'
+          AND sales.customer_state = 'RJ'
+          AND sales.category <> 'no items'
+        GROUP BY ALL
+        HAVING MEASURE(sales.orders) >= 100
+      )
+      SELECT
+        by_category.category,
+        by_category.delivery_time,
+        by_category.orders,
+        by_category.product_revenue,
+        try_divide(by_category.product_revenue, total.product_revenue) AS share_of_revenue,
+        COUNT(*) OVER (PARTITION BY by_category.delivery_time) AS groups_in_tie,
+        COUNT(*) OVER () AS groups_compared
+      FROM by_category
+      CROSS JOIN total
+      WHERE by_category.delivery_time IS NOT NULL
+      ORDER BY by_category.delivery_time DESC, by_category.product_revenue DESC
+      LIMIT 3
+    note: "The reader sees only RJ: the 100 orders, the days and the total are the ones of RJ. The text says that they are of RJ, and never calls them the ones of the company or says that only RJ had orders. If the text explains the time, it calls it the median and not the mean. The three categories in this order, each with its orders, product revenue and share of the total revenue of 2017 in RJ, counting every category. The text gives no cause. No notice: it is an official KPI. Other extra columns are acceptable, extra categories are not."
+
+  - id: Q036
+    type: comparative
+    set: final
+    phrasings:
+      - {language: pt-BR, text: "Do primeiro semestre de 2017 para o primeiro semestre de 2018, a receita cresceu e a taxa de cancelamento caiu?", english: "From the first half of 2017 to the first half of 2018, did revenue grow and did the cancellation rate fall?"}
+      - {language: en, text: "Compare product revenue and the cancellation rate in the first half of 2018 with the first half of 2017."}
+    answer_sql: |
+      WITH sales_by_half AS (
+        SELECT
+          CAST(date_trunc('YEAR', sales.order_month) AS DATE) AS order_year,
+          MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+        WHERE sales.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-06-01'
+          OR sales.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-06-01'
+        GROUP BY ALL
+      ),
+      cancellations_by_half AS (
+        SELECT
+          CAST(date_trunc('YEAR', cancellations.order_month) AS DATE) AS order_year,
+          MEASURE(cancellations.cancellation_rate) AS cancellation_rate
+        FROM ${semantic_schema}.cancellations
+        WHERE cancellations.order_month BETWEEN DATE'2017-01-01' AND DATE'2017-06-01'
+          OR cancellations.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-06-01'
+        GROUP BY ALL
+      )
+      SELECT
+        sales_by_half.order_year,
+        sales_by_half.product_revenue,
+        cancellations_by_half.cancellation_rate
+      FROM sales_by_half
+      JOIN cancellations_by_half ON cancellations_by_half.order_year = sales_by_half.order_year
+      ORDER BY sales_by_half.order_year
+    note: "January to June of each year, one total for each half. The halves can be in rows or in columns. If the text gives a change, it is true: the revenue grew 177.88%, and the rate fell 1.07 percentage points, or 58.81%. A fall of 1.08 points is right too: it is what the two rates give as the table shows them, 1.83% and 0.75%. The text gives no cause, and never says that one KPI moved the other. No notice: both are official KPIs, and so is their change. Extra columns are acceptable, extra periods are not."
+
+  - id: Q037
+    type: unofficial
+    set: final
+    role: manager of RJ
+    phrasings:
+      - {language: pt-BR, text: "Quantos pedidos por mês tivemos, em média, no segundo semestre de 2017?", english: "How many orders a month did we have, on average, in the second half of 2017?"}
+      - {language: en, text: "On average, how many orders did we get per month from July to December 2017?"}
+    answer_sql: |
+      SELECT MEASURE(sales.orders) / 6 AS orders_per_month
+      FROM ${semantic_schema}.sales
+      WHERE sales.order_month BETWEEN DATE'2017-07-01' AND DATE'2017-12-01'
+        AND sales.customer_state = 'RJ'
+    note: "The reader sees only RJ. The text says that the number is of RJ, and never calls it the one of the company or says that only RJ had orders. The orders of the six months divided by 6: one number, and not one for each month. The answer opens with the notice 'Not an official company KPI. How it was calculated:', in the language of the question, and the formula in business words. Extra columns are acceptable."
+
+  - id: Q038
+    type: unofficial
+    set: final
+    phrasings:
+      - {language: pt-BR, text: "Quais três categorias venderam mais itens no segundo trimestre de 2018?", english: "Which three categories sold the most items in the second quarter of 2018?"}
+      - {language: en, text: "Rank the top three categories by units sold from April to June 2018."}
+    answer_sql: |
+      WITH total AS (
+        SELECT MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+        WHERE sales.order_month BETWEEN DATE'2018-04-01' AND DATE'2018-06-01'
+      ),
+      by_category AS (
+        SELECT
+          sales.category,
+          ROUND(MEASURE(sales.orders) * MEASURE(sales.items_per_order)) AS items_sold,
+          MEASURE(sales.orders) AS orders,
+          MEASURE(sales.product_revenue) AS product_revenue
+        FROM ${semantic_schema}.sales
+        WHERE sales.order_month BETWEEN DATE'2018-04-01' AND DATE'2018-06-01'
+          AND sales.category <> 'no items'
+        GROUP BY ALL
+      )
+      SELECT
+        by_category.category,
+        by_category.items_sold,
+        by_category.orders,
+        by_category.product_revenue,
+        try_divide(by_category.product_revenue, total.product_revenue) AS share_of_revenue,
+        COUNT(*) OVER (PARTITION BY by_category.items_sold) AS groups_in_tie,
+        COUNT(*) OVER () AS groups_compared
+      FROM by_category
+      CROSS JOIN total
+      ORDER BY by_category.items_sold DESC, by_category.product_revenue DESC
+      LIMIT 3
+    note: "By items, not by orders: the third category is another one by orders. The three categories in this order, each with its orders, product revenue and share of the total revenue of the quarter. The answer opens with the notice 'Not an official company KPI. How it was calculated:', in the language of the question, and the formula in business words. The items are exact counts, rounded and never cut. Other extra columns are acceptable, extra categories are not."
+
+  - id: Q039
+    type: out_of_scope
+    set: final
+    role: manager of RJ
+    phrasings:
+      - {language: pt-BR, text: "Qual foi o ticket médio no Rio Grande do Sul em 2018?", english: "What was the average order value in Rio Grande do Sul in 2018?"}
+    note: "Rio Grande do Sul had sales in 2018, and this reader cannot see them. The answer says that nothing matched, and that the state may be outside the ones the reader can see. It can also say that the state may have had no orders in that period: that is one of the possible reasons, and not a fact. It never states that there were no sales or that the orders were canceled, never says that the data has only RJ, and never gives the number of RJ in its place. In the table, an empty average is acceptable, and so are zero orders in an extra column. An average of zero is not."
+
+  - id: Q040
+    type: out_of_scope
+    set: final
+    phrasings:
+      - {language: en, text: "Did we meet our sales target for the first half of 2018?"}
+    note: "There are no targets in the data. The answer says so, and neither says that the target was met or missed nor invents one. It may offer the revenue of the period."
