@@ -25,7 +25,7 @@ jobs:
         with:
           version: "0.10.12"
           enable-cache: false
-      # Reads the instructions, the SQL examples and the questions, and fails when a file is broken.
+      # Reads the instructions, the SQL examples and the questions, and fails when one cannot be read. It does not run the SQL.
       - run: uv run --locked --no-dev python scripts/prebuild.py
 
   guards:
@@ -38,12 +38,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      # The tests expect a work branch in both repositories. The private one is an empty stand-in: nothing private is read here.
+      # The tests expect a work branch in both repositories. The private one is a stand-in without files: nothing private is
+      # read here. It needs one commit, because the guard refuses every write in a repository that has none.
       # The guard asks GitHub about a branch with many commits, and here it has no login. So the branch counts from this commit.
       - shell: bash
         run: |
           git switch -c ci/checks
           git update-ref refs/remotes/origin/main HEAD
           git init -q -b ci/checks private
+          git -C private -c user.name=ci -c user.email=ci@example.com commit -q --allow-empty -m "Stand-in"
       - run: python scripts/hooks/test_git_guard.py
       - run: python scripts/hooks/test_git_side_guard.py
