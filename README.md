@@ -86,6 +86,8 @@ A company does not control how each person uses an answer, so from the first bus
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
+**In a conversation:** people do not ask single questions. So the agent also answered [five conversations of three questions](evaluation/results/2026-12-27-r06.md), on the version before this one (December 2026, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88)). Across the two modes, it kept the period and the filters in the 16 answers that needed them from the question before. It had 10 of 15 answers right in Chat mode and 7 of 15 in Agent mode. This is not a score: the questions are few and had no target. The most serious error was to tell a manager that every order of another state had been canceled or was unavailable. Because of errors like that one, each answer now says which states it covers.
+
 **Other limits:** in Agent mode a manager can still misread what a number covers. It told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83 ([Agent mode round](evaluation/results/2026-12-28-r08.md)). In the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before, the agent also missed one of two categories with almost the same name, wrote a query that failed, read a lower rate as fewer cancellations and said wrongly which orders a rate covers. In the tries before that round, it read the incomplete months at the end of the data as a sudden drop.
 
 **How to read this score**
