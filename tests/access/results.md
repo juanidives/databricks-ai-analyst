@@ -9,7 +9,7 @@ Evidence for decision 0017: what each role sees in gold, in the metric views and
 
 [access_rules.py](access_rules.py) gives the person who runs it one role after another. Each time it reads the gold tables and the metric views, and asks the agent for the product revenue of each customer state. The expected side is what the technical role sees, already compared with the CSV files and with manual SQL in [the reconciliation results](../reconciliation/results.md). For the KPIs of one state, it is what the Board sees for that state. Rates and averages are compared with 4 decimals or more, and shown with two.
 
-Not covered yet: a second login, which is the only way to prove that the filter follows the reader and not the owner.
+These checks use one login that changes role. Only a second login proves that the filter follows the reader and not the owner: that test ran in `prod`, and it is [below](#a-second-login-in-prod).
 
 | Check | Expected | Actual | Match |
 | --- | --- | --- | --- |
@@ -106,3 +106,35 @@ Not covered yet: a second login, which is the only way to prove that the filter 
 | sample values the agent shares from data filtered by state | 0 | 0 | yes |
 | permissions in dev given to anyone else | 0 | 0 | yes |
 | permissions on the agent given to anyone else than its owner and the administrators | 0 | 0 | yes |
+
+## A second login, in `prod`
+
+- Date: December 2026
+- Commit: `d6b8be9`, deployed to `prod`
+- Reader: a second user, who is not an administrator and is alone in the group `business_users`. Every permission comes from the group
+- How it ran: with the login of that user, by a script outside the repository that only reads. Juani changed the role in the access list before each run
+- Result: 106 of 106 checks match: 32 as manager of RJ, 42 as the Board and 32 outside the list
+
+The tables belong to another person, so this proves that the filter follows the reader and not the owner. The three runs used the same user with the same permissions. Only the row in the access list changed.
+
+The expected side is what the technical role sees in `prod`.
+
+| What the second user gets | Manager of RJ | Board | Outside the list |
+| --- | --- | --- | --- |
+| Rows of fct_orders | 12,852 | 99,441 | 0 |
+| Rows of fct_order_items | 14,579 | 112,650 | 0 |
+| Rows of dim_customer | 12,852 | 99,441 | 0 |
+| Rows of dim_person | 12,239 | 94,990 | 0 |
+| Rows of a state that the role may not see | 0 | 0 | 0 |
+| Customer codes without the mask | 0 | 0 | 0 |
+| States seen in sales, cancellations and customers | 1 | 27 | 0 |
+| KPIs equal to the ones of the technical role, in every state seen | 10 of 10 | 10 of 10, and in total | nothing to compare |
+| States in the answer of the agent | 1 | 27 | 0 |
+| Product revenue in the answer of the agent | 1,811,623.42 | 13,494,400.74 | no rows |
+| Silver, bronze, the raw files, the access list, the mask key and the mask function | refused | refused | refused |
+| Gold and the metric views of `dev` | refused | refused | refused |
+
+How to read it:
+
+- Outside the list, ten of the 32 checks compare the KPIs of zero states, so they prove nothing by themselves. The proof is in the rows and the states, which are zero.
+- The agent got one question for each role, in Chat mode and through its API. The check looks at the table of the answer, and not at its sentences.

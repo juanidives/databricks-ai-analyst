@@ -278,3 +278,24 @@ The only difference in rows is in the category names: silver adds two English na
 | identical rows: gold dim_person | 94,990 | 94,990 | yes |
 | identical rows: gold dim_seller | 3,095 | 3,095 | yes |
 | identical rows: gold dim_product | 32,951 | 32,951 | yes |
+
+## The same checks in `prod`
+
+- Date: December 2026
+- Commit: `d6b8be9`, deployed to `prod`
+- Command: `databricks bundle run quality_checks -t prod --profile <profile>`
+- Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files
+
+Every line it printed is the same as in the tables of `dev` above, so they are not repeated here.
+
+**The agent in `prod` is the one of the final test** (`8ee5c88`). It was read back from Databricks and compared with the repository:
+
+| Part | Result |
+| --- | --- |
+| Instructions | Same text |
+| SQL examples | The same 17 |
+| Data sources | The same 4, with the same columns |
+| Metric views | The same definition in `dev` and in `prod` |
+| Evaluation questions | None in `prod`. Only the agent in `dev` holds them |
+
+Nothing changed in `src/genie/` or `src/semantic/` after the final test.
