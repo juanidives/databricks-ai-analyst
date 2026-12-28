@@ -13,7 +13,7 @@ Writes only in `databricks.yml`, `resources/`, `src/`, `tests/` and `data/README
 
 - Load `databricks-core` and the skill of each step (table below). They hold the technical know-how; this file holds the order and the rules.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
-- Read decisions 0004 to 0007, 0010, 0011 and 0015 to 0017, and the open questions of G1 in `docs/gates.md`.
+- Read decisions 0004 to 0007, 0010, 0011, 0015 to 0017 and 0028, and the open questions of G1 in `docs/gates.md`.
 
 ## Steps
 
@@ -34,10 +34,10 @@ Step 4 does not depend on steps 2 and 3, so it can run while Juani decides the r
 
 ### 1. Bundle and landing
 
-- Check the name of the default catalog first, and use it as the default of the catalog variable.
+- One catalog per environment, `dev` and `prod`, with the same schemas in both (decision 0028).
 - `databricks.yml`: direct engine, variables for the catalog and each schema, targets `dev` (default) and `prod`. No host, user name, e-mail or fixed ID here or in any file of this stage. `prod` is defined and not deployed before G3.
 - Schema names come out exactly as in the conventions. Check how the target mode changes resource names before the first deploy.
-- The `landing` schema and the `olist` Volume belong to the `dev` target only, protected against destroy: both targets read them, and one resource cannot have two owners. The project manager records this as a decision before the first deploy.
+- The catalog `landing`, its schema and its Volume belong to the `dev` target only, protected against destroy: both targets read them, and one resource cannot have two owners (decisions 0015 and 0028).
 - Upload the files of the eight tables in decision 0004, as downloaded. Never open or save them in another program first. Leave the geolocation file out.
 - Prove the upload: the size of each file in the Volume equals the local size.
 - `data/README.md`: where to download, which eight files, how to upload, the license and the credit to Olist.

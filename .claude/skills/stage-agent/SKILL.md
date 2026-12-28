@@ -15,7 +15,7 @@ Writes only in `.github/workflows/`, `README.md`, `docs/images/`, `evaluation/`,
 
 - Load `databricks-core` and the skill of each step (table below). They hold the technical know-how; this file holds the order and the rules.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
-- Read decisions 0009, 0010, 0017 to 0024, 0026 and 0027, risks R2, R9 and R10, and the open questions of G3 in `docs/gates.md`.
+- Read decisions 0009, 0010, 0017 to 0024 and 0026 to 0028, risks R2, R9 and R10, and the open questions of G3 in `docs/gates.md`.
 - The free use of Genie ends at the end of January 2027 (risk R9). Steps 1 and 2 and the video finish before that date. If they cannot, tell Juani as soon as you know, with the cost.
 
 ## Steps
@@ -52,7 +52,7 @@ The final test asked single questions, and people have conversations. This step 
 - Never run the pipelines of `dev` and `prod` at the same time: Free Edition allows one active pipeline per type.
 - Juani writes the access list of `prod` himself. No e-mail goes into a file, a pull request or a screenshot.
 - Run `quality_checks` in `prod`, and add its result to `tests/reconciliation/results.md`.
-- The permissions follow the table of decision 0017 and live in `resources/`, in the `prod` target only: read gold and the metric views, and use the agent. Nothing on the access schema, landing, bronze or silver, and nothing in `dev`.
+- The permissions follow the table of decision 0017 and live in `resources/`, in the `prod` target only: enter the catalog `prod`, read gold and the metric views, and use the agent. Nothing on the access schema, landing, bronze or silver, and nothing in `dev`.
 - They go to a group, because an e-mail cannot be in a file. Check first that Free Edition lets you create one that Unity Catalog accepts. If it does not, no business user gets permission: bring Juani the options, and write it in the draft of the gate record. Check also that the bundle can give the group the use of the agent and of a SQL warehouse, which the reader needs to ask.
 - Juani creates the second login and puts it in the group, alone. Its permission is part of the test, and no business user enters the group until the test passes (decision 0017). It reads gold, with the customer codes masked, and the metric views, and asks the agent, first as a manager of one state, then as the Board and then outside the list. Compare it with `tests/access/results.md`, and add the result there.
 - If Free Edition does not allow a second login, no business user gets permission. Bring Juani the options, and write in the draft of the gate record what is not proven.

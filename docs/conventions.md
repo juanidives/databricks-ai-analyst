@@ -5,7 +5,7 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Principles
 
 1. Each piece of data has one home. No copies "just in case".
-2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exception for the access list, the mask key and the group of the business users: decision 0017).
+2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exceptions: the access list, the mask key and the group of the business users, decision 0017; the owner group and the catalog `sandbox`, decision 0028).
 3. Anything an agent must read is a real file in the repository (md, yaml, sql, json, csv).
 4. Raw data is never edited. The Olist files stay in the Volume exactly as downloaded.
 5. Every structural change is written down as a decision record.
@@ -94,23 +94,25 @@ A folder is created only when its stage needs it. Folders never start with a num
 
 ## Unity Catalog layout
 
-Dev and prod are two bundle targets in the same Free Edition workspace, separated by schema. The raw files are uploaded once and serve both. Business users only ever read `prod`; `dev` is for the data team alone (decision 0017).
+Dev and prod are two bundle targets in the same Free Edition workspace, each with its own catalog and the same schemas (decision 0028). The raw files are uploaded once and serve both. Business users can only enter `prod`; `dev` is for the data team alone (decision 0017).
 
 | Layer | dev | prod | Holds |
 | --- | --- | --- | --- |
-| Landing | `landing.olist` (Volume) | `landing.olist` (Volume) | Olist CSV files, as downloaded |
-| Bronze | `dev_bronze` | `prd_bronze` | Faithful copy of the CSV files |
-| Silver | `dev_silver` | `prd_silver` | Clean, typed data |
-| Gold | `dev_gold` | `prd_gold` | Star schema |
-| Semantic | `dev_semantic` | `prd_semantic` | Metric views |
-| Access | `dev_access` | `prd_access` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
+| Landing | `landing.olist.files` (Volume) | `landing.olist.files` (Volume) | Olist CSV files, as downloaded |
+| Bronze | `dev.olist_bronze` | `prod.olist_bronze` | Faithful copy of the CSV files |
+| Silver | `dev.olist_silver` | `prod.olist_silver` | Clean, typed data |
+| Gold | `dev.olist_gold` | `prod.olist_gold` | Star schema |
+| Semantic | `dev.olist_semantic` | `prod.olist_semantic` | Metric views |
+| Access | `dev.olist_access` | `prod.olist_access` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
 
-All schemas live in the default Free Edition catalog.
+A new project adds its own schemas to the same catalogs. Courses and trials go in the catalog `sandbox`, and the project uses nothing from `workspace`, the default catalog of Free Edition.
 
 ## Names and identifiers
 
 | What | Format | Example |
 | --- | --- | --- |
+| Catalog | Environment, or `landing` | `dev`, `prod` |
+| Schema | Project + layer | `olist_gold` |
 | Bronze and silver table | Source name without the `olist_` prefix and `_dataset` suffix | `order_items` |
 | Gold table | `fct_` or `dim_` + subject | `fct_order_items`, `dim_seller` |
 | Metric view | Subject | `sales` |

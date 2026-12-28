@@ -4,6 +4,8 @@
 
 Decided by Juani, December 2026. The wording was drafted by the project manager and is approved when Juani merges it. Applied in `dev` and in `prod`.
 
+Decision 0028 adds, in December 2026: `dev` and `prod` are separate catalogs, and business users can enter `prod` only.
+
 ## Context
 
 Three needs came up before the KPIs were published:
