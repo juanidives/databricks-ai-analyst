@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" xml:lang="pt-BR" aria-labelledby="t d">
+<title id="t">Databricks AI Analyst</title>
+<desc id="d">Pergunte sobre vendas do seu jeito e receba o número oficial. Um chat oferece três perguntas. A da receita por mês leva à consulta SQL sobre o KPI oficial.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#FFFFFF" fill-opacity="0.06"/></pattern>
+</defs>
+<style>
+.flow{stroke-dasharray:8 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+.pulse{animation:pulse 2.4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.1;transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+</style>
+<rect width="1280" height="320" rx="16" fill="url(#bg)"/>
+<rect width="1280" height="320" rx="16" fill="url(#dots)"/>
+<path d="M620,41.3 L640,43.0 L660,45.6 L680,48.4 L700,50.2 L720,50.1 L740,47.7 L760,42.7 L780,36.1 L800,28.8 L820,22.2 L840,17.5 L860,15.3 L880,15.7 L900,18.3 L920,22.0 L940,25.6 L960,28.4 L980,29.9 L1000,30.2 L1020,29.9 L1040,30.0 L1060,31.3 L1080,34.3 L1100,38.9 L1120,44.4 L1140,49.8 L1160,53.8 L1180,55.5 L1200,54.3 L1220,50.4 L1240,44.6 L1260,38.0" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.5"/>
+<path d="M620,49.2 L640,51.3 L660,53.5 L680,54.8 L700,54.4 L720,51.8 L740,47.2 L760,41.2 L780,34.7 L800,29.0 L820,25.1 L840,23.6 L860,24.4 L880,27.1 L900,30.7 L920,34.2 L940,36.9 L960,38.3 L980,38.7 L1000,38.5 L1020,38.7 L1040,39.9 L1060,42.6 L1080,46.6 L1100,51.3 L1120,55.8 L1140,59.0 L1160,60.0 L1180,58.5 L1200,54.6 L1220,49.1 L1240,43.0 L1260,37.5" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.43"/>
+<path d="M620,56.9 L640,58.5 L660,59.4 L680,58.8 L700,56.3 L720,52.1 L740,46.7 L760,41.1 L780,36.3 L800,33.2 L820,32.2 L840,33.3 L860,36.0 L880,39.5 L900,42.8 L920,45.3 L940,46.6 L960,47.0 L980,46.9 L1000,47.1 L1020,48.2 L1040,50.5 L1060,53.9 L1080,57.8 L1100,61.5 L1120,63.9 L1140,64.4 L1160,62.7 L1180,58.9 L1200,53.8 L1220,48.4 L1240,43.6 L1260,40.2" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.36"/>
+<path d="M620,63.6 L640,64.1 L660,63.4 L680,61.0 L700,57.3 L720,52.6 L740,47.9 L760,44.0 L780,41.6 L800,41.1 L820,42.4 L840,45.0 L860,48.2 L880,51.2 L900,53.5 L920,54.7 L940,55.0 L960,55.0 L980,55.1 L1000,56.1 L1020,58.0 L1040,60.8 L1060,64.0 L1080,66.9 L1100,68.7 L1120,68.8 L1140,67.0 L1160,63.4 L1180,58.9 L1200,54.1 L1220,50.0 L1240,47.2 L1260,45.9" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.29"/>
+<path d="M620,69.0 L640,68.2 L660,66.1 L680,62.9 L700,59.0 L720,55.1 L740,52.0 L760,50.3 L780,50.1 L800,51.5 L820,54.0 L840,56.8 L860,59.5 L880,61.5 L900,62.5 L920,62.8 L940,62.8 L960,62.9 L980,63.6 L1000,65.2 L1020,67.4 L1040,70.0 L1060,72.2 L1080,73.4 L1100,73.2 L1120,71.4 L1140,68.2 L1160,64.2 L1180,60.2 L1200,56.8 L1220,54.6 L1240,53.7 L1260,54.0" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.21999999999999997"/>
+<path d="M620,73.4 L640,71.6 L660,68.9 L680,65.8 L700,62.7 L720,60.4 L740,59.2 L760,59.3 L780,60.7 L800,62.8 L820,65.3 L840,67.6 L860,69.2 L880,70.1 L900,70.3 L920,70.2 L940,70.3 L960,70.8 L980,72.0 L1000,73.8 L1020,75.7 L1040,77.3 L1060,78.1 L1080,77.7 L1100,76.0 L1120,73.3 L1140,70.0 L1160,66.7 L1180,64.0 L1200,62.3 L1220,61.8 L1240,62.2 L1260,63.2" fill="none" stroke="#4FD1C5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0 9" opacity="0.14999999999999997"/>
+<text x="56" y="112" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="600" fill="#FF5F46" text-anchor="start" letter-spacing="3">DATABRICKS · KPIS GOVERNADOS · AGENTE DE IA</text>
+<text x="56" y="176" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="55" font-weight="700" fill="#FFFFFF" text-anchor="start" >Databricks AI Analyst</text>
+<text x="56" y="224" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400" fill="#C9D6E3" text-anchor="start" >Pergunte sobre vendas do seu jeito. Receba o número oficial.</text>
+<text x="56" y="270" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#8EA3B8" text-anchor="start" >Juan Antonio Morales · Gerente de Projetos de Dados · Data &amp; Analytics · IA Generativa</text>
+<clipPath id="chat"><rect x="690" y="72" width="256" height="224" rx="14"/></clipPath>
+<rect x="690" y="72" width="256" height="224" rx="14" fill="#E8EEF6" stroke="none" stroke-width="1.5"/>
+<rect x="690" y="72" width="256" height="7" fill="#FF5F46" clip-path="url(#chat)"/>
+<rect x="674" y="96" width="214" height="38" rx="12" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="690" y="120" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" fill="#14304F" text-anchor="start">Oi! Como posso ajudar hoje?</text>
+<rect x="674" y="146" width="206" height="36" rx="12" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="690" y="169" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="400" fill="#14304F" text-anchor="start">Escolha uma ou faça a sua.</text>
+<rect x="674" y="202" width="122" height="28" rx="14" fill="#FFFFFF" stroke="#FF5F46" stroke-width="1.4"/>
+<text x="735.0" y="220.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#D8402A" text-anchor="middle">Top categorias</text>
+<rect x="804" y="202" width="130" height="28" rx="14" fill="#FFFFFF" stroke="#FF5F46" stroke-width="1.4"/>
+<text x="869.0" y="220.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#D8402A" text-anchor="middle">Entrega no prazo</text>
+<rect x="674" y="242" width="142" height="28" rx="14" fill="#FF5F46" stroke="#FF5F46" stroke-width="1.4"/>
+<text x="745.0" y="260.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Receita por mês</text>
+<clipPath id="code"><rect x="984" y="72" width="264" height="224" rx="14"/></clipPath>
+<rect x="984" y="72" width="264" height="224" rx="14" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="984" y="72" width="264" height="30" fill="#DDE6F1" clip-path="url(#code)"/>
+<circle cx="1002" cy="87" r="4.5" fill="#FF5F46"/>
+<circle cx="1017" cy="87" r="4.5" fill="#F2B23E"/>
+<circle cx="1032" cy="87" r="4.5" fill="#2EC27E"/>
+<text x="1232" y="91.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="500" fill="#3F566F" text-anchor="end">receita_por_mes.sql</text>
+<text x="1000" y="132" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">1</text>
+<text x="1016" y="132" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#1F5FBF" font-weight="700">SELECT</tspan></text>
+<text x="1000" y="160" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">2</text>
+<text x="1016" y="160" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#14304F">  </tspan><tspan fill="#0B7A66">order_month</tspan><tspan fill="#14304F">,</tspan></text>
+<text x="1000" y="188" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">3</text>
+<text x="1016" y="188" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#14304F">  </tspan><tspan fill="#A85B00">MEASURE</tspan><tspan fill="#14304F">(</tspan><tspan fill="#0B7A66">product_revenue</tspan><tspan fill="#14304F">)</tspan></text>
+<text x="1000" y="216" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">4</text>
+<text x="1016" y="216" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#1F5FBF" font-weight="700">FROM</tspan><tspan fill="#14304F"> prod_semantic.olist.sales</tspan></text>
+<text x="1000" y="244" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">5</text>
+<text x="1016" y="244" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#1F5FBF" font-weight="700">GROUP BY ALL</tspan></text>
+<text x="1000" y="272" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12" fill="#9AAABC">6</text>
+<text x="1016" y="272" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="12.2" xml:space="preserve"><tspan fill="#1F5FBF" font-weight="700">ORDER BY</tspan><tspan fill="#14304F"> </tspan><tspan fill="#0B7A66">order_month</tspan></text>
+<path class="flow" d="M816,256 H984" fill="none" stroke="#4FD1C5" stroke-width="2.6"/>
+<circle class="pulse" cx="965" cy="256" r="19" fill="#FF5F46"/>
+<circle cx="965" cy="256" r="16" fill="#FF5F46"/>
+<path d="M958,256 H971 M966,250.5 L971.5,256 L966,261.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

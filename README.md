@@ -8,6 +8,11 @@
   <img src="https://img.shields.io/badge/Genie-AI_agent-051221?style=flat" alt="Genie AI agent"/>
   <img src="https://img.shields.io/badge/KPIs-10_checked-051221?style=flat" alt="10 KPIs checked"/>
   <img src="https://img.shields.io/badge/Claude_Code-agents_%26_skills-051221?style=flat&logo=anthropic" alt="Claude Code agents and skills"/>
+  <img src="https://img.shields.io/badge/README-EN_%7C_PT-051221?style=flat" alt="README in English and Portuguese"/>
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.pt-BR.md">Português</a>
 </p>
 
 <p align="center">
