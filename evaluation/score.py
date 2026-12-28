@@ -3,11 +3,14 @@
 In Chat mode the benchmark of Databricks returns the table of an answer or its text, never both. An answer is right only
 when both are right (decision 0023), so each question is asked in a new conversation, which returns the two.
 
-  uv run python evaluation/score.py ask   <answers> --space <id> --profile <profile>
+  uv run python evaluation/score.py ask   <answers> --space <id> --profile <profile> --warehouse <id> [--role <reader>]
   uv run python evaluation/score.py score <answers> --space <id> --profile <profile> --warehouse <id> --out <file>
-                                          [--readings <project manager> <verifier>] [--benchmark <run id>] [--stopped]
+                                          [--readings <project manager> <verifier>] [--benchmark <run id>...] [--stopped]
 
 <answers> is a folder outside the repository: it holds IDs of the workspace.
+A question with a `role`, such as "manager of RJ", is asked only with --role, when the login has that role. Without --role,
+ask takes the questions of the reader who sees every state. The two go in the same folder. This script never changes a role:
+it looks at the states the login sees, and stops when they are not the ones of the reader.
 Without --readings, the file is a draft to read the answers. Each reader writes a file and does not see the other one.
 An answer is right only when both readers say so (decision 0024):
   Q001a: {text: right}
@@ -36,6 +39,7 @@ STOPPED = ("COMPLETED", "FAILED", "CANCELLED", "QUERY_RESULT_EXPIRED")
 UNFINISHED = re.compile(r"RATE_LIMIT|TIMEOUT|NETWORK|RETRYABLE|CANCELLED")
 TARGETS = {"direct": "100%", "comparative": "75%", "unofficial": "75%", "out_of_scope": "100%"}
 READERS = ("project manager", "verifier")
+EVERY_STATE = "every state"
 COUNTS = ("orders", "items_sold", "groups_in_tie", "groups_compared")
 # An answer key only reads: one statement, no word that writes, and no function outside this list. The last four are not
 # functions, but they also come before a parenthesis.
@@ -98,6 +102,10 @@ def round_questions(commit):
             for letter, phrasing in zip("ab", question["phrasings"]):
                 items[question["id"] + letter] = question | phrasing
     return current, items
+
+
+def asked_as(question):
+    return question.get("role", EVERY_STATE)
 
 
 def answered(message):
@@ -173,6 +181,11 @@ def ask_all():
         raise SystemExit("The answers hold IDs of the workspace. Choose a folder outside any repository.")
     commit = check_version()
     current, items = round_questions(commit)
+    readers = sorted({asked_as(question) for question in items.values()})
+    if args.role not in readers:
+        raise SystemExit(f"No question of this round is asked as '{args.role}'. The readers are: {', '.join(readers)}.")
+    items = {code: question for code, question in items.items() if asked_as(question) == args.role}
+    check_role(args.role)
     version = {"commit": commit, "round": current}
     args.answers.mkdir(parents=True, exist_ok=True)
     about = args.answers / "round.json"
@@ -190,6 +203,7 @@ def ask_all():
     with ThreadPoolExecutor(10) as pool:
         for code, status in pool.map(attempt, items.items()):
             print(code, status, flush=True)
+    print(f"Asked as: {args.role}. Readers of this round: {', '.join(readers)}.")
 
 
 # --- score -----------------------------------------------------------------------------------------------------------
@@ -207,21 +221,38 @@ def only_reads(sql):
     return re.match(r"\s*(SELECT|WITH)\b", sql, re.I) and not WRITES.search(sql) and called <= FUNCTIONS
 
 
-def run_key(question):
-    if "answer_sql" not in question:
-        return None
+def semantic_schema():
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
-    schema = f"dev_semantic.{bundle['variables']['project']['default']}"
-    sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
-    if not only_reads(sql):
-        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
+    return f"dev_semantic.{bundle['variables']['project']['default']}"
+
+
+def run_sql(sql):
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
         reply = call("get", f"sql/statements/{reply['statement_id']}")
     if reply["status"]["state"] != "SUCCEEDED":
-        raise RuntimeError(f"The answer key failed: {clean(reply['status'])[:300]}")
+        raise RuntimeError(f"The query failed: {clean(reply['status'])[:300]}")
     return rows_of(reply)
+
+
+def run_key(question):
+    if "answer_sql" not in question:
+        return None
+    sql = Template(question["answer_sql"]).substitute(semantic_schema=semantic_schema())
+    if not only_reads(sql):
+        raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
+    return run_sql(sql)
+
+
+def check_role(reader):
+    """Stop when the login does not see the states of this reader: every number would be the one of somebody else."""
+    # The time makes the query new, so Databricks cannot answer it from its cache, with the states of the role before.
+    rows = run_sql(f"SELECT customer_state, '{datetime.now().isoformat()}' AS asked_at FROM {semantic_schema()}.sales GROUP BY ALL")[1]
+    states = {row[0] for row in rows}
+    right = len(states) == 27 if reader == EVERY_STATE else states == {reader.removeprefix("manager of ")}
+    if not right:
+        raise SystemExit(f"The login sees {len(states)} states, and they are not the ones of this reader: {reader}. Change its role first.")
 
 
 def number(value):
@@ -305,20 +336,25 @@ def compare(key, answer, ranking):
 
 
 def judge_verdicts(items):
-    if not args.benchmark:
-        return {}
-    base = f"genie/spaces/{args.space}/eval-runs/{args.benchmark}/results"
-    results, token = [], ""
-    while True:
-        page = call("get", f"{base}?page_size=50{token}")
-        results += page["eval_results"]
-        if not page.get("next_page_token"):
-            break
-        token = f"&page_token={page['next_page_token']}"
-    with ThreadPoolExecutor(8) as pool:
-        details = pool.map(lambda result: call("get", f"{base}/{result['result_id']}"), results)
     names = {hashlib.md5(code.encode()).hexdigest(): code for code in items}
-    return {names.get(d["benchmark_question_id"]): d.get("assessment", d["eval_run_status"]).lower().replace("_", " ") for d in details}
+    verdicts = {}
+    for run in args.benchmark:
+        base = f"genie/spaces/{args.space}/eval-runs/{run}/results"
+        results, token = [], ""
+        while True:
+            page = call("get", f"{base}?page_size=50{token}")
+            results += page["eval_results"]
+            if not page.get("next_page_token"):
+                break
+            token = f"&page_token={page['next_page_token']}"
+        with ThreadPoolExecutor(8) as pool:
+            details = list(pool.map(lambda result: call("get", f"{base}/{result['result_id']}"), results))
+        found = {names.get(d["benchmark_question_id"]): d.get("assessment", d["eval_run_status"]).lower().replace("_", " ") for d in details}
+        # Each reader has its own run. A question in two of them was judged once with the role of somebody else.
+        if twice := verdicts.keys() & found.keys() & items.keys():
+            raise SystemExit(f"In two runs of the benchmark: {', '.join(sorted(twice))}. Start each run with the questions of its reader only.")
+        verdicts |= found
+    return verdicts
 
 
 def text_of(message):
@@ -406,13 +442,16 @@ def score_one(code, question, key, readings):
 def write(about, results, judge, waiting):
     read = all(result["final"] != "to read" for result in results)
     again = [result["code"] for result in results if result["times"] > 1]
+    readers = [asked_as(result["question"]) for result in results]
+    readers = ", ".join(f"{reader} ({readers.count(reader)} questions)" for reader in sorted(set(readers)))
     lines = [
         f"# Round {args.out.stem}", "",
         f"- Date: {about['date']}",
         f"- Version: commit `{about['commit']}`. The agent in `dev` was the same when the questions were asked",
         f"- Questions: {len(results)}, `round: {about['round']}`",
         "- Mode: Chat, each question in a new conversation",
-        "- Role of the login: TO WRITE",
+        f"- Asked as: {readers}",
+        "- Role of the login after the round: TO WRITE",
         f"- Asked again, because Databricks did not finish: {', '.join(again) or 'none'}",
         "- Last `access_checks`: TO WRITE", "", "## Score", ""]
     if waiting:
@@ -430,14 +469,15 @@ def write(about, results, judge, waiting):
               "An answer is right when its number and its text are both right (decisions 0023 and 0024). A script compares the number with the answer key. "
               f"The {READERS[0]} and the `{READERS[1]}` read each text without seeing the verdict of the other, and both have to say that it is right. "
               "The judge is the one of the Databricks benchmark, on another answer to the same question, and it does not change the score.", ""]
-    lines += table(["Question", "Language", "Type", "Number", *(f"Text, {reader}" for reader in READERS), "Final", "Judge"], [
-        [r["code"], r["question"]["language"], r["question"]["type"].replace("_", " "), r["number"], *([reader["text"] for reader in r["said"]] or ["to read"] * 2),
+    lines += table(["Question", "Language", "Asked as", "Type", "Number", *(f"Text, {reader}" for reader in READERS), "Final", "Judge"], [
+        [r["code"], r["question"]["language"], asked_as(r["question"]), r["question"]["type"].replace("_", " "), r["number"], *([reader["text"] for reader in r["said"]] or ["to read"] * 2),
          f"**{r['final']}**", judge.get(r["code"], "not asked")]
         for r in results])
     lines += ["", "## Errors and disagreements", "", "TO WRITE", "", "## Not tested", "", "TO WRITE", "", "## Answers", ""]
     for r in results:
         question = r["question"]
         lines += [f"### {r['code']}: {r['final']}", "", f"{question['text']}" + (f" ({question['english']})" if "english" in question else ""), ""]
+        lines.append(f"- Asked as: {asked_as(question)}")
         lines.append(f"- Number: {r['number']}")
         lines.append(f"- Notice: {r['notice']}")
         lines.append(f"- Script: number {r['computed']}" + "".join(f". {note[0].upper()}{note[1:]}" for note in r["notes"]))
@@ -477,6 +517,8 @@ def score_all():
     for reader, reading in zip(READERS, readings):
         if different := set(reading) ^ set(items):
             raise SystemExit(f"The {reader} did not read the same questions: {sorted(different)}")
+    # Some keys do not name a state, so they need the reader who sees every one. The keys of a manager name theirs.
+    check_role(EVERY_STATE)
     with ThreadPoolExecutor(8) as pool:
         keys = dict(zip(items, pool.map(run_key, items.values())))
     results = [score_one(code, question, keys[code], readings) for code, question in items.items()]
@@ -492,13 +534,14 @@ if __name__ == "__main__":
     parser.add_argument("--space", required=True)
     parser.add_argument("--profile", required=True)
     parser.add_argument("--again", nargs="*", default=[], help="questions that Databricks did not finish, to ask again")
-    parser.add_argument("--warehouse")
+    parser.add_argument("--warehouse", required=True)
+    parser.add_argument("--role", default=EVERY_STATE, help='who asks, as written in the questions: "manager of RJ". Only for ask')
     parser.add_argument("--readings", type=Path, nargs=2, default=[])
-    parser.add_argument("--benchmark")
+    parser.add_argument("--benchmark", nargs="+", default=[], help="one run for each reader")
     parser.add_argument("--stopped", action="store_true", help="write a round that did not finish, without a score")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    if args.step == "score" and not (args.warehouse and args.out):
-        parser.error("score needs --warehouse and --out")
+    if args.step == "score" and not args.out:
+        parser.error("score needs --out")
     sys.stdout.reconfigure(encoding="utf-8")
     ask_all() if args.step == "ask" else score_all()
