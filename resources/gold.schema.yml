@@ -1,6 +1,6 @@
 resources:
   schemas:
     gold:
-      catalog_name: ${var.catalog}
-      name: ${var.gold_schema}
+      catalog_name: ${bundle.target}_gold
+      name: ${var.project}
       comment: Star schema for sales, delivery and reviews

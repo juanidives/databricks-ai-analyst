@@ -1,7 +1,7 @@
 """Assemble the Genie Agent from src/genie/sales_analyst, with the questions of the evaluation round, in build/.
 
 The bundle runs it every time it is loaded, so the agent in Databricks is always the one in the repository.
-The JSON cannot hold bundle variables, so the schema names are read from databricks.yml and written here.
+The JSON cannot hold bundle variables, so the names of the catalogs and the schema are written here (decision 0028).
 """
 import hashlib
 import json
@@ -104,12 +104,12 @@ def build(semantic, gold):
 
 
 bundle = read_yaml(ROOT / "databricks.yml")
-for target, settings in bundle["targets"].items():
+project = bundle["variables"]["project"]["default"]
+for target in bundle["targets"]:
     file = ROOT / "build" / target / "sales_analyst.geniespace.json"
     file.parent.mkdir(parents=True, exist_ok=True)
-    semantic, gold = (f"{settings['variables']['catalog']}.{bundle['variables'][schema]['default']}"
-                      for schema in ("semantic_schema", "gold_schema"))
-    space = build(semantic, gold)
+    semantic = f"{target}_semantic.{project}"
+    space = build(semantic, f"{target}_gold.{project}")
     # The rounds run in dev. The agent of the business users holds no evaluation question.
     if target == "dev":
         space["benchmarks"] = benchmark(semantic)

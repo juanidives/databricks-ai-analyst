@@ -10,8 +10,8 @@ resources:
             python_file: ../src/semantic/create_metric_views.py
             parameters:
               - ${workspace.file_path}/src/semantic
-              - ${var.catalog}.${var.gold_schema}
-              - ${var.catalog}.${var.semantic_schema}
+              - ${bundle.target}_gold.${var.project}
+              - ${bundle.target}_semantic.${var.project}
       environments:
         - environment_key: default
           spec:

@@ -1,8 +1,8 @@
 resources:
   schemas:
     access:
-      catalog_name: ${var.catalog}
-      name: ${var.access_schema}
+      catalog_name: ${bundle.target}_access
+      name: ${var.project}
       comment: Who sees which customer state. Holds e-mails, so it is never shared
       # The access list and the mask key exist only here, so the repository cannot rebuild them.
       lifecycle:

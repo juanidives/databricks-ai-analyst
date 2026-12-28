@@ -21,23 +21,9 @@ sync:
     - scripts/hooks/**
 
 variables:
-  catalog:
-    description: Catalog of the environment. It is the only name that changes between dev and prod (decision 0028)
-  bronze_schema:
-    description: Faithful copy of the CSV files
-    default: olist_bronze
-  silver_schema:
-    description: Clean, typed data
-    default: olist_silver
-  gold_schema:
-    description: Star schema
-    default: olist_gold
-  semantic_schema:
-    description: Metric views
-    default: olist_semantic
-  access_schema:
-    description: Access list, and the functions that filter and mask
-    default: olist_access
+  project:
+    description: Schema of the project, the same in every catalog
+    default: olist
   landing_path:
     description: Folder of the CSV files, read by both environments
     default: /Volumes/landing/olist/files
@@ -49,16 +35,13 @@ variables:
     lookup:
       warehouse: Serverless Starter Warehouse
 
+# The name of the target starts the name of its catalogs: dev_gold, prod_gold (decision 0028).
 targets:
   # No development mode: it would add the user name to every schema name.
   dev:
     default: true
-    variables:
-      catalog: dev
 
   prod:
     mode: production
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
-    variables:
-      catalog: prod

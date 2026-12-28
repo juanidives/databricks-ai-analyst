@@ -211,7 +211,7 @@ def run_key(question):
     if "answer_sql" not in question:
         return None
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
-    schema = f"{bundle['targets']['dev']['variables']['catalog']}.{bundle['variables']['semantic_schema']['default']}"
+    schema = f"dev_semantic.{bundle['variables']['project']['default']}"
     sql = Template(question["answer_sql"]).substitute(semantic_schema=schema)
     if not only_reads(sql):
         raise SystemExit(f"{question['id']}: an answer key only reads. It is one SELECT, without comments, and with the functions of the list.")
