@@ -1,0 +1,47 @@
+# What a pull request can prove without Databricks (decision 0009). It holds no credential, and nothing here deploys.
+name: Pull request checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  agent:
+    name: The agent can be assembled
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # Reads the instructions, the SQL examples and the questions, and fails when a file is broken.
+      - run: uv run --locked python scripts/prebuild.py
+
+  guards:
+    name: The guards of the AI agents
+    # The guards run on Windows, where the agents work.
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # The tests expect a work branch in both repositories. The private one is an empty stand-in: nothing private is read here.
+      - shell: bash
+        run: |
+          git switch -c ci/checks
+          git init -q -b ci/checks private
+          git -C private remote add origin https://github.com/juanidives/databricks-ai-analyst-private.git
+      - run: python scripts/hooks/test_git_guard.py
+      - run: python scripts/hooks/test_git_side_guard.py
