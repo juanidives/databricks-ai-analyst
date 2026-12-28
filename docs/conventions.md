@@ -58,7 +58,7 @@ databricks-ai-analyst/               public repository
 │   ├── olist_etl/
 │   │   ├── transformations/         pipeline SQL, one file per table
 │   │   └── explorations/            data profile, kept out of production
-│   ├── semantic/                    metric view YAML and the script that applies it
+│   ├── semantic/                    metric views, other views and the script that applies them
 │   └── genie/sales_analyst/         space.yml, tables.yml, sql_examples/
 ├── build/                           Genie JSON assembled by prebuild; out of Git
 ├── evaluation/
@@ -69,7 +69,7 @@ databricks-ai-analyst/               public repository
 │   ├── score.py                     asks the questions, compares the answers with the keys
 │   └── results/                     score of each round
 ├── tests/
-│   ├── access/                      what each role sees
+│   ├── access/                      what each role sees, and who has a permission
 │   ├── agent-bricks/                what the test app of decision 0009 showed
 │   └── reconciliation/              gold against CSV, KPI against manual SQL
 ├── scripts/
@@ -95,7 +95,7 @@ A folder is created only when its stage needs it. Folders never start with a num
 
 ## Unity Catalog layout
 
-Dev and prod are two bundle targets in the same Free Edition workspace, each with its own catalogs, one per layer. A project is a schema with the same name in all of them (decision 0028). The raw files are uploaded once and serve both. Business users can only enter `prod_gold` and `prod_semantic`; `dev` is for the data team alone (decision 0017).
+Dev and prod are two bundle targets in the same Free Edition workspace, each with its own catalogs, one per layer. A project is a schema with the same name in all of them (decision 0028). The raw files are uploaded once and serve both. Business users can only enter `prod_semantic`, and only the schema of their project, through the group `business_<project>`. Every other catalog is for the data team alone, in every project and without exceptions (decision 0031).
 
 | Layer | dev | prod | Holds |
 | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ Dev and prod are two bundle targets in the same Free Edition workspace, each wit
 | Bronze | `dev_bronze.olist` | `prod_bronze.olist` | Faithful copy of the CSV files |
 | Silver | `dev_silver.olist` | `prod_silver.olist` | Clean, typed data |
 | Gold | `dev_gold.olist` | `prod_gold.olist` | Star schema |
-| Semantic | `dev_semantic.olist` | `prod_semantic.olist` | Metric views |
+| Semantic | `dev_semantic.olist` | `prod_semantic.olist` | Metric views, and any other view that business users or an agent need |
 | Access | `dev_access.olist` | `prod_access.olist` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
 
 A new project adds its own schema to the same catalogs. Courses and trials go in the catalog `sandbox`, and the project uses nothing from `workspace`, the default catalog of Free Edition.
@@ -116,7 +116,8 @@ A new project adds its own schema to the same catalogs. Courses and trials go in
 | Schema | Project | `olist` |
 | Bronze and silver table | Source name without the `olist_` prefix and `_dataset` suffix | `order_items` |
 | Gold table | `fct_` or `dim_` + subject | `fct_order_items`, `dim_seller` |
-| Metric view | Subject | `sales` |
+| Metric view, or view | Subject | `sales`, `categories` |
+| Group of business users | `business_` + project | `business_olist` |
 | Bundle resource file | `name.type.yml` | `olist_etl.pipeline.yml` |
 | Question | `Qnnn`, and a letter for each phrasing | `Q007`, `Q007b` |
 | Evaluation round | `YYYY-MM-DD-rnn` | `results/2026-12-20-r01.md` |
@@ -145,7 +146,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
-| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027). For the states in the answers only: `src/semantic/`, `src/genie/`, and in `evaluation/` the 20 new questions and their results (decision 0029) |
+| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027). For the states in the answers only: `src/semantic/`, `src/genie/`, and in `evaluation/` the 20 new questions and their results (decision 0029). For the only door of the business users: `src/platform/`, `src/semantic/`, `src/genie/sales_analyst/tables.yml`, `scripts/prebuild.py` and `tests/access/` (decision 0031) |
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; `tests/agent-bricks/` (decision 0009); until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |

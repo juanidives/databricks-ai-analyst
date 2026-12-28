@@ -39,7 +39,7 @@ Answer each item with the file that proves it. An item without proof is not pass
 
 ## Genie Agent
 
-19. The configuration is in `src/genie/sales_analyst/`, and its tables exist in the semantic or gold schema.
+19. The configuration is in `src/genie/sales_analyst/`, and its metric views and views exist in the semantic schema (decision 0031).
 20. The instructions state the period of the data, the currency and what is out of scope, and tell the agent to say so instead of guessing.
 21. No SQL example redefines a KPI: it uses the measure.
 22. **B** Nothing in the configuration comes from a question held back for the final test.
