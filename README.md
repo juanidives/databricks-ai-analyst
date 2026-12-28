@@ -271,7 +271,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
 
 5. For `prod`, create the group `business_users` in Databricks, with access to SQL only, and take from all users the permission to create tables, materialized views and volumes in the schema `default`. Then deploy with `-t prod` and run step 3 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prd_access.user_access`.
 
-The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The same steps on an empty workspace were not tested.
+The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The permission on `default` was taken out after it. The same steps on an empty workspace were not tested.
 
 ---
 

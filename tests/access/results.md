@@ -138,3 +138,14 @@ How to read it:
 
 - Outside the list, ten of the 32 checks compare the KPIs of zero states, so they prove nothing by themselves. The proof is in the rows and the states, which are zero.
 - The agent got one question for each role, in Chat mode and through its API. The check looks at the table of the answer, and not at its sentences.
+
+### The schema `default`
+
+By default, Databricks lets every user of the workspace create tables, materialized views and volumes in this schema, and a reader could save a copy of their data there. That permission was taken out in December 2026, after the 106 checks.
+
+| Check | Result |
+| --- | --- |
+| What every user can still do there, read back from Databricks | Use the schema, and create functions and models |
+| The second login creates a table | refused, for lack of the permission |
+| The second login creates a volume | refused, for lack of the permission |
+| The second login creates a materialized view | refused earlier: this user has no access to the tool that builds it. The proof is the list of permissions |

@@ -96,7 +96,7 @@ Not run yet.
    - If the text and the table disagree, trust the table.
    - The agent makes more mistakes when it compares. Before you decide something important with a comparison, ask the data team to check it.
    - The data team can read your questions.
-7. The schema `default`. Databricks lets every user of the workspace create tables there, so a business user could save a copy of what they already see. Is that permission taken out? **Answered: yes. In December 2026 the permission to create tables, materialized views and volumes there was taken from every user. The second login tried the three, and Databricks refused them.**
+7. The schema `default`. Databricks lets every user of the workspace create tables there, so a business user could save a copy of what they already see. Is that permission taken out? **Answered: yes. In December 2026 the permission to create tables, materialized views and volumes there was taken from every user ([access results](../tests/access/results.md#the-schema-default)).**
 
 ### Decision
 
