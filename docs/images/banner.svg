@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
 <title id="t">Databricks AI Analyst</title>
-<desc id="d">Ask about sales in plain language and get the official number. A question, what is our average order, and its answer, R$ 137.41.</desc>
+<desc id="d">Ask about sales in plain language and get the official number. A question, what is our average order value, and its answer, R$ 137.41.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
 <linearGradient id="ask" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6E55"/><stop offset="1" stop-color="#E8432C"/></linearGradient>
@@ -29,9 +29,9 @@
 </g>
 <g transform="translate(122.6,26.4) scale(0.84)">
 <path d="M1176,120 C1186,140 1206,152 1232,154 C1220,142 1216,128 1217,112 Z" fill="#E8432C"/>
-<rect x="826" y="66" width="396" height="72" rx="32" fill="url(#ask)"/>
-<text x="1024.0" y="111" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="middle">What is our average order?</text>
-<g stroke="#4FD1C5" stroke-width="5" stroke-linecap="round"><path d="M800,87 L815,90"/><path d="M813,58 L825,69"/><path d="M838,40 L843,55"/></g>
+<rect x="750" y="66" width="472" height="72" rx="32" fill="url(#ask)"/>
+<text x="986.0" y="111" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="middle">What is our average order value?</text>
+<g stroke="#4FD1C5" stroke-width="5" stroke-linecap="round"><path d="M724,87 L739,90"/><path d="M737,58 L749,69"/><path d="M762,40 L767,55"/></g>
 <path d="M806,214 C805,228 798,242 784,250 C804,252 824,244 836,232 Z" fill="#FFFFFF"/>
 <rect x="792" y="164" width="246" height="72" rx="32" fill="#FFFFFF"/>
 <g transform="translate(828,180) scale(0.8)"><path d="M8.5,35 C5,33.5 3.4,30 3.4,26.5 C3.4,23 5.5,20.7 9,20.7 H11 C14,20.7 15,22 16,24 C20,32 25,36.7 32.5,36.7 C40,36.7 45,32 49,24 C50.2,21.6 51,20.7 53.5,20.7 H64.5" fill="none" stroke="#FF5F46" stroke-width="6.4"/><rect x="22.4" y="44" width="20.4" height="6" fill="#FF5F46"/><path class="tw" d="M32.3,2.6 Q34,12.3 43.7,14 Q34,15.7 32.3,25.4 Q30.6,15.7 20.9,14 Q30.6,12.3 32.3,2.6 Z" fill="#FF5F46" stroke="#FF5F46" stroke-width="4.4" stroke-linejoin="round"/></g>
