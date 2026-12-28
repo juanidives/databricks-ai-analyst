@@ -53,5 +53,6 @@ Each stage skill and its checklist are built before the stage starts; `docs/pipe
 - Never change `scripts/hooks/` or `.claude/settings.json` without Juani's OK in the conversation.
 - Never change a KPI rule (a measure in a metric view) or an approved answer key without Juani's approval at a gate.
 - Never run a destructive Databricks command (`databricks bundle destroy`, `DROP`, deleting files in a Volume or objects in the workspace) without Juani's go for that command.
+- Never give or change access in Databricks (a permission, an owner, a user, a group, the access list, the mask key) without Juani's go for that command.
 - Never put a workspace address, account ID, e-mail, token or private note in a public file or screenshot.
 - Never write outside the current stage's folders (see "Who writes where" in the conventions).

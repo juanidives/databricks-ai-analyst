@@ -85,8 +85,17 @@ SQL_CALL = re.compile("[ \t]*databricks(?:[ \t]+[\\w./=:-]+)+[ \t]+"
 DBX_FILES = re.compile(r"\.databricksc|token-cache|(~|\$\{?(env:)?(home|userprofile)\}?|users/[^/\s]+)/+\.databricks(?![\w-])", re.I)
 DBX_TOKENS = re.compile(r"token/create|token-management|secrets/get|get-secret|tokens\s+create|create-obo-token"
                         r"|service-principal-secrets|generate-database-credential", re.I)
-DBX_ASK = re.compile(r"\bdestroy\b|--auto-approve|\bprod\b.*\bdeploy\b|\bdeploy\b.*\bprod\b|\bfs\s(.*\s)?rm\b"
+DBX_ASK = re.compile(r"\bdestroy\b|--auto-approve|(\bprod|-tprod)\b.*\b(deploy|run)\b|\b(deploy|run)\b.*(\bprod|-tprod)\b"
+                     r"|\b(run-now|start-update)\b|\bfs\s(.*\s)?rm\b"
                      r"|(?<![\w-])(delete|trash|purge)|\b(drop|truncate)\s|\bcreate\s+or\s+replace\s+table\b", re.I | re.S)
+DBX_ACCESS = re.compile(r"(?<!\S)(grants|permissions|(groups|users|service-principals)(-v2)?|access-control"
+                        r"|workspace-(assignment|bindings))\s(.*\s)?(set|create|patch|update)(?![a-z_])"
+                        r"|\b(set|update)-permissions\b|\bput-acl\b|--owner\b"
+                        r"|\bapi\s.*\b(post|put|patch)\b.*(permissions|scim|workspace-?assignment|workspace-bindings"
+                        r"|access-control|secrets/acls)", re.I | re.S)
+DBX_ACCESS_SQL = re.compile(r"\b(grant|revoke)\b|\bowner\s+to\b|\bset\s+owner\b|\bowner[\\'\"]*\s*:|\brow\s+filter\b"
+                            r"|\bset\s+mask\b|\b(create|alter)\s+group\b|\b(user_access|mask_key)\b"
+                            r"|\b(create|alter|replace)\b.*_access\.", re.I | re.S)
 ASK = ""
 EXPANSION = re.compile(r"\$[A-Za-z_{(]")
 MAIN_REF = re.compile(r"^(\+?)(\S*:)?(refs/)?(heads/)?main$")
@@ -534,8 +543,9 @@ def hide_sql_stars(command):
     return re.sub(r"(?<=[\s(,])\*(?=[\s),])", " ", command)
 
 
-def check_databricks(variants):
-    """Keep the Databricks credentials unread. Sets ASK for commands that delete, drop, destroy or reach prod."""
+def check_databricks(variants, raw):
+    """Keep the Databricks credentials unread. Sets ASK for commands that delete, drop, destroy, reach prod or change
+    who has access. The access words are also searched in the raw command, to see SQL inside a heredoc."""
     global ASK
     for text in variants:
         if DBX_FILES.search(text):
@@ -551,7 +561,10 @@ def check_databricks(variants):
             if DBX_TOKENS.search(call):
                 deny("a Databricks command that creates or shows a credential")
             if DBX_ASK.search(call):
-                ASK = "a Databricks command that deletes, drops, replaces or destroys something, or that reaches prod"
+                ASK = ("a Databricks command that deletes, drops, replaces or destroys something, that reaches prod, "
+                       "or that runs a job by its ID, which does not show if it is in prod")
+            if DBX_ACCESS.search(call) or DBX_ACCESS_SQL.search(raw):
+                ASK = "a Databricks command that gives or changes access, or that opens the access list or the mask key"
 
 
 def recursive_grep(variants):
@@ -593,7 +606,7 @@ def check(payload):
     variants = [normalize(raw, slash=False), normalize(raw, slash=True)]
     if any(ENV_FILE.search(v) for v in variants):
         deny("the command mentions a .env file; agents never read or move it")
-    check_databricks(variants)
+    check_databricks(variants, raw)
     if recursive_grep(variants):
         deny("recursive grep (it prints ignored files such as the secrets file); use the Grep tool")
     if re.search(r"(^|[;|]|(?<!&)&)\s*&\s*[($'\"]|(^|[;|\n])\s*&\s*[($'\"]", strip_heredocs(raw)):

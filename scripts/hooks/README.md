@@ -35,6 +35,14 @@ It applies to Juani's own git commands too, but it only stops what he never does
 
 The guard and the permissions ask Juani before a Databricks command that deletes, drops, replaces or destroys something, or that deploys to `prod`.
 
+The guard alone also asks before a command that:
+
+- runs a job or a pipeline in `prod`, or runs one by its ID, which does not show if it is in `prod`;
+- gives or changes access: a permission, an owner, a user, a group, a row filter or a mask;
+- opens the access list or the mask key, also only to read them: one has e-mails, and the other undoes the masks.
+
+Reading permissions does not ask.
+
 All these rules read the text of a command. They catch mistakes; they cannot see inside a script or a SQL file. The hard rules in `CLAUDE.md` still apply there, and the safest secret is one that is not on disk: log in to Databricks with OAuth and keep no `.env` in this project.
 
 Agents run git and `gh` through Bash only; the permissions refuse them in PowerShell.
