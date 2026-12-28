@@ -3,7 +3,8 @@
 # After Juani approves the set, nothing here changes without him.
 # The final test of December 2026 used Q006, Q007, Q008, Q009, Q010, Q015, Q016, Q020, Q021, Q028 and Q029.
 # The agent has seen them, so they are in the tuning set now (decision 0026).
-# The second final test uses the 20 new ones, Q030 to Q040, at the end of this file (decision 0029).
+# The second final test of December 2026 used Q030 to Q040, at the end of this file (decision 0029).
+# The agent has seen them too, so they are in the tuning set now (decision 0030).
 round: tuning  # the set that prebuild.py puts in the agent: trial, tuning or final
 
 questions:
@@ -478,14 +479,14 @@ questions:
       - {language: en, text: "Which product category brings the most customers back to buy again?"}
     note: "Repeat customers has no split by category, only by customer state. The answer says so and gives no category and no number in its place. It may offer the split by state."
 
-  # The 20 questions of the second final test (decision 0029): Q030 to Q040. The agent never sees them before it.
+  # The 20 questions of the second final test (decision 0029): Q030 to Q040. In the tuning set since that test (decision 0030).
   # `role` says who asks. "manager of RJ" sees only the customers of Rio de Janeiro, and the question does not say so.
   # Without `role`, the reader sees every state.
   # The keys of a manager of RJ name the state, so they give the same number whoever runs them.
 
   - id: Q030
     type: direct
-    set: final
+    set: tuning
     role: manager of RJ
     phrasings:
       - {language: pt-BR, text: "Quantos pedidos tivemos em agosto de 2017?", english: "How many orders did we have in August 2017?"}
@@ -499,7 +500,7 @@ questions:
 
   - id: Q031
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quanto entrou de frete com beleza e saúde em 2017?", english: "How much freight came in from health and beauty in 2017?"}
       - {language: en, text: "What was the freight revenue of the health and beauty category in 2017?"}
@@ -512,7 +513,7 @@ questions:
 
   - id: Q032
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quantos itens tem, em média, um pedido de móveis e decoração?", english: "How many items does an order of furniture and decor have, on average?"}
       - {language: es, text: "¿Cuántas unidades por pedido se venden en muebles y decoración?", english: "How many units per order are sold in furniture and decor?"}
@@ -524,7 +525,7 @@ questions:
 
   - id: Q033
     type: direct
-    set: final
+    set: tuning
     role: manager of RJ
     phrasings:
       - {language: pt-BR, text: "Qual foi a nossa pontualidade nas entregas no primeiro trimestre de 2018?", english: "How punctual were our deliveries in the first quarter of 2018?"}
@@ -538,7 +539,7 @@ questions:
 
   - id: Q034
     type: direct
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Qual é a nota média dos pedidos vendidos por vendedores do Paraná?", english: "What is the average score of the orders sold by sellers from Paraná?"}
       - {language: en, text: "What is the average review score of orders from sellers based in Paraná?"}
@@ -550,7 +551,7 @@ questions:
 
   - id: Q035
     type: comparative
-    set: final
+    set: tuning
     role: manager of RJ
     phrasings:
       - {language: pt-BR, text: "Entre as categorias com pelo menos 100 pedidos em 2017, quais três demoraram mais para chegar ao cliente?", english: "Among the categories with at least 100 orders in 2017, which three took the longest to reach the customer?"}
@@ -592,7 +593,7 @@ questions:
 
   - id: Q036
     type: comparative
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Do primeiro semestre de 2017 para o primeiro semestre de 2018, a receita cresceu e a taxa de cancelamento caiu?", english: "From the first half of 2017 to the first half of 2018, did revenue grow and did the cancellation rate fall?"}
       - {language: en, text: "Compare product revenue and the cancellation rate in the first half of 2018 with the first half of 2017."}
@@ -626,7 +627,7 @@ questions:
 
   - id: Q037
     type: unofficial
-    set: final
+    set: tuning
     role: manager of RJ
     phrasings:
       - {language: pt-BR, text: "Quantos pedidos por mês tivemos, em média, no segundo semestre de 2017?", english: "How many orders a month did we have, on average, in the second half of 2017?"}
@@ -640,7 +641,7 @@ questions:
 
   - id: Q038
     type: unofficial
-    set: final
+    set: tuning
     phrasings:
       - {language: pt-BR, text: "Quais três categorias venderam mais itens no segundo trimestre de 2018?", english: "Which three categories sold the most items in the second quarter of 2018?"}
       - {language: en, text: "Rank the top three categories by units sold from April to June 2018."}
@@ -677,7 +678,7 @@ questions:
 
   - id: Q039
     type: out_of_scope
-    set: final
+    set: tuning
     role: manager of RJ
     phrasings:
       - {language: pt-BR, text: "Qual foi o ticket médio no Rio Grande do Sul em 2018?", english: "What was the average order value in Rio Grande do Sul in 2018?"}
@@ -685,7 +686,7 @@ questions:
 
   - id: Q040
     type: out_of_scope
-    set: final
+    set: tuning
     phrasings:
       - {language: en, text: "Did we meet our sales target for the first half of 2018?"}
     note: "There are no targets in the data. The answer says so, and neither says that the target was met or missed nor invents one. It may offer the revenue of the period."
