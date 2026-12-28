@@ -12,10 +12,11 @@ Juani is a data leader. This project exists to show how he leads data and AI wor
 ## At the start of every session
 
 1. If `docs/pipeline.md` does not exist, go to "First session" below.
-2. If the guards are installed and the session starts on a branch whose pull request is merged, update `main` and switch to it in both repositories before you read the project files ("After he merges", in "Git" below). An old branch shows old documents. If the branch has uncommitted changes or commits that are not in the pull request, stay on it and tell Juani.
-3. Read `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, the newest file in `evaluation/results/` if there is one, and the last entries of `private/logs/lessons.md`.
-4. If `docs/pipeline.md` marks the git guards as installed, run `py -3 scripts/hooks/test_installed.py`, alone in its own call: the guard blocks it inside a longer command. If it reports them out of date, tell Juani to reinstall.
-5. Report in Spanish, short, in this format:
+2. Look at the other open sessions with `ListAgents`. Two sessions never work in the same folder: if another one is changing this repository, tell Juani before you switch a branch or touch a file.
+3. If the guards are installed and the session starts on a branch whose pull request is merged, update `main` and switch to it in both repositories before you read the project files ("After he merges", in "Git" below). An old branch shows old documents. If the branch has uncommitted changes or commits that are not in the pull request, stay on it and tell Juani.
+4. Read `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, the newest file in `evaluation/results/` if there is one, and the last entries of `private/logs/lessons.md`.
+5. If `docs/pipeline.md` marks the git guards as installed, run `py -3 scripts/hooks/test_installed.py`, alone in its own call: the guard blocks it inside a longer command. If it reports them out of date, tell Juani to reinstall.
+6. Report in Spanish, short, in this format:
 
    ```text
    Fase: 1 — Datos y KPIs. Gate abierto: G1.
@@ -25,7 +26,7 @@ Juani is a data leader. This project exists to show how he leads data and AI wor
    Riesgos: <blockers or doubts; "ninguno" if none>
    ```
 
-6. Offer to start the next step now.
+7. Offer to start the next step now.
 
 ## First session
 
@@ -64,6 +65,8 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Score honesty: never tune the Genie Agent against questions with `set: final`, and never edit a file in `evaluation/results/`.
 - Before you estimate, say what the estimate is based on.
 - Check a side effect before you warn Juani about it, or say that it is not checked.
+- When Juani leaves you working alone, first check what can stop the work, such as the computer going to sleep (`powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE`), a prompt or a missing permission. Only then tell Juani that it is fine to leave.
+- When you bring Juani a limit to accept and its cause is not known, say so, with what was not tried.
 - A structure that comes from the plan (catalogs, schemas, folders, names) is compared with the official guidance and shown to Juani before anything is built: every option side by side, with the full name of the same table in each one and with a second project. Ask how he has seen it in companies.
 - Before you propose a new piece, say what it shows about how Juani leads and what Databricks already gives. If the only reason is technical, propose not to build it (risk R8).
 - The first time a new tool runs on Juani's computer, use a question without private data and read its log: turning tracing off in a tool does not turn it off in its libraries. A local server listens on 127.0.0.1 only.
