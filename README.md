@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="Databricks AI Analyst: ask about sales in plain language, get the official number. A chat with three suggested questions, and the SQL query on the official KPI that answers the one about revenue by month" width="100%"/>
+  <img src="docs/images/banner.svg" alt="Databricks AI Analyst: ask about sales in plain language, get the official number. A question, what is our average order, and its answer, R$ 137.41" width="100%"/>
 </p>
 
 <p align="center">
