@@ -1,24 +1,24 @@
 -- Keys, gaps, and orders that belong to several sellers, categories, payments or reviews.
 WITH orders AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true)
 ),
 items AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_order_items_dataset.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_order_items_dataset.csv', format => 'csv', header => true)
 ),
 payments AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_order_payments_dataset.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_order_payments_dataset.csv', format => 'csv', header => true)
 ),
 reviews AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
 ),
 products AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_products_dataset.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_products_dataset.csv', format => 'csv', header => true)
 ),
 sellers AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_sellers_dataset.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_sellers_dataset.csv', format => 'csv', header => true)
 ),
 categories AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/product_category_name_translation.csv', format => 'csv', header => true)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/product_category_name_translation.csv', format => 'csv', header => true)
 ),
 item_orders AS (
   SELECT

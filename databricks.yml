@@ -22,18 +22,25 @@ sync:
 
 variables:
   catalog:
-    description: Default catalog of the Free Edition workspace
-    default: workspace
+    description: Catalog of the environment. It is the only name that changes between dev and prod (decision 0028)
   bronze_schema:
     description: Faithful copy of the CSV files
+    default: olist_bronze
   silver_schema:
     description: Clean, typed data
+    default: olist_silver
   gold_schema:
     description: Star schema
+    default: olist_gold
   semantic_schema:
     description: Metric views
+    default: olist_semantic
   access_schema:
     description: Access list, and the functions that filter and mask
+    default: olist_access
+  landing_path:
+    description: Folder of the CSV files, read by both environments
+    default: /Volumes/landing/olist/files
   business_group:
     description: Group of the business users, created by hand because a bundle cannot create one
     default: business_users
@@ -47,38 +54,11 @@ targets:
   dev:
     default: true
     variables:
-      bronze_schema: dev_bronze
-      silver_schema: dev_silver
-      gold_schema: dev_gold
-      semantic_schema: dev_semantic
-      access_schema: dev_access
-    # The raw files are uploaded once and read by both targets, so only dev owns them (decision 0015).
-    resources:
-      schemas:
-        landing:
-          catalog_name: ${var.catalog}
-          name: landing
-          comment: Raw files, exactly as downloaded
-          lifecycle:
-            prevent_destroy: true
-      volumes:
-        olist:
-          catalog_name: ${var.catalog}
-          schema_name: ${resources.schemas.landing.name}
-          name: olist
-          comment: Olist CSV files, exactly as downloaded (CC BY-NC-SA 4.0)
-          volume_type: MANAGED
-          lifecycle:
-            prevent_destroy: true
+      catalog: dev
 
-  # Deployed for the first time at G3.
   prod:
     mode: production
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
-      bronze_schema: prd_bronze
-      silver_schema: prd_silver
-      gold_schema: prd_gold
-      semantic_schema: prd_semantic
-      access_schema: prd_access
+      catalog: prod

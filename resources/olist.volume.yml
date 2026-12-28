@@ -1,0 +1,12 @@
+targets:
+  dev:
+    resources:
+      volumes:
+        olist:
+          catalog_name: ${resources.catalogs.raw_files.name}
+          schema_name: ${resources.schemas.landing.name}
+          name: files
+          comment: Olist CSV files, exactly as downloaded (CC BY-NC-SA 4.0)
+          volume_type: MANAGED
+          lifecycle:
+            prevent_destroy: true

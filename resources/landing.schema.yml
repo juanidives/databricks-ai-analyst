@@ -1,0 +1,10 @@
+targets:
+  dev:
+    resources:
+      schemas:
+        landing:
+          catalog_name: ${resources.catalogs.raw_files.name}
+          name: olist
+          comment: Raw files of Olist
+          lifecycle:
+            prevent_destroy: true

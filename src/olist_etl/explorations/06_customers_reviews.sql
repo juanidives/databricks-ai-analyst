@@ -1,8 +1,8 @@
 -- Repeat customers under each rule, and the review score under each rule for orders with two reviews.
 WITH orders AS (
   SELECT o.order_id, o.customer_id, c.customer_unique_id, o.order_status, CAST(o.order_purchase_timestamp AS TIMESTAMP) AS purchased_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true) AS o
-  JOIN read_files('/Volumes/workspace/landing/olist/olist_customers_dataset.csv', format => 'csv', header => true) AS c USING (customer_id)
+  FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true) AS o
+  JOIN read_files('/Volumes/landing/olist/files/olist_customers_dataset.csv', format => 'csv', header => true) AS c USING (customer_id)
 ),
 gaps AS (
   SELECT *, lag(purchased_at) OVER (PARTITION BY customer_unique_id ORDER BY purchased_at, order_id) AS previous_at
@@ -22,7 +22,7 @@ people AS (
 ),
 reviews AS (
   SELECT order_id, CAST(review_score AS INT) AS score, CAST(review_answer_timestamp AS TIMESTAMP) AS answered_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
+  FROM read_files('/Volumes/landing/olist/files/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
 ),
 per_order AS (
   SELECT order_id, avg(score) AS mean_score, max_by(score, answered_at) AS latest_score FROM reviews GROUP BY order_id

@@ -1,11 +1,11 @@
 -- Orders and product value per purchase month, to find the incomplete months at both ends.
 WITH orders AS (
   SELECT order_id, order_status, CAST(order_purchase_timestamp AS TIMESTAMP) AS purchased_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true)
+  FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true)
 ),
 items AS (
   SELECT order_id, sum(CAST(price AS DECIMAL(12, 2))) AS price
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_items_dataset.csv', format => 'csv', header => true)
+  FROM read_files('/Volumes/landing/olist/files/olist_order_items_dataset.csv', format => 'csv', header => true)
   GROUP BY order_id
 )
 SELECT

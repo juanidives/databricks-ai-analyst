@@ -1,0 +1,10 @@
+# The raw files are uploaded once and read by both targets, so only one target can own them (decisions 0015 and 0028).
+targets:
+  dev:
+    resources:
+      catalogs:
+        raw_files:
+          name: landing
+          comment: Raw files of every project, exactly as downloaded. Dev and prod only read them
+          lifecycle:
+            prevent_destroy: true

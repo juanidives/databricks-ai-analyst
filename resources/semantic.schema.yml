@@ -1,6 +1,6 @@
 resources:
   schemas:
     semantic:
-      catalog_name: ${var.catalog}
+      catalog_name: ${resources.catalogs.environment.name}
       name: ${var.semantic_schema}
       comment: Governed KPIs, published as metric views

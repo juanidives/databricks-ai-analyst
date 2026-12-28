@@ -4,7 +4,7 @@ WITH delivered AS (
     CAST(order_purchase_timestamp AS TIMESTAMP) AS purchased_at,
     CAST(order_delivered_customer_date AS TIMESTAMP) AS delivered_at,
     CAST(order_estimated_delivery_date AS TIMESTAMP) AS promised_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true)
+  FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true)
   WHERE order_status = 'delivered'
 ),
 timed AS (

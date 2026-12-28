@@ -104,11 +104,11 @@ def build(semantic, gold):
 
 
 bundle = read_yaml(ROOT / "databricks.yml")
-catalog = bundle["variables"]["catalog"]["default"]
 for target, settings in bundle["targets"].items():
     file = ROOT / "build" / target / "sales_analyst.geniespace.json"
     file.parent.mkdir(parents=True, exist_ok=True)
-    semantic, gold = (f"{catalog}.{settings['variables'][schema]}" for schema in ("semantic_schema", "gold_schema"))
+    semantic, gold = (f"{settings['variables']['catalog']}.{bundle['variables'][schema]['default']}"
+                      for schema in ("semantic_schema", "gold_schema"))
     space = build(semantic, gold)
     # The rounds run in dev. The agent of the business users holds no evaluation question.
     if target == "dev":

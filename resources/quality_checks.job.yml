@@ -10,7 +10,7 @@ resources:
           spark_python_task:
             python_file: ../tests/reconciliation/gold_against_csv.py
             parameters:
-              - /Volumes/${var.catalog}/landing/olist
+              - ${var.landing_path}
               - ${var.catalog}.${var.silver_schema}
               - ${var.catalog}.${var.gold_schema}
         - task_key: kpis_against_sql

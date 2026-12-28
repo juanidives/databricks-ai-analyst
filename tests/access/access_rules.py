@@ -16,7 +16,7 @@ from databricks.sdk import WorkspaceClient
 from pyspark.sql import SparkSession
 
 CATALOG, BRONZE, SILVER, GOLD, SEMANTIC, ACCESS, AGENT = sys.argv[1:8]
-if not ACCESS.startswith("dev_"):
+if CATALOG != "dev":
     sys.exit("This test changes who sees what, so it only runs in dev")
 
 spark = SparkSession.builder.getOrCreate()
@@ -193,10 +193,11 @@ check("sample values the agent shares from data filtered by state", 0, sum(
     any(column.get(option) for option in ("enable_format_assistance", "enable_entity_matching", "get_example_values", "build_value_dictionary"))
     for column in columns))
 
-# Dev is for the data team alone, gold and metric views included. The owner needs no permission, so any line is someone else.
+# Dev and the raw files are for the data team alone, and nobody else can even enter their catalogs (decision 0028).
+# The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
-objects = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
-for schema in ("landing", BRONZE, SILVER, GOLD, SEMANTIC, ACCESS):
+objects = [f"CATALOG {CATALOG}", "CATALOG landing", "SCHEMA landing.olist", "VOLUME landing.olist.files"]
+for schema in (BRONZE, SILVER, GOLD, SEMANTIC, ACCESS):
     objects.append(f"SCHEMA {schema}")
     objects += [f"TABLE {schema}.{table}" for (table,) in
                 query(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'")]
@@ -204,8 +205,8 @@ for schema in ("landing", BRONZE, SILVER, GOLD, SEMANTIC, ACCESS):
 objects += [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
 with ThreadPoolExecutor(8) as pool:
     grants = list(pool.map(lambda name: query(f"SHOW GRANTS ON {name}"), objects))
-check("permissions in dev given to anyone else", 0, sum(
-    row[0] != me and row[1] != "USE CATALOG" for rows in grants for row in rows))
+check("permissions in dev and landing given to anyone else", 0, sum(
+    row[0] != me for rows in grants for row in rows))
 
 people = client.api_client.do("GET", f"/api/2.0/permissions/genie/{AGENT}")["access_control_list"]
 check("permissions on the agent given to anyone else than its owner and the administrators", 0, sum(
