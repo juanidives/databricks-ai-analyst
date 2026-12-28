@@ -95,3 +95,5 @@ Not run yet.
 ### Decision
 
 Open. Juani gave his go for the stage in December 2026.
+
+Accepted before the first permission in `prod`: in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false (C4.3 of the [five conversations](../evaluation/results/2026-12-27-r06.md)). The access works: the answer shows no number of the other state. The agent does not change, and this limit goes first in the list of the README.
