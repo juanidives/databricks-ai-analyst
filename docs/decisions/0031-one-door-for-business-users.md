@@ -6,7 +6,7 @@
 - Changes who reads gold (decision 0017) and which catalogs a business user enters (decision 0028).
 - Answers question 8 of G3.
 - The KPI rules, the instructions of the agent, its SQL examples and the published score stay the same.
-- Not applied in Databricks yet. The change of permissions waits for Juani's go, and the second login tests it in `prod`.
+- Applied in `dev`. In `prod`, the change of permissions waits for Juani's go, and the second login tests it.
 
 ## Context
 
@@ -41,7 +41,7 @@ Dimensions shared by several projects will go to a schema `shared`, when a secon
 - The areas explore the data through the KPIs, by every dimension of the metric views, down to one order, and through the agent. A reader can no longer add up gold and get a number that differs from the official KPI.
 - If an area needs more detail one day, it comes as a view in `prod_semantic.olist`, with the same filter and masks. That is a new decision.
 - The filter and the masks stay on the gold tables. The KPIs read those tables, and the filter gives each person their states.
-- The agent takes the names of the categories from the view `categories`, with the same content as before. The description that the agent gets and the comment of the column keep their text, and only the comment of the view is new. Decision 0030 asks for a third final test when the instructions, the SQL examples or the metric views change, and does not name the source of the categories. With this record Juani accepts this change without that test. Before `prod`, a short check in `dev` has to show that the agent still recognizes the categories.
+- The agent takes the names of the categories from the view `categories`, with the same content as before. The description that the agent gets and the comment of the column keep their text, and only the comment of the view is new. Decision 0030 asks for a third final test when the instructions, the SQL examples or the metric views change, and does not name the source of the categories. With this record Juani accepts this change without that test. A short check in `dev` showed that the agent still recognizes the categories ([results](../../tests/reconciliation/results.md#the-semantic-layer-as-the-only-source-in-dev)).
 - A view reads its tables with the permission of its owner. The bundle gives `data_admin` permission to read the gold schema of each project, because the documentation does not say that the owner of a schema can read the tables of another owner.
 - A new project repeats the same steps: its group, created by hand, and its lines in `src/platform/catalogs.sql`, for the entry of the group and the owner of its schemas. The rest is in the bundle, with the name of the project as a variable.
 - `tests/access/permissions.py` compares the permissions of every catalog with this rule. It runs with `quality_checks`, in `dev` and in `prod`, and replaces the check that looked at `dev` and `landing` only. It does not read who can use the agent: that is read back by hand in `prod`.

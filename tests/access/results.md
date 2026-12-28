@@ -257,3 +257,25 @@ The agent of `prod` was asked three questions in Chat mode, through its API:
 **What it corrects.** The tests above gave another picture, most likely because the technical role had asked before the second login or at the same time. The refusal does not need a change in the access list, and the filter and the mask do not always work without a permission on `prod_access`. No answer showed data that the reader may not see, in any test.
 
 **What was tried.** With Juani's go, the group could enter `prod_access` and its schema `olist`, without permission to read any table. With the warehouse stopped again, the second login was still refused, and the error moved to the tables: first permission to read the access list, and after a KPI, permission to read the mask key. Those two stay closed, because the list holds e-mails, and with the key anyone who knows an original code could find that person in gold. Both permissions were taken back the same day, and read back: nobody has any on `prod_access`. What to do is question 8 of G3 in the [gate record](../../docs/gates.md).
+
+## One door for business users, in `dev`
+
+Decision 0031, before it reaches `prod`: the group `data_admin` owns the views of the semantic layer, and a new check reads the permissions of every catalog.
+
+- Date: December 2026
+- Commit: `6764b2e`, deployed to `dev`
+- Command: `databricks bundle run access_checks -t dev --profile <profile>`
+- Result: 92 of 92 checks match. The filter by state still follows the person who asks, with a group as the owner of the views. The first run had 93: the check of the permissions moved to [permissions.py](permissions.py)
+
+`permissions.py` runs with `quality_checks`. It fails for now, and it should: the old group still has its permissions in `prod`.
+
+| Check | Expected | Actual | Match |
+| --- | --- | --- | --- |
+| permissions of the data team to read dev_gold.olist | 2 | 2 | yes |
+| permissions of a business group other than to read its project in prod_semantic | 0 | 6 | NO |
+| permissions of anyone else in the catalogs of the projects | 0 | 0 | yes |
+| views of dev_semantic.olist owned by the data team | 4 | 4 | yes |
+
+The six are the ones of `business_users`: the entry to `prod_gold` and to `prod_semantic`, and `USE SCHEMA` and `SELECT` on the schema `olist` of each one.
+
+Not tested here: a second login. These checks use one login that changes role.

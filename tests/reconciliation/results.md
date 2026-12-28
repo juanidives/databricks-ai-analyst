@@ -414,3 +414,25 @@ The agent of `prod` was read back from Databricks and compared with the reposito
 | Data sources | The same 4. **One difference:** the column `states_covered` has no settings in the three metric views of the agent |
 
 **The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It is open: another deploy of the same definition changes nothing, so the agent of `prod` has to be updated in another way.
+
+## The semantic layer as the only source, in `dev`
+
+Decision 0031: the group `data_admin` owns the metric views, and the agent takes the names of the categories from the view `categories` and not from a gold table.
+
+- Date: December 2026
+- Commit: `6764b2e`, deployed to `dev`
+- Command: `databricks bundle run quality_checks -t dev --profile <profile>`
+- Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files. The third task, the permissions, fails as expected until the change reaches `prod` ([access results](../access/results.md#one-door-for-business-users-in-dev))
+
+The view has the same 74 categories as `dim_product`. The agent was read back from Databricks: its instructions, its 18 SQL examples, its suggested questions and the settings of its four sources are the ones of the repository.
+
+Four questions in Chat mode, one time each, name a category in everyday words. The agent found the category in the four, and its number is the one of the metric view:
+
+| Question | Asked in | Category in the query | Metric view | Agent |
+| --- | --- | --- | --- | --- |
+| What was the revenue of computer accessories in 2017? | Portuguese | `computers_accessories` | 400,490.61 | 400,490.61 |
+| How many orders of health and beauty did we have in 2018? | Portuguese | `health_beauty` | 5,375 | 5,375 |
+| What was the average review score for watches and gifts in 2018? | English | `watches_gifts` | 4.03 | 4.03 |
+| What was the product revenue of furniture and decoration in 2017? | English | `furniture_decor` | 336,272.26 | 336,272.26 |
+
+Only the category and the number were compared. The text of the answers was not judged, so this is not a score.
