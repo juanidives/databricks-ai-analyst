@@ -5,7 +5,7 @@ Rules for every person and agent in this project. To change a rule, write a deci
 ## Principles
 
 1. Each piece of data has one home. No copies "just in case".
-2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exception for the access list and the mask key: decision 0017).
+2. The repository rebuilds everything in Databricks. Nothing lives only in the workspace (exception for the access list, the mask key and the group of the business users: decision 0017).
 3. Anything an agent must read is a real file in the repository (md, yaml, sql, json, csv).
 4. Raw data is never edited. The Olist files stay in the Volume exactly as downloaded.
 5. Every structural change is written down as a decision record.
@@ -51,7 +51,7 @@ databricks-ai-analyst/               public repository
 │       ├── check-kpi/               G1 checklist
 │       ├── check-evaluation/        G2 checklist
 │       └── check-release/           G3 checklist
-├── resources/                       one YAML file per Databricks resource
+├── resources/                       one YAML file per Databricks resource, and one for the permissions in prod
 ├── src/
 │   ├── access/                      access list, filter and mask (decision 0017)
 │   ├── olist_etl/

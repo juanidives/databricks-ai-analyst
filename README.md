@@ -80,7 +80,7 @@ This is the score in Chat mode. Genie also has an Agent mode, which writes longe
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
-**One more limit, about access:** in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false. The access works: the answer shows no number of the other state. It came out in [five test conversations](evaluation/results/2026-12-27-r06.md), December 2026, version [`70d49e1`](https://github.com/juanidives/databricks-ai-analyst/commit/70d49e1).
+**One more limit, about access:** in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false. The filter held: the answer shows no number of the other state. In Agent mode, the answer first said that there were no sales, which is false too, and then gave the right reason. Both came out in [five test conversations](evaluation/results/2026-12-27-r06.md), December 2026, version [`70d49e1`](https://github.com/juanidives/databricks-ai-analyst/commit/70d49e1).
 
 **Other limits of the same version,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md): it can leave columns out of a ranking, miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
 
@@ -235,7 +235,7 @@ A guard is a script that reads a command before it runs and stops it if it is fo
 ```text
 databricks-ai-analyst/
 ├── databricks.yml        bundle: variables and the dev and prod targets
-├── resources/            one file per Databricks resource
+├── resources/            one file per Databricks resource, and one for the permissions in prod
 ├── src/
 │   ├── olist_etl/        pipeline: bronze, silver and gold, and the data profile
 │   ├── semantic/         the ten KPIs, as metric views
