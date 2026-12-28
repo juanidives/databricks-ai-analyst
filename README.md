@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="Databricks AI Analyst: ask about sales in plain language, get the official number. Product revenue in November 2017: R$ 1,003,862.14" width="100%"/>
+  <img src="docs/images/banner.svg" alt="Databricks AI Analyst: ask about sales in plain language, get the official number. A chat with three suggested questions, and the SQL query on the official KPI that answers the one about revenue by month" width="100%"/>
 </p>
 
 <p align="center">
@@ -7,7 +7,6 @@
   <img src="https://img.shields.io/badge/Databricks-Free_Edition-051221?style=flat&logo=databricks&logoColor=FF3621" alt="Databricks Free Edition"/>
   <img src="https://img.shields.io/badge/Genie-AI_agent-051221?style=flat" alt="Genie AI agent"/>
   <img src="https://img.shields.io/badge/KPIs-10_checked-051221?style=flat" alt="10 KPIs checked"/>
-  <a href="#-how-often-it-is-right"><img src="https://img.shields.io/badge/Final_test-15_of_20-051221?style=flat" alt="Final test: 15 of 20"/></a>
   <img src="https://img.shields.io/badge/Claude_Code-agents_%26_skills-051221?style=flat&logo=anthropic" alt="Claude Code agents and skills"/>
 </p>
 
@@ -77,7 +76,7 @@ This is the score in Chat mode. Genie also has an Agent mode, which writes longe
 
 **The decision:** I accepted the agent with two of the four targets not met and these limits written down ([0030](docs/decisions/0030-states-version-in-prod.md)). I accepted it for three reasons:
 
-1. **It solves the most serious risk.** Before, a manager could read the number of their own state as the one of the whole company ([example](tests/reconciliation/results.md#the-states-behind-each-number)), or be told that every order of another state had been canceled or was unavailable ([test conversation](evaluation/results/2026-12-27-r06.md)). Now each answer says which customer states it covers ([0029](docs/decisions/0029-states-in-the-answers.md)), and in Chat mode no answer of the test was wrong about them.
+1. **It solves the most serious risk.** Before, a manager could read the number of their own state as the one of the whole company ([example](tests/reconciliation/results.md#the-states-behind-each-number)), or be told that every order of another state had been canceled or was unavailable ([test conversation](evaluation/results/2026-12-27-r06.md)). Now the agent is told to say which customer states each answer covers ([0029](docs/decisions/0029-states-in-the-answers.md)), and in Chat mode no answer of the test was wrong about them.
 2. **More adjustments do not promise zero errors.** The agent went through three rounds of adjustments before its first final test, and new rules in its prompt did not remove all the errors.
 3. **This is a case study, made to learn and to show the method, so I decided not to run more rounds.** In a company I would keep going until, at least, every question about the main KPIs is right.
 
@@ -87,9 +86,9 @@ A company does not control how each person uses an answer, so from the first bus
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
-**In a conversation:** people do not ask single questions. So the agent also answered [five conversations of three questions](evaluation/results/2026-12-27-r06.md), on the version before this one (December 2026, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88)). Across the two modes, it kept the period and the filters in the 16 answers that needed them from the question before. It had 10 of 15 answers right in Chat mode and 7 of 15 in Agent mode. This is not a score: the questions are few and had no target. The most serious error was to tell a manager that every order of another state had been canceled or was unavailable. Because of errors like that one, each answer now says which states it covers.
+**In a conversation:** people do not ask single questions. So the agent also answered [five conversations of three questions](evaluation/results/2026-12-27-r06.md), on the version before this one (December 2026, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88)). Across the two modes, it kept the period and the filters in the 16 answers that needed them from the question before. It had 10 of 15 answers right in Chat mode and 7 of 15 in Agent mode. This is not a score: the questions are few and had no target. The most serious error was to tell a manager that every order of another state had been canceled or was unavailable. Because of errors like that one, the agent is now told to say which states each answer covers.
 
-**Other limits:** in Agent mode a manager can still misread what a number covers. It told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83 ([Agent mode round](evaluation/results/2026-12-28-r08.md)). In the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before, the agent also missed one of two categories with almost the same name, wrote a query that failed, read a lower rate as fewer cancellations and said wrongly which orders a rate covers. In the tries before that round, it read the incomplete months at the end of the data as a sudden drop.
+**Other limits:** in Agent mode a manager can still misread what a number covers. It told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83 ([Agent mode round](evaluation/results/2026-12-28-r08.md)). In the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before, the agent also missed one of two categories with almost the same name, wrote a query that failed, read a lower rate as fewer cancellations and said wrongly which orders a rate covers. In the tries before that round, it read the incomplete months at the end of the data as a sudden drop. The names of the categories are in English in the data and in the tables, and a sentence in Portuguese sometimes translates the name ([conversations](evaluation/results/2026-12-27-r06.md)).
 
 **How to read this score**
 
@@ -212,7 +211,7 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | --- | --- | --- | --- |
 | 1. Data and KPIs | Pipeline, KPIs, access rules and the first version of the agent | G1: every KPI matches a manual query | Built |
 | 2. Evaluation | Questions with an answer key, and a published score | G2: I decide with the score of the final test, against targets set before it | Built. Accepted with two of the four targets not met |
-| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a short demo and a security audit | G3: release | In progress |
+| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a short demo and a security audit | G3: release | Built. Released with its limits |
 
 Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 

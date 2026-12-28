@@ -31,6 +31,8 @@ The download also holds `olist_geolocation_dataset.csv`. The project does not us
 
    These commands also run `scripts/prebuild.py` on your machine, which needs [uv](https://docs.astral.sh/uv/).
 
+   The first deploy ends with an expected error: Databricks creates the agent only after its KPIs exist. Go on, and step 4 of the README deploys again.
+
 3. Upload the eight files, one command per file:
 
    ```bash
