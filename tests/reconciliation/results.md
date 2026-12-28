@@ -445,3 +445,24 @@ Only the category and the number were compared. The text of the answers was not 
 - Result: 26,119 of 26,119 KPI values match, 41 of 41 checks against the CSV files, and 4 of 4 checks of the permissions ([access results](../access/results.md#one-door-for-business-users-in-prod))
 
 The agent of `prod` was read back from Databricks: its instructions, its 18 SQL examples, its suggested questions and the settings of its four sources are the ones of the repository. The settings of `states_covered`, which were missing before, are in place in the three metric views.
+
+## The demo in the README
+
+The [recording](../../README.md#-what-it-answers) of the agent of `prod`: one conversation of two questions, in Chat mode.
+
+- Date: December 2026
+- Commit: `2ea1e6a`, deployed to `prod`
+- Reader: the technical role, which sees every state
+- Questions: "Quanto vendemos em Novembro de 2017?" (How much did we sell in November 2017?) and "E o valor médio do pedido com frete?" (And the average order value with freight?)
+
+The numbers on the screen, against a query on the metric view `sales` of `prod`:
+
+| Number | Metric view | On the screen |
+| --- | --- | --- |
+| Product revenue of November 2017 | 1,003,862.14 | 1,003,862.14 |
+| Freight revenue of November 2017 | 168,329.54 | 168,329.54 |
+| Orders of November 2017 | 7,423 | 7,423 |
+| Average order value with freight, not an official KPI | 157.91 | 157.91 |
+| States covered | all 27 states | all 27 states |
+
+Before the recording, the same two questions were asked in two other conversations, through the API: the numbers were the same, and the notice was there both times. The waiting time is cut, the typing is faster, and some frames stay longer so that they can be read. No text of the answers was changed. This is not a score.
