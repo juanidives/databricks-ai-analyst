@@ -102,14 +102,16 @@ DBX_ACCESS_SQL = re.compile(r"\b(grant|revoke)\b|\bowner\s+to\b|\bset\s+owner\b|
 # INSERT and REPLACE are also functions that only read, and SHOW CREATE only shows.
 DBX_CHANGE = re.compile(r"(?<!show\s)\bcreate\b|\b(insert|replace)\b(?!\s*\()"
                         r"|\b(alter|update|merge|delete|drop|truncate|undrop|vacuum|put|patch)\b"
-                        r"|\b(comment\s+on|copy\s+into|restore\s+table)\b|\bpost\b.*\bunity-catalog/", re.I | re.S)
-DBX_PROD_NAME = re.compile(r"\bprod_\w|_access\b", re.I)
+                        r"|\b(comment\s+on|copy\s+into|restore\s+table|fs\s+(cp|mkdirs?))\b"
+                        r"|\bpost\b.*\bunity-catalog/", re.I | re.S)
+DBX_PROD_NAME = re.compile(r"\bprod_|_access\b", re.I)
 ASK = ""
 EXPANSION = re.compile(r"\$[A-Za-z_{(]")
 MAIN_REF = re.compile(r"^(\+?)(\S*:)?(refs/)?(heads/)?main$")
 SAFE_REDIRECT = re.compile(r"\d?>&\d|&>\s*/dev/null|\d?>>?\s*(/dev/null|\$null|nul)\b", re.I)
 PROTECTED = re.compile(r"(?<![\w-])\.git(?![\w-])|scripts/hooks|\.claude/settings|\.gitconfig|git/config\b|\.guards\b", re.I)
 PROTECTED_DIRS = ("scripts/hooks", ".claude", ".git")
+CHERRY_PICK_OK = re.compile(r"-[xnse]+|-m\d*|--mainline(=\d+)?|--(no-commit|signoff|continue|abort|skip|quit|allow-empty|ff)")
 GUARDED = ("scripts/hooks", ".claude/settings.json", ".claude/settings.local.json", ".git")
 MOVERS = {
     **dict.fromkeys(("rm", "rmdir", "unlink", "remove-item", "ri", "rd", "del", "erase"), "remove"),
@@ -222,14 +224,16 @@ def holds_guard(path):
 
 def replaces_guard(kind, args, bases):
     """True when a command that removes, moves or copies these names would take away or replace what holds_guard names."""
-    names = [re.sub(r"^-\w+[:=]", "", a) for a in args]
+    names = [re.sub(r"^\$[\w:]+(?=[/\\])", ".", n) for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
     names = [n for n in names if n and not n.startswith("-")]
+    # With one of these options, the place where they go is not the last name.
+    placed = any(re.match(r"-t|--target|-des|-new", a, re.I) for a in args)
     for base in bases:
         paths = []
         for n in names:
             found = glob.glob(to_path(n, base)) if re.search(r"[*?\[]", n) else []
             paths += [os.path.normcase(p) for p in found] or [to_path(n, base)]
-        taken = {"remove": paths, "move": paths[:-1], "copy": []}[kind]
+        taken = {"remove": paths, "move": paths if placed else paths[:-1], "copy": []}[kind]
         if any(holds_guard(p) for p in taken):
             return True
         # The last name is where they go. A folder that holds the guard can receive a file, if it does not replace the guard.
@@ -412,14 +416,17 @@ def check_git(tokens, repos, cwd):
                 or any(is_prefix(a, ["source", "worktree"], 2) for a in longs):
             deny("git restore only unstages (--staged); edit files with the Edit tool")
     elif sub == "cherry-pick":
-        if any(".." in p for p in positional):
+        revs = [a for k, a in enumerate(args) if not a.startswith("-")
+                and not (a.isdigit() and k and args[k - 1] in ("-m", "--mainline"))]
+        if any(a.startswith("-") and not CHERRY_PICK_OK.fullmatch(a) for a in args):
+            deny("cherry-pick with an option that can bring other commits")
+        if any(".." in r or not re.fullmatch(r"[\w./-]+(~\d+)?", r) for r in revs):
             deny("cherry-pick of a range")
-        if len(positional) > 10:
+        if len(revs) > 10:
             deny("cherry-pick of more than 10 commits at once")
-        if any(is_prefix(a, ["stdin"], 2) for a in longs) \
-                or not (positional or any(is_prefix(a, ["continue", "abort", "skip", "quit"], 2) for a in longs)):
+        if not revs and not {"--continue", "--abort", "--skip", "--quit"} & set(args):
             deny("cherry-pick without naming the commit")
-        if any(touches_guard(p, candidates) for p in positional):
+        if any(touches_guard(r, candidates) for r in revs):
             deny("cherry-pick of a commit that changes the guard or the settings, or that cannot be read")
     elif sub in ("rm", "mv"):
         if any(re.search(r"[*?\[]|^:", p) for p in positional):
@@ -620,7 +627,9 @@ def check_databricks(variants, raw):
                 ASK = "a Databricks command that deploys or runs something in prod"
             if DBX_RUN.search(call):
                 ASK = "a Databricks command that runs a job or a pipeline without showing if it is in prod"
-            if any(DBX_CHANGE.search(t) and DBX_PROD_NAME.search(t) for t in texts):
+            # With a variable, the name can be built from the word alone: ${t}_semantic.
+            built = "$" in raw and re.search(r"\bprod\b", raw, re.I)
+            if any(DBX_CHANGE.search(t) and (built or DBX_PROD_NAME.search(t)) for t in texts):
                 ASK = "a Databricks command that creates or changes something in prod, or in a schema with the access rules"
             if DBX_ACCESS.search(call) or any(DBX_ACCESS_SQL.search(t) for t in texts):
                 ASK = "a Databricks command that gives or changes access, or that opens the access list or the mask key"
