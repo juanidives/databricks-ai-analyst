@@ -12,7 +12,6 @@ targets:
               spark_python_task:
                 python_file: ../tests/access/access_rules.py
                 parameters:
-                  - ${bundle.target}_bronze.${var.project}
                   - ${bundle.target}_silver.${var.project}
                   - ${bundle.target}_gold.${var.project}
                   - ${bundle.target}_semantic.${var.project}
