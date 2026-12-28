@@ -226,7 +226,7 @@ def only_reads(sql):
 
 def other_tables(sql):
     # A key reads the semantic layer, like the agent and the business users (decision 0031). A name with a catalog has three
-    # parts, and Databricks accepts spaces around the dots.
+    # parts, and Databricks accepts spaces around the dots. A shorter name is read in the catalog that run_sql sends.
     names = {re.sub(r"\s", "", name).lower() for name in re.findall(r"\w+(?:\s*\.\s*\w+){2,}", sql)}
     return sorted(name for name in names if not name.startswith(f"{semantic_schema()}."))
 
@@ -241,7 +241,8 @@ def run_sql(name, sql):
         raise SystemExit(f"{name}: this script only reads. It takes one SELECT, without comments, and with the functions of the list.")
     if others := other_tables(sql):
         raise SystemExit(f"{name}: an answer key reads {semantic_schema()} only, and this one names {', '.join(others)}.")
-    reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
+    reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s",
+                                            "catalog": semantic_schema().split(".")[0]})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
         reply = call("get", f"sql/statements/{reply['statement_id']}")
