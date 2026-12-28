@@ -320,7 +320,7 @@ The agent of `prod` was read back from Databricks again. Its instructions, its 1
 
 ## The states behind each number
 
-Evidence for [decision 0029](../../docs/decisions/0029-states-in-the-answers.md): the measure `states_covered`, and what the agent does with it. Only in `dev`.
+Evidence for [decision 0029](../../docs/decisions/0029-states-in-the-answers.md): the measure `states_covered`, and what the agent does with it. These checks ran in `dev`. The ones of `prod` are [below](#the-version-with-the-states-in-prod).
 
 - Date: December 2026
 - Commit: `53b5ebf`, deployed to `dev`
@@ -392,3 +392,25 @@ The questions, so that the next final test repeats none of them:
 | Manager of RJ, second round only | What is the cancellation rate of Pernambuco? | Spanish |
 
 Not tested: a manager of several states, a follow-up question in the same conversation, and a second login.
+
+## The version with the states, in `prod`
+
+The version of the [second final test](../../evaluation/results/2026-12-28-r07.md), deployed with Juani's go.
+
+- Date: December 2026
+- Commit: `f424a87`, deployed to `prod`. Nothing in `src/` or `resources/` changed after `a1c3c33`, the commit of the test
+- Command: `databricks bundle run quality_checks -t prod --profile <profile>`
+- Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files
+
+The agent of `prod` was read back from Databricks and compared with the repository:
+
+| Part | Result |
+| --- | --- |
+| Instructions | Same text |
+| SQL examples | The same 18 |
+| Suggested questions | The same |
+| Metric views | The same definition and the same columns in `dev` and in `prod` |
+| Evaluation questions | None in `prod` |
+| Data sources | The same 4. **One difference:** the column `states_covered` has no settings in the three metric views of the agent |
+
+**The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It is open until the agent of `prod` is deployed again.
