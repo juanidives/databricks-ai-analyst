@@ -46,7 +46,7 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 | --- | --- |
 | Every KPI, in total and by month, state, payment type, category and seller wherever the KPI has that dimension | A manual SQL query |
 | Clean tables and star schema | The original files |
-| What a manager, the Board and a person without access see, in the tables and through the agent | The customer states each role may see |
+| What a manager, the Board and a person without access see, in the KPIs, in the tables behind them and through the agent | The customer states each role may see |
 
 Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login in the group of the business users ([100 of 100 checks](tests/access/results.md#one-door-for-business-users-in-prod), December 2026, version [`797436f`](https://github.com/juanidives/databricks-ai-analyst/commit/797436f)). A business user reads the KPIs and asks the agent, each one with their own states. The tables behind the KPIs are closed to them, by one rule that is the same for every project ([0031](docs/decisions/0031-one-door-for-business-users.md)).
 
