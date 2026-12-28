@@ -1,5 +1,5 @@
 -- question: Compare the review score of Bahia and Paraná in 2018.
--- guidance: Use whenever the question names two or more sellers, categories or states, also when it asks how they did and never says compare. Always add the orders, the product revenue, the share of the total revenue and few_orders, which marks the groups with fewer than 5 orders. The total keeps the period and the other filters, but not the names being compared.
+-- guidance: Use whenever the question names two or more sellers, categories or states, also when it asks how they did and never says compare. Always add the orders, the product revenue, the share of the total revenue and few_orders, which marks the groups with fewer than 5 orders. The total keeps the period and the other filters, but not the names being compared. When the groups are sellers or categories, also return states_covered from the total.
 WITH total AS (
   SELECT MEASURE(sales.product_revenue) AS product_revenue
   FROM ${semantic_schema}.sales

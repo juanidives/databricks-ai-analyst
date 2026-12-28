@@ -3,7 +3,8 @@
 SELECT
   sales.order_id,
   MEASURE(sales.delivery_time) AS delivery_days,
-  MEASURE(sales.product_revenue) AS product_revenue
+  MEASURE(sales.product_revenue) AS product_revenue,
+  MEASURE(sales.states_covered) AS states_covered
 FROM ${semantic_schema}.sales
 WHERE sales.customer_state = 'MG'
   AND sales.order_month = DATE'2018-05-01'

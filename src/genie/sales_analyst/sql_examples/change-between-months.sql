@@ -1,5 +1,5 @@
 -- question: Which customer states lost the most revenue from June to July 2018?
--- guidance: Use to compare two periods by group. A group without sales in one of the two counts as zero, so it stays in the answer.
+-- guidance: Use to compare two periods by group. A group without sales in one of the two counts as zero, so it stays in the answer. When the groups are not customer states, also return states_covered for the two periods together.
 WITH by_month AS (
   SELECT
     sales.customer_state,

@@ -133,3 +133,18 @@ measures:
       It covers every order with a review, canceled and unavailable orders included.
     synonyms: [review score, rating, customer satisfaction, average rating, nota média de avaliação, nota de avaliação, nota, satisfação do cliente, avaliação média]
     format: {type: number, decimal_places: {type: exact, places: 2}}
+  # Not a KPI: it says which states are behind a number, so a part is never read as the total (decision 0029).
+  - name: states_covered
+    expr: |-
+      CASE
+        WHEN COUNT(DISTINCT customer_state) = 0 THEN 'none'
+        WHEN COUNT(DISTINCT customer_state) <= 5 THEN array_join(array_sort(collect_set(customer_state)), ', ')
+        WHEN COUNT(DISTINCT customer_state) < 27 THEN concat(COUNT(DISTINCT customer_state), ' states')
+        ELSE 'all 27 states'
+      END
+    display_name: States covered
+    comment: >-
+      Not a KPI. Customer states behind the numbers of the query, after its filters and the access of the reader:
+      the codes of up to five states (RJ, SP), the count of more than five (8 states), all 27 states, or none when nothing matched.
+      Canceled and unavailable orders count here, so zero orders with a state means that all of them were lost.
+    synonyms: [states included, coverage, estados incluídos, estados cobertos, abrangência]
