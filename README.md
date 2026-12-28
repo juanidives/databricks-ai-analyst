@@ -14,6 +14,7 @@
 <p align="center">
   <a href="#-what-is-checked">Checks</a> ·
   <a href="#-how-often-it-is-right">Score</a> ·
+  <a href="#-what-it-answers">Demo</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-decisions-that-shape-the-numbers">Decisions</a> ·
   <a href="#-how-the-project-is-run">How it is run</a> ·
@@ -104,6 +105,14 @@ Final test of December 2026, in Chat mode, version [`a1c3c33`](https://github.co
 ---
 
 ## 💬 What it answers
+
+<p align="center">
+  <img src="docs/images/genie-demo.gif" alt="Recording of a conversation in Genie, in Portuguese. First question: how much did we sell in November 2017? The answer is R$ 1,003,862.14 in all 27 states, with the query on the KPI. Second question: and the average order value with freight? The answer starts by saying that it is not an official KPI, explains how it was calculated and gives R$ 157.91 for the same month" width="90%"/>
+</p>
+
+A real conversation in Genie, in Chat mode. The first question asks how much we sold in November 2017, and gets the official number. The second one asks for the average order value with freight: the agent keeps the month, says that it is not an official KPI and shows how it was calculated.
+
+The waiting time is cut and the typing is faster. The answers can change each time you ask: see [how often it is right](#-how-often-it-is-right). Recorded in `prod`, December 2026, version [`2ea1e6a`](https://github.com/juanidives/databricks-ai-analyst/commit/2ea1e6a), with [its numbers checked](tests/reconciliation/results.md#the-demo-in-the-readme).
 
 It answers in the language of the question. The first questions were asked in Portuguese and English, with a smaller check in Spanish.
 
@@ -203,7 +212,7 @@ The work is done by AI agents in [Claude Code](https://claude.com/claude-code), 
 | --- | --- | --- | --- |
 | 1. Data and KPIs | Pipeline, KPIs, access rules and the first version of the agent | G1: every KPI matches a manual query | Built |
 | 2. Evaluation | Questions with an answer key, and a published score | G2: I decide with the score of the final test, against targets set before it | Built. Accepted with two of the four targets not met |
-| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a demo video and a security audit | G3: release | In progress |
+| 3. Agent release | Five conversations with the agent, the `prod` version, a test with a second login, checks of each pull request, a short demo and a security audit | G3: release | In progress |
 
 Current status: [`docs/pipeline.md`](docs/pipeline.md) · Gate records: [`docs/gates.md`](docs/gates.md) · Risks: [`docs/risks.md`](docs/risks.md)
 

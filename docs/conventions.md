@@ -82,7 +82,7 @@ databricks-ai-analyst/               public repository
 │   ├── decisions/
 │   ├── risks.md
 │   ├── databricks-structure.md      the catalogs, their reasons and how to add a project
-│   └── images/                      README banner and the two diagrams; screenshots without the address bar
+│   └── images/                      README banner, the two diagrams and the demo; screenshots without the address bar
 ├── data/README.md                   how to download Olist and upload it to the Volume
 ├── .github/workflows/               checks of each pull request
 └── private/                         private repository, ignored by the public one
