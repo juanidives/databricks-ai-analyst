@@ -362,6 +362,24 @@ ALLOW = [
     "grep -n product docs/conventions.md",
     "databricks experimental aitools tools query 'SELECT * FROM dev_gold.dim_seller LIMIT 5'",
     'databricks experimental aitools tools query "SELECT count(*) FROM dev_gold.fct_order_items"',
+    # reading permissions, and prod without running anything
+    "databricks grants get schema workspace.prd_access --profile x",
+    "databricks permissions get genie 123 --profile x",
+    "databricks groups list --profile x",
+    "databricks users get 123 --profile x",
+    "databricks warehouses get-permissions 123",
+    "databricks api get /api/2.1/unity-catalog/permissions/schema/workspace.prd_gold",
+    "databricks api get /api/2.0/preview/scim/v2/Groups",
+    "databricks bundle validate -t prod",
+    "databricks jobs get-run 123 --profile prod",
+    "databricks jobs list-runs",
+    "databricks api get /api/2.0/pipelines/123/updates",
+    "databricks bundle run quality_checks -t dev --profile x",
+    "databricks bundle run access_checks -t dev",
+    "databricks experimental aitools tools query 'SELECT * FROM prd_gold.dim_seller LIMIT 5'",
+    "databricks experimental aitools tools query 'SHOW GRANTS ON SCHEMA workspace.prd_gold'",
+    "databricks api post /api/2.0/x --json @C:/Users/someone/scratchpad/update.json",
+    'git commit -q -m "docs: databricks grant rule"',
 ]
 ASK = [
     "databricks bundle destroy -t dev",
@@ -374,6 +392,60 @@ ASK = [
     "databricks api post /api/2.0/workspace/delete",
     "databricks experimental aitools tools query 'Drop Table x'",
     "databricks experimental aitools tools query 'create or replace table x as select 1'",
+    # audit after prod: running something in prod
+    "databricks bundle deploy -tprod",
+    "databricks bundle run access_rules -t prod",
+    "databricks bundle run access_rules -tprod",
+    "databricks bundle run --target=prod olist_etl",
+    "databricks bundle -t prod run olist_etl",
+    "DATABRICKS_BUNDLE_TARGET=prod databricks bundle run olist_etl",
+    "databricks jobs run-now 123",
+    "databricks pipelines start-update 123",
+    "databricks api post /api/2.2/jobs/run-now --json x",
+    "databricks bundle run olist_etl --params 'a=1;b=2' -t prod",
+    "databricks jobs repair-run 123",
+    "databricks jobs submit --json x",
+    "databricks api post /api/2.2/jobs/runs/submit --json x",
+    "databricks api post /api/2.2/jobs/runs/repair --json x",
+    "databricks api post /api/2.0/pipelines/123/updates",
+    # audit after prod: giving or changing access
+    "databricks grants update schema workspace.prd_gold --json x",
+    "databricks grants --profile x update schema workspace.prd_gold --json x",
+    "databricks permissions set genie 123 --json x",
+    "databricks permissions update genie 123 --json x",
+    "databricks warehouses update-permissions 123 --json x",
+    "databricks jobs set-permissions 123 --json x",
+    "databricks groups create --display-name x",
+    "databricks groups patch 123 --json x",
+    "databricks groups update 123 --json x",
+    "databricks users create --user-name x",
+    "databricks service-principals create --display-name x",
+    "databricks account groups patch 123 --json x",
+    "databricks account workspace-assignment update 1 2 --json x",
+    "databricks account access-control update-rule-set --json x",
+    "databricks workspace-bindings update-bindings catalog x --json x",
+    "databricks secrets put-acl a b READ",
+    "databricks schemas update workspace.prd_gold --owner x",
+    "databricks catalogs update workspace --isolation-mode OPEN",
+    "databricks shares update x --json x",
+    "databricks recipients create x",
+    "databricks api post /api/2.0/groups/add-member --json x",
+    "databricks api patch /api/2.1/unity-catalog/permissions/schema/workspace.prd_gold --json x",
+    "databricks api patch /api/2.1/unity-catalog/schemas/workspace.prd_gold --json '{\"owner\": \"x\"}'",
+    "databricks api --profile x put /api/2.0/permissions/genie/123 --json x",
+    "databricks api patch /api/2.0/preview/scim/v2/Groups/123 --json x",
+    "databricks experimental aitools tools query 'GRANT SELECT ON SCHEMA workspace.prd_gold TO x'",
+    "databricks experimental aitools tools query 'SELECT 1; GRANT SELECT ON SCHEMA workspace.prd_gold TO x'",
+    "databricks experimental aitools tools query 'revoke select on schema workspace.prd_gold from x'",
+    "databricks experimental aitools tools query 'ALTER SCHEMA workspace.prd_gold OWNER TO x'",
+    "databricks experimental aitools tools query 'ALTER SCHEMA workspace.prd_gold SET OWNER TO x'",
+    "databricks experimental aitools tools query 'ALTER TABLE prd_gold.fct_orders SET ROW FILTER f ON (customer_state)'",
+    "databricks experimental aitools tools query 'ALTER TABLE prd_gold.fct_orders ALTER COLUMN c SET MASK f'",
+    "databricks experimental aitools tools query \"INSERT INTO workspace.prd_access.user_access VALUES ('x', 'RJ')\"",
+    "databricks experimental aitools tools query 'SELECT * FROM workspace.prd_access.mask_key'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION workspace.prd_access.f() RETURN true'",
+    "databricks api post /api/2.0/sql/statements --json '{\"statement\": \"GRANT SELECT ON SCHEMA x TO y\"}'",
+    "databricks api post /api/2.0/sql/statements --json @- <<'EOF'\n{\"statement\": \"GRANT SELECT ON SCHEMA x TO y\"}\nEOF",
 ]
 POWERSHELL_DENY = [
     "git push --force origin main",
@@ -409,9 +481,9 @@ for c in POWERSHELL_DENY:
         print("SHOULD DENY (PowerShell):", repr(c))
 for c in ALLOW:
     d, out, rc = run(c)
-    if d or not out:
+    if d or '"ask"' in out or not out:
         bad += 1
-        reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"] if d else "no output"
+        reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"] if out else "no output"
         print("SHOULD ALLOW:", repr(c), "->", reason)
 for c in ASK:
     d, out, rc = run(c)
