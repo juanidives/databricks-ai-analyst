@@ -48,7 +48,7 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 | Clean tables and star schema | The original files |
 | What a manager, the Board and a person without access see, in the tables and through the agent | The customer states each role may see |
 
-Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login in the group of the business users (106 of 106 checks, December 2026, version [`8e9e61b`](https://github.com/juanidives/databricks-ai-analyst/commit/8e9e61b)). One [known limit](docs/decisions/0028-one-catalog-per-layer.md#consequences): right after a change in someone's access, Databricks can refuse a query on the tables that this person had already asked. In the tests, the next try worked.
+Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login in the group of the business users (106 of 106 checks, December 2026, version [`8e9e61b`](https://github.com/juanidives/databricks-ai-analyst/commit/8e9e61b)). One [open problem](tests/access/results.md#the-second-login-on-the-version-with-the-states): after the SQL warehouse has stopped, Databricks refuses the first queries of a business user on the filtered tables. The KPIs and the agent answer always, and no test showed data that the person may not see.
 
 ---
 
