@@ -1,10 +1,13 @@
-"""Check who has a permission in the catalogs of every project (decision 0031).
+"""Check who has a permission in the catalogs of every project (decision 0031), and that gold keeps its filters and masks.
 
 The group business_<project> reads the schema of that project in prod_semantic, and nothing else in Databricks. In the
-catalogs of the projects, any other permission belongs to the data team. The rule has no exception, so a new project
-needs no change here. The permissions of the Genie Agent are not in these lists.
-Run by the quality_checks job, in dev and in prod: both look at every catalog. It only reads, and it never prints the
-name of a person.
+catalogs of the projects, any other permission belongs to the data team. Only the data team and the person who deploys
+own something there. The rule has no exception, so a new project needs no change here.
+The person who deploys owns the catalogs and the schemas until src/platform/catalogs.sql gives them to the data team
+(decision 0028). This check accepts both owners, so it does not show whether that step ran.
+It does not look at the permissions of the Genie Agent, the members of the groups, shares, external locations or models.
+Run by the quality_checks job, in dev and in prod. Both look at the permissions and the owners of every catalog. The views,
+the filters and the masks are the ones of the target that runs. It only reads, and it never prints the name of a person.
 Arguments: gold and semantic schemas, each with its catalog, then the group of the data team.
 """
 import sys
@@ -56,7 +59,8 @@ for level, table, parts in OBJECTS:
     lists.append(f"SELECT '{level}', grantee, {name}, privilege_type FROM system.information_schema.{level}_privileges "
                  f"WHERE inherited_from = 'NONE' AND {index}")
     lists.append(f"SELECT '{level}', {level}_owner, {name}, 'OWNER' FROM system.information_schema.{table} "
-                 f"WHERE startswith({level}_owner, 'business_')")
+                 f"WHERE {index} AND (startswith({level}_owner, 'business_') "
+                 f"OR ({level}_owner NOT IN ('{DATA_TEAM}', current_user()) AND {parts[0]} RLIKE '^(landing|dev_|prod_)'))")
 permissions = query(" UNION ALL ".join(lists))
 business = [p for p in permissions if p[1].startswith("business_")]
 others = [p for p in permissions if p[1] != DATA_TEAM and p not in business
@@ -71,7 +75,25 @@ check("permissions of anyone else in the catalogs of the projects", 0, len(other
 catalog, schema = SEMANTIC.split(".")
 owners = [row[0] for row in query(
     f"SELECT table_owner FROM {catalog}.information_schema.tables WHERE table_schema = '{schema}'")]
-check(f"views of {SEMANTIC} owned by the data team", len(owners), owners.count(DATA_TEAM))
+# At least one: without any view, nothing was checked.
+check(f"views of {SEMANTIC} owned by the data team", max(len(owners), 1), owners.count(DATA_TEAM))
+
+# The views read gold, so gold keeps the rules of decision 0017: a table about customers has the filter by state, and a
+# column with a customer code has the mask. The materializations are the internal copies of the pipeline.
+catalog, schema = GOLD.split(".")
+access = GOLD.replace("_gold.", "_access.")
+protected = [bool(row[0]) for row in query(f"""
+    SELECT f.table_name IS NOT NULL AND (c.column_name = 'customer_state' OR m.column_name IS NOT NULL)
+    FROM {catalog}.information_schema.columns c
+    LEFT JOIN {catalog}.information_schema.row_filters f
+      ON f.table_schema = c.table_schema AND f.table_name = c.table_name
+      AND f.filter_name = '{access}.can_see_state' AND f.target_columns = 'customer_state'
+    LEFT JOIN {catalog}.information_schema.column_masks m
+      ON m.table_schema = c.table_schema AND m.table_name = c.table_name AND m.column_name = c.column_name
+      AND m.mask_name = '{access}.mask_code'
+    WHERE c.table_schema = '{schema}' AND NOT startswith(c.table_name, '__materialization')
+      AND c.column_name IN ('customer_state', 'customer_id', 'customer_unique_id')""")]
+check(f"customer columns of {GOLD} with their filter and mask", max(len(protected), 1), sum(protected))
 
 print("| Check | Expected | Actual | Match |\n| --- | --- | --- | --- |")
 for name, expected, actual, match in results:
