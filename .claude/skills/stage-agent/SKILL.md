@@ -83,7 +83,6 @@ The final test asked single questions, and people have conversations. This step 
 
 - The README tells the final design: each decision with its reason and its effect. It does not tell the order in which the ideas came. It never says that something was decided earlier than it was: the decision records keep the dates.
 - It is a business case for people who hire or lead data teams. It shows how Juani leads: the decisions, the governance of the KPIs, the measured quality, the cost and the risks.
-- Add a table with the roles of a data team that would build this (data engineer, BI developer, data scientist), what each one delivers and what Juani decides. It says that in this project AI agents did that work.
 - Show the score in both modes, each with its count, month, version and link, the errors next to it, and what the five conversations showed.
 - Update the status of the stages, the list of skills, the structure and the steps to reproduce.
 - Write the script of the video for Juani: a real conversation in Genie, in `prod`, with a follow-up question, an unofficial calculation with its notice, a question that the data cannot answer, and one known limit with what the data team does about it. The script also says what can never be on the screen: the address bar, an e-mail, the workspace name, the code of an order or a customer.
