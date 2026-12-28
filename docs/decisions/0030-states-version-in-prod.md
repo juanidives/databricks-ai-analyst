@@ -32,8 +32,8 @@ The second final test measured the version that says which customer states each 
 
 ## Decision
 
-1. The version of the second final test goes to `prod`, with its limits written in the README and in the gate record. The two targets that are not met stay on record as not met.
-2. The README publishes the score of this version. The first one stays in its own file.
+1. The version of the second final test goes to `prod`, with its limits written in this record and in the gate record. The two targets that are not met stay on record as not met.
+2. The README does not change with this record. Juani decides its text separately.
 3. The 20 questions of this test have been seen, so they move to the tuning set with this record. The 70 questions are now for tuning.
 4. The data team keeps recommending Chat mode (decision 0009).
 
