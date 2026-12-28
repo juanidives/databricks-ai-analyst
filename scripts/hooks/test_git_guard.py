@@ -7,6 +7,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GUARD = os.path.join(HERE, "git_guard.py")
@@ -177,6 +178,39 @@ DENY = [
     "git restore .",
     "git revert --no-edit 4122254",
     "git cherry-pick 512bf3a",
+    "git cherry-pick d3f27c5",
+    "git cherry-pick -m 1 0013b41",
+    "git cherry-pick -m1 0013b41",
+    "git cherry-pick abc123",
+    "echo 512bf3a | git cherry-pick --stdin",
+    "git cherry-pick -x",
+    # moving, copying or removing the guard and the settings, alone or with their folder
+    "git rm .claude/settings.json",
+    "git rm --cached .claude/settings.json",
+    "git rm -r .claude",
+    "git rm -r scripts",
+    "git rm -r scripts/hooks",
+    "git rm scripts/hooks/git_guard.py",
+    "git rm -r .",
+    "git rm -r ':/.claude'",
+    "git rm '.claude/*.json'",
+    "git mv .claude/settings.json x",
+    "git mv .claude old",
+    "git mv docs/x.json .claude/settings.json",
+    "cd scripts && git rm -r hooks",
+    "cd .claude && git mv settings.json x",
+    "git -C private rm -r .git",
+    "rm -r .claude",
+    "rm -rf scripts",
+    "rm -rf .",
+    "rm -rf .cl*",
+    "mv .claude old",
+    "mv scripts old",
+    "timeout 60 mv .claude old",
+    "cp C:/Users/someone/settings.json .claude/",
+    "cp -t .claude C:/Users/someone/settings.json",
+    "cp -r C:/Users/someone/.claude .",
+    "cd private && rm -rf .git",
     "git branch tmp 3dbfcb6",
     # closing audit L: destructive local commands
     "git reflog expire --expire=now --all",
@@ -287,7 +321,18 @@ ALLOW = [
     "git switch -q -c sys/new origin/main",
     "git checkout -b sys/new",
     "git merge-tree --write-tree --name-only origin/main HEAD",
-    "git cherry-pick abc123",
+    "git cherry-pick 1db5293",
+    "git cherry-pick --continue",
+    "git cherry-pick --abort",
+    "git rm docs/x.md",
+    "git mv docs/x.md docs/y.md",
+    "git mv .claude/skills/x/SKILL.md .claude/skills/y/SKILL.md",
+    "git mv docs/x.py scripts",
+    "rm -r build",
+    "mv docs/x.py scripts/",
+    "cp docs/x.md docs/y.md",
+    "cp C:/Users/someone/x.py scripts",
+    "rm -rf C:/Users/someone/AppData/Local/Temp/claude/s/123/scratchpad/scripts",
     "cd " + CWD.replace(os.sep, "/") + "/private && git status -s",
     "git -C private log --oneline -2",
     "gh api repos/juanidives/databricks-ai-analyst",
@@ -378,6 +423,13 @@ ALLOW = [
     "databricks bundle run access_checks -t dev",
     "databricks experimental aitools tools query 'SELECT * FROM prd_gold.dim_seller LIMIT 5'",
     "databricks experimental aitools tools query 'SHOW GRANTS ON SCHEMA workspace.prd_gold'",
+    "databricks experimental aitools tools query 'SELECT count(*) FROM prod_gold.olist.dim_product'",
+    "databricks experimental aitools tools query 'SHOW CREATE TABLE prod_semantic.olist.sales'",
+    "databricks experimental aitools tools query \"SELECT replace(category, '_', ' ') FROM prod_semantic.olist.categories\"",
+    "databricks experimental aitools tools query 'SELECT comment, created, last_altered FROM prod_gold.information_schema.tables'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE VIEW dev_semantic.olist.x AS SELECT 1'",
+    "databricks api post /api/2.0/sql/statements --json '{\"statement\": \"SELECT 1 FROM prod_gold.olist.dim_product\"}'",
+    "databricks bundle run access_rules -t dev",
     "databricks api post /api/2.0/x --json @C:/Users/someone/scratchpad/update.json",
     'git commit -q -m "docs: databricks grant rule"',
 ]
@@ -403,6 +455,21 @@ ASK = [
     "databricks pipelines start-update 123",
     "databricks api post /api/2.2/jobs/run-now --json x",
     "databricks bundle run olist_etl --params 'a=1;b=2' -t prod",
+    # creating or changing something in prod, with the names of decision 0028
+    "databricks experimental aitools tools query 'CREATE OR REPLACE VIEW prod_semantic.olist.x AS SELECT 1'",
+    "databricks experimental aitools tools query 'CREATE VIEW prod_semantic.olist.x AS SELECT customer_state FROM prod_silver.olist.customers'",
+    "databricks experimental aitools tools query 'CREATE VIEW `prod_semantic`.`olist`.`x` AS SELECT 1'",
+    "databricks experimental aitools tools query 'ALTER VIEW prod_semantic.olist.sales AS SELECT 1'",
+    "databricks experimental aitools tools query 'INSERT INTO prod_gold.olist.dim_product VALUES (1)'",
+    "databricks experimental aitools tools query 'UPDATE prod_gold.olist.dim_product SET a = 1'",
+    "databricks experimental aitools tools query 'COMMENT ON TABLE prod_gold.olist.dim_product IS NULL'",
+    "databricks experimental aitools tools query 'USE CATALOG prod_semantic; CREATE VIEW olist.x AS SELECT 1'",
+    "databricks experimental aitools tools query 'SELECT 1; DROP TABLE prod_gold.olist.dim_product'",
+    "databricks tables update prod_gold.olist.dim_product --json x",
+    "databricks functions create --json '{\"catalog_name\": \"prod_semantic\"}'",
+    "databricks api patch /api/2.1/unity-catalog/tables/prod_gold.olist.dim_product --json x",
+    "databricks api post /api/2.1/unity-catalog/functions --json '{\"catalog_name\": \"prod_semantic\"}'",
+    "databricks api post /api/2.0/sql/statements --json @- <<'EOF'\n{\"statement\": \"CREATE VIEW\\nprod_semantic.olist.x AS SELECT 1\"}\nEOF",
     "databricks jobs repair-run 123",
     "databricks jobs submit --json x",
     "databricks api post /api/2.2/jobs/runs/submit --json x",
@@ -444,6 +511,15 @@ ASK = [
     "databricks experimental aitools tools query \"INSERT INTO workspace.prd_access.user_access VALUES ('x', 'RJ')\"",
     "databricks experimental aitools tools query 'SELECT * FROM workspace.prd_access.mask_key'",
     "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION workspace.prd_access.f() RETURN true'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION prod_access.olist.f() RETURN true'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION `prod_access`.`olist`.`f`() RETURN true'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION `dev_access`.`olist`.`f`() RETURN true'",
+    "databricks experimental aitools tools query 'CREATE OR REPLACE FUNCTION can_see_state(state STRING) RETURN true'",
+    "databricks api post /api/2.0/sql/statements --json '{\"catalog\": \"prod_access\", \"statement\": \"CREATE OR REPLACE FUNCTION f() RETURN true\"}'",
+    "databricks experimental aitools tools query 'SELECT * FROM prod_access.olist.user_access'",
+    "databricks experimental aitools tools query 'SELECT key FROM `prod_access`.`olist`.`mask_key`'",
+    "databricks experimental aitools tools query \"INSERT INTO prod_access.olist.user_access VALUES ('x', 'RJ')\"",
+    "databricks experimental aitools tools query 'GRANT USE CATALOG ON CATALOG prod_semantic TO x'",
     "databricks api post /api/2.0/sql/statements --json '{\"statement\": \"GRANT SELECT ON SCHEMA x TO y\"}'",
     "databricks api post /api/2.0/sql/statements --json @- <<'EOF'\n{\"statement\": \"GRANT SELECT ON SCHEMA x TO y\"}\nEOF",
 ]
@@ -459,6 +535,11 @@ POWERSHELL_DENY = [
     "Set-Content private\\.git\\hooks\\pre-push ''",
     "Start-Process ('g'+'it') -ArgumentList 'push','--force','origin','main'",
     "Set-Content -Path ('private/.g'+'it/config') -Value x",
+    "Remove-Item .claude -Recurse",
+    "Remove-Item -Path:.claude -Recurse",
+    "Rename-Item .claude old",
+    "Move-Item -Path scripts -Destination old",
+    "del .claude",
 ]
 
 
@@ -468,25 +549,26 @@ def run(cmd, tool="Bash"):
     return '"deny"' in out.stdout, out.stdout.strip(), out.returncode
 
 
+def run_all(cases, tool="Bash"):
+    with ThreadPoolExecutor(6) as pool:
+        return zip(cases, pool.map(lambda c: run(c, tool), cases))
+
+
 bad = 0
-for c in DENY:
-    d, out, rc = run(c)
+for c, (d, out, rc) in run_all(DENY):
     if not d:
         bad += 1
         print("SHOULD DENY:", repr(c))
-for c in POWERSHELL_DENY:
-    d, out, rc = run(c, "PowerShell")
+for c, (d, out, rc) in run_all(POWERSHELL_DENY, "PowerShell"):
     if not d:
         bad += 1
         print("SHOULD DENY (PowerShell):", repr(c))
-for c in ALLOW:
-    d, out, rc = run(c)
+for c, (d, out, rc) in run_all(ALLOW):
     if d or '"ask"' in out or not out:
         bad += 1
         reason = json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"] if out else "no output"
         print("SHOULD ALLOW:", repr(c), "->", reason)
-for c in ASK:
-    d, out, rc = run(c)
+for c, (d, out, rc) in run_all(ASK):
     if '"ask"' not in out:
         bad += 1
         print("SHOULD ASK:", repr(c), "->", out)

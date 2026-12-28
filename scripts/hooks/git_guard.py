@@ -97,14 +97,25 @@ DBX_ACCESS = re.compile(r"(?<!\S)(grants|permissions|(groups|users|service-princ
                         r"|\bapi\s.*\b(post|put|patch)\b.*(permissions|scim|groups/|workspace-?assignment|workspace-bindings"
                         r"|access-control|secrets/acls|/shares|/recipients)", re.I | re.S)
 DBX_ACCESS_SQL = re.compile(r"\b(grant|revoke)\b|\bowner\s+to\b|\bset\s+owner\b|\bowner[\\'\"]*\s*:|\brow\s+filter\b"
-                            r"|\bset\s+mask\b|\b(create|alter)\s+group\b|\b(user_access|mask_key)\b"
-                            r"|\b(create|alter|replace)\b.*_access\.", re.I | re.S)
+                            r"|\bset\s+mask\b|\b(create|alter)\s+group\b"
+                            r"|\b(user_access|mask_key|can_see_state|mask_code)\b", re.I | re.S)
+# INSERT and REPLACE are also functions that only read, and SHOW CREATE only shows.
+DBX_CHANGE = re.compile(r"(?<!show\s)\bcreate\b|\b(insert|replace)\b(?!\s*\()"
+                        r"|\b(alter|update|merge|delete|drop|truncate|undrop|vacuum|put|patch)\b"
+                        r"|\b(comment\s+on|copy\s+into|restore\s+table)\b|\bpost\b.*\bunity-catalog/", re.I | re.S)
+DBX_PROD_NAME = re.compile(r"\bprod_\w|_access\b", re.I)
 ASK = ""
 EXPANSION = re.compile(r"\$[A-Za-z_{(]")
 MAIN_REF = re.compile(r"^(\+?)(\S*:)?(refs/)?(heads/)?main$")
 SAFE_REDIRECT = re.compile(r"\d?>&\d|&>\s*/dev/null|\d?>>?\s*(/dev/null|\$null|nul)\b", re.I)
 PROTECTED = re.compile(r"(?<![\w-])\.git(?![\w-])|scripts/hooks|\.claude/settings|\.gitconfig|git/config\b|\.guards\b", re.I)
 PROTECTED_DIRS = ("scripts/hooks", ".claude", ".git")
+GUARDED = ("scripts/hooks", ".claude/settings.json", ".claude/settings.local.json", ".git")
+MOVERS = {
+    **dict.fromkeys(("rm", "rmdir", "unlink", "remove-item", "ri", "rd", "del", "erase"), "remove"),
+    **dict.fromkeys(("mv", "move", "move-item", "mi", "ren", "rename-item", "rni"), "move"),
+    **dict.fromkeys(("cp", "copy", "copy-item", "cpi"), "copy"),
+}
 WRITE_WORDS = re.compile(r">|\btee\b|Out-File|Set-Content|Add-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item",
                          re.I)
 ODD = re.compile(r"(?<![\w.\-/\\])(git|gh)(?![\w.\-/\\])", re.I)
@@ -203,6 +214,32 @@ def in_protected_dir(path):
         os.path.basename(path) == ".git" or ".guards" in path.replace("\\", "/").split("/")
 
 
+def holds_guard(path):
+    """True for the guard, the settings and .git/, for what is inside them, and for a folder that holds one of them."""
+    guarded = [to_path(name, base) for base in (ROOT, PRIVATE) for name in GUARDED]
+    return any((g + os.sep).startswith(path.rstrip(os.sep) + os.sep) or path.startswith(g + os.sep) for g in guarded)
+
+
+def replaces_guard(kind, args, bases):
+    """True when a command that removes, moves or copies these names would take away or replace what holds_guard names."""
+    names = [re.sub(r"^-\w+[:=]", "", a) for a in args]
+    names = [n for n in names if n and not n.startswith("-")]
+    for base in bases:
+        paths = []
+        for n in names:
+            found = glob.glob(to_path(n, base)) if re.search(r"[*?\[]", n) else []
+            paths += [os.path.normcase(p) for p in found] or [to_path(n, base)]
+        taken = {"remove": paths, "move": paths[:-1], "copy": []}[kind]
+        if any(holds_guard(p) for p in taken):
+            return True
+        # The last name is where they go. A folder that holds the guard can receive a file, if it does not replace the guard.
+        if kind != "remove" and paths and (
+                (holds_guard(paths[-1]) and holds_guard(os.path.join(paths[-1], "x")))
+                or any(holds_guard(os.path.join(a, os.path.basename(b))) for a in paths for b in paths if a != b)):
+            return True
+    return False
+
+
 def scratch_ok(path):
     """Message and body files come only from the session scratchpad, never from the project."""
     if re.match(r"^[A-Za-z]:[^/]", path) and "tempclaude" in path.lower() and ".." not in path:
@@ -268,9 +305,12 @@ def branch_exists(name, repos):
                or git(r, "rev-parse", "--verify", "--quiet", f"refs/remotes/origin/{name}") for r in repos)
 
 
-def touches_guard(rev):
-    names = git(ROOT, "diff-tree", "--no-commit-id", "--name-only", "-r", rev)
-    return any(n.startswith(("scripts/hooks/", ".claude/")) for n in names.splitlines())
+def touches_guard(rev, repos):
+    """True when a commit changes the guard or the settings, and also when no repository can read it. --root shows the
+    files of a first commit, and -m the ones of a merge."""
+    names = [n for r in repos
+             for n in git(r, "diff-tree", "--root", "-m", "--no-commit-id", "--name-only", "-r", rev).splitlines()]
+    return not names or any(n.startswith(("scripts/hooks/", ".claude/")) for n in names)
 
 
 def check_git(tokens, repos, cwd):
@@ -376,8 +416,16 @@ def check_git(tokens, repos, cwd):
             deny("cherry-pick of a range")
         if len(positional) > 10:
             deny("cherry-pick of more than 10 commits at once")
-        if any(touches_guard(p) for p in positional):
-            deny("cherry-pick of a commit that changes the guard or the settings")
+        if any(is_prefix(a, ["stdin"], 2) for a in longs) \
+                or not (positional or any(is_prefix(a, ["continue", "abort", "skip", "quit"], 2) for a in longs)):
+            deny("cherry-pick without naming the commit")
+        if any(touches_guard(p, candidates) for p in positional):
+            deny("cherry-pick of a commit that changes the guard or the settings, or that cannot be read")
+    elif sub in ("rm", "mv"):
+        if any(re.search(r"[*?\[]|^:", p) for p in positional):
+            deny(f"git {sub} with a wildcard or a pathspec; write the names")
+        if replaces_guard("remove" if sub == "rm" else "move", args, candidates):
+            deny(f"git {sub} of the guard, the settings or .git/, or of a folder that holds them")
     elif sub == "tag":
         if any(is_prefix(a, ["delete", "force"], 3) for a in longs) or shorts & {"d", "f"}:
             deny("deleting or moving a tag")
@@ -548,8 +596,11 @@ def hide_sql_stars(command):
 
 def check_databricks(variants, raw):
     """Keep the Databricks credentials unread. Sets ASK for commands that delete, drop, destroy, reach prod or change
-    who has access. The access words are also searched in the raw command, to see SQL inside a heredoc."""
+    who has access. The words of SQL are searched in every form of the command: the raw one shows a heredoc, and the one
+    without quotes shows a name written with backticks."""
     global ASK
+    flat = re.sub(r"[\"'`\\]", "", re.sub(r"\\[nrt]", " ", raw))
+    texts = [raw, flat, *variants]
     for text in variants:
         if DBX_FILES.search(text):
             deny("the command touches the Databricks credentials")
@@ -569,7 +620,9 @@ def check_databricks(variants, raw):
                 ASK = "a Databricks command that deploys or runs something in prod"
             if DBX_RUN.search(call):
                 ASK = "a Databricks command that runs a job or a pipeline without showing if it is in prod"
-            if DBX_ACCESS.search(call) or DBX_ACCESS_SQL.search(raw):
+            if any(DBX_CHANGE.search(t) and DBX_PROD_NAME.search(t) for t in texts):
+                ASK = "a Databricks command that creates or changes something in prod, or in a schema with the access rules"
+            if DBX_ACCESS.search(call) or any(DBX_ACCESS_SQL.search(t) for t in texts):
                 ASK = "a Databricks command that gives or changes access, or that opens the access list or the mask key"
 
 
@@ -639,6 +692,14 @@ def check(payload):
     if touches and not protected_ok(shaped):
         deny("the command touches the guard, the settings or .git/ and is not a plain read "
              "(use the Edit tool; guard changes need Juani's OK)")
+    for tokens in [t for v in clean for t in segments(v)]:
+        if tokens[0].lower() in READ_ONLY or is_git(tokens[0]) or is_gh(tokens[0]):
+            continue
+        for k, token in enumerate(tokens):
+            kind = MOVERS.get(re.sub(r"^.*/|\.exe$", "", token.lower()))
+            if kind and replaces_guard(kind, tokens[k + 1:], [start, *dirs]):
+                deny("moving, copying or removing the guard, the settings or .git/, or a folder that holds them "
+                     "(for a folder outside the project, write its full path)")
     mentions = any(re.search(r"(\b|[/\\])(git|gh)(\.exe)?\b", v, re.I) for v in variants + [raw])
     if not mentions:
         allow()
