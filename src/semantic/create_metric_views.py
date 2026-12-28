@@ -15,7 +15,7 @@ spark = SparkSession.builder.getOrCreate()
 
 
 def give_to_data_team(name):
-    # Every time, because Databricks does not document who owns a view after it is replaced.
+    # Every time, because the person who replaces a view becomes its owner.
     spark.sql(f"ALTER VIEW {SEMANTIC}.{name} OWNER TO `{DATA_TEAM}`")
     print(f"{name}: ready")
 
