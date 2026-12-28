@@ -1,0 +1,23 @@
+# Only in prod: business users never read dev (decision 0017).
+# Everyone in the group gets the same permission. The access list decides which customer states each person sees.
+targets:
+  prod:
+    resources:
+      schemas:
+        gold:
+          grants:
+            - principal: ${var.business_group}
+              privileges:
+                - USE_SCHEMA
+                - SELECT
+        semantic:
+          grants:
+            - principal: ${var.business_group}
+              privileges:
+                - USE_SCHEMA
+                - SELECT
+      genie_spaces:
+        sales_analyst:
+          permissions:
+            - level: CAN_RUN
+              group_name: ${var.business_group}

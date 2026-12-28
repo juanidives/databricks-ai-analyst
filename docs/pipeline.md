@@ -2,7 +2,7 @@
 
 Where the project stands. The project manager keeps this file current.
 
-- Current stage: 3, Agent release. Open since December 2026, with Juani's go. People ask in Genie, without an app of our own (decision 0009). Next step: the five conversations.
+- Current stage: 3, Agent release. Open since December 2026, with Juani's go. People ask in Genie, without an app of our own (decision 0009). The five conversations are done. Next step: `prod` and the second login.
 - Gates: G1 and G2 closed in December 2026. G2 closed with two of the four targets not met (decision 0026).
 - Git guards: Installed (December 2026). Agents work on branches; Juani merges.
 

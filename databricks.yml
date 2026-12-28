@@ -34,6 +34,9 @@ variables:
     description: Metric views
   access_schema:
     description: Access list, and the functions that filter and mask
+  business_group:
+    description: Group of the business users, created by hand because a bundle cannot create one
+    default: business_users
   warehouse_id:
     description: SQL warehouse that runs the queries of the Genie Agent, found by its name
     lookup:
