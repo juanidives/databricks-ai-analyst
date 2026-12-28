@@ -86,11 +86,17 @@ Not run yet.
 
 ### Open questions
 
-1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven?
-2. Rebuild from zero. `dev` was built little by little. Nobody has run the steps of the README on an empty workspace, where the Genie Agent would be deployed before its metric views exist. Proposal: the first deploy to `prod` follows those steps in their order. It does not test the upload of the files or an empty workspace.
-3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin. How is each one checked? Proposal: one in each of the five conversations of decision 0009, with the expected answer written before, and outside the score.
+1. Second login. Business users read only `prod`, and the first permission waits for a test with a second login (decision 0017). Does Free Edition allow a second user? If not, how is the filter proven? **Answered: it does. The test with a second login passed in `prod`, 106 of 106 checks ([access results](../tests/access/results.md#a-second-login-in-prod)).**
+2. Rebuild from zero. `dev` was built little by little. Nobody has run the steps of the README on an empty workspace, where the Genie Agent would be deployed before its metric views exist. Proposal: the first deploy to `prod` follows those steps in their order. It does not test the upload of the files or an empty workspace. **Answered: the first deploy to `prod` created everything except the agent, because its metric views did not exist yet. After the data and the KPIs, a second deploy created it. The README now has that order.**
+3. What stage 2 did not measure (decision 0026): the advice, a tie, a table that is not one of the sources, a reader who sees only some states, and the refusal of a profit margin. How is each one checked? Proposal: one in each of the five conversations of decision 0009, with the expected answer written before, and outside the score. **Answered that way: [results](../evaluation/results/2026-12-27-r06.md).**
 4. Credential for the automated deployment. Decision 0021 plans a Databricks credential in GitHub. Databricks also offers a login that stores no secret, and an account administrator sets it up ([documentation](https://docs.databricks.com/aws/en/dev-tools/auth/oauth-federation-policy)). Free Edition gives no access to the account level ([limits](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations), December 2026). Is a credential stored in GitHub, or does Juani start the deploy on his computer while GitHub only runs checks without a credential? **Answered by decision 0009, which plans simple checks: no credential in GitHub, and Juani starts each deploy.**
 5. Category names. They are in English in the data. How does the agent write them in an answer in Portuguese or Spanish (decision 0019)? Proposal: as they are in the data, because the agent does not change in this stage (decision 0009).
+6. What the readers are told. The data team recommends and does not control (decision 0009). How does a reader learn what it recommends? **Answered: each person gets this message when they enter the group:**
+   - Ask in Chat mode. It was right more often in our tests.
+   - If the text and the table disagree, trust the table.
+   - The agent makes more mistakes when it compares. Before you decide something important with a comparison, ask the data team to check it.
+   - The data team can read your questions.
+7. The schema `default`. Databricks lets every user of the workspace create tables there, so a business user could save a copy of what they already see. Is that permission taken out? **Answered: yes. In December 2026 the permission to create tables, materialized views and volumes there was taken from every user ([access results](../tests/access/results.md#the-schema-default)).**
 
 ### Decision
 

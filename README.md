@@ -48,7 +48,7 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 | Clean tables and star schema | The original files |
 | What a manager, the Board and a person without access see, in the tables and through the agent | The customer states each role may see |
 
-Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access test gives one login each role in turn. A test with a second login comes in stage 3, before any business user gets access.
+Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login that has only the permissions of a business user (106 of 106 checks, December 2026, version [`d6b8be9`](https://github.com/juanidives/databricks-ai-analyst/commit/d6b8be9)).
 
 ---
 
@@ -255,20 +255,23 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains.
+2. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 3 deploys again.
 3. Run the steps in this order:
 
    ```bash
    databricks bundle run access_rules -t dev --profile <profile>     # access list and masks
    databricks bundle run olist_etl -t dev --profile <profile>        # bronze, silver and gold
    databricks bundle run metric_views -t dev --profile <profile>     # the ten KPIs
+   databricks bundle deploy -t dev --profile <profile>               # again, to create the agent
    databricks bundle run quality_checks -t dev --profile <profile>   # tables and KPIs against the sources
    databricks bundle run access_checks -t dev --profile <profile>    # what each role sees
    ```
 
 4. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
 
-These steps built `dev` one by one. A rebuild on an empty workspace will be tested before the release, in stage 3.
+5. For `prod`, create the group `business_users` in Databricks, with access to SQL only, and take from all users the permission to create tables, materialized views and volumes in the schema `default`. Then deploy with `-t prod` and run step 3 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prd_access.user_access`.
+
+The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The permission on `default` was taken out after it. The same steps on an empty workspace were not tested.
 
 ---
 
