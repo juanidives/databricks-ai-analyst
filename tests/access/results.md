@@ -172,4 +172,44 @@ The check on permissions is stricter than before: it also covers the catalog `la
 | --- | --- |
 | Reads `dev_gold.olist.dim_product`, which has no customer data | refused: no permission to enter the catalog `dev_gold` |
 | Lists the catalogs | No catalog of `dev`, and neither `landing` nor `sandbox`, is in the list |
-| Reads the same table in `prod`, not moved yet | 32,951 products |
+| Reads the same table in `prod`, not moved at that moment | 32,951 products |
+
+### The second login, after the move
+
+- Date: December 2026
+- Commit: `8e9e61b`, deployed to `prod`
+- Reader and script: the ones of [the first test](#a-second-login-in-prod). Juani changed the role in the access list before each run
+- Result: 106 of 106 checks match: 32 as manager of RJ, 42 as the Board and 32 outside the list. Two of the runs failed at the first try
+
+The values are the ones of the table of the first test, now read from `prod_gold.olist` and `prod_semantic.olist`. The access list and the mask key were copied: 0 differences in the list, and the masked codes of the 99,441 orders are the same.
+
+| Run, in order | Could the group enter `prod_access`? | First try | Second try |
+| --- | --- | --- | --- |
+| Manager of RJ | no | 32 of 32 | |
+| Board, after an update of the list | no | stopped: 8 of 8 queries on gold refused | 42 of 42 |
+| Outside the list, after a delete | yes | 32 of 32 | |
+| Manager of RJ, after an insert | yes | stopped: 3 of 8 queries on gold refused | 32 of 32 |
+| Manager of RJ, with new queries | no, taken back | 32 of 32 | |
+
+**What was refused.** After the update and after the insert, Databricks refused queries on gold that this user had already asked before the change, with an error about a permission on `prod_access`. The next try worked. The metric views and the agent did not fail in any run, and no answer showed data that the role may not see. It did not happen in the first test, when everything shared one catalog.
+
+**What was tried.** With Juani's go, the group could enter `prod_access`, without its schema. The error came back one level lower, on the schema, so the permission was taken back. The cause is not known, and the limit is accepted (decision 0028).
+
+How to read it:
+
+- The last run used queries that Databricks had not seen, and none on gold was answered from the cache. So the filter and the masks work without any permission on `prod_access`.
+- Two more runs passed and are left out, one as the Board and one as manager of RJ. On gold they were answered from the cache, so they prove nothing.
+- In the first run, and in the one outside the list, no answer on gold came from the cache either. The second try as the Board reused answers computed just before it, after the change of role and without the permission.
+- The run outside the list was not repeated after the permission was taken back. It saw nothing with one permission more than a business user has.
+
+| Permissions of the business users in the catalogs of `prod`, read back at the end | Result |
+| --- | --- |
+| Catalogs they can enter | `prod_gold` and `prod_semantic` |
+| Schemas they can read | `olist` in those two |
+| The agent | They can ask it |
+| Any other permission on the catalogs of `prod`, or on their schemas `olist` and `default` | none |
+
+| The same read-back, for everyone | Result |
+| --- | --- |
+| Owner of the five catalogs of `prod` and of their schema `olist` | the group `data_admin` |
+| Permissions given on the schemas `default` of the catalogs of `prod`, to any person or group | none |
