@@ -255,7 +255,7 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. The first deploy ends with an error: it cannot create the agent before its KPIs exist. The rest is created, and step 3 deploys again.
+2. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 3 deploys again.
 3. Run the steps in this order:
 
    ```bash
@@ -271,7 +271,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
 
 5. For `prod`, create the group `business_users` in Databricks, with access to SQL only. Then deploy with `-t prod` and run step 3 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prd_access.user_access`.
 
-The first deploy to `prod` followed these steps in December 2026, in a workspace that already had `dev` and the files. An empty workspace was not tested.
+The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The same steps on an empty workspace were not tested.
 
 ---
 

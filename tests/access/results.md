@@ -111,7 +111,7 @@ These checks use one login that changes role. Only a second login proves that th
 
 - Date: December 2026
 - Commit: `d6b8be9`, deployed to `prod`
-- Reader: a second user, who is not an administrator and is alone in the group `business_users`. Every permission comes from the group
+- Reader: a second user, who is not an administrator and is alone in the group `business_users`. Nothing was granted to the user itself. Like every user of the workspace, it also has what Databricks gives by default, such as the use of the SQL warehouse
 - How it ran: with the login of that user, by a script outside the repository that only reads. Juani changed the role in the access list before each run
 - Result: 106 of 106 checks match: 32 as manager of RJ, 42 as the Board and 32 outside the list
 

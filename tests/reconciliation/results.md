@@ -1,6 +1,6 @@
 # Reconciliation results
 
-Evidence for gate G1. Amounts in Brazilian reais (BRL).
+Evidence for gate G1, and for `prod` at G3 ([last section](#the-same-checks-in-prod)). Amounts in Brazilian reais (BRL).
 
 ## KPIs against manual SQL
 
@@ -286,7 +286,7 @@ The only difference in rows is in the category names: silver adds two English na
 - Command: `databricks bundle run quality_checks -t prod --profile <profile>`
 - Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files
 
-Every line it printed is the same as in the tables of `dev` above, so they are not repeated here.
+Every table line it printed is the same as in the tables of `dev` above, so they are not repeated here.
 
 **The agent in `prod` is the one of the final test** (`8ee5c88`). It was read back from Databricks and compared with the repository:
 
