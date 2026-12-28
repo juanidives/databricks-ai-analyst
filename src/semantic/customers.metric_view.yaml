@@ -29,7 +29,7 @@ measures:
   - name: states_covered
     expr: |-
       CASE
-        WHEN COUNT(DISTINCT customer_state) = 0 THEN 'none'
+        WHEN COUNT(DISTINCT customer_state) = 0 THEN 'no match: check the name, the period and your access'
         WHEN COUNT(DISTINCT customer_state) <= 5 THEN array_join(array_sort(collect_set(customer_state)), ', ')
         WHEN COUNT(DISTINCT customer_state) < 27 THEN concat(COUNT(DISTINCT customer_state), ' states')
         ELSE 'all 27 states'
@@ -37,6 +37,6 @@ measures:
     display_name: States covered
     comment: >-
       Not a KPI. Customer states behind the numbers of the query, after its filters and the access of the reader:
-      the codes of up to five states (RJ, SP), the count of more than five (8 states), all 27 states, or none when nothing matched.
+      the codes of up to five states (RJ, SP), the count of more than five (8 states), all 27 states, or no match when no order fits the name, the period and the access of the reader.
       It counts the state of the latest sale of each customer.
     synonyms: [states included, coverage, estados incluídos, estados cobertos, abrangência]

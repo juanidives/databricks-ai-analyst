@@ -32,11 +32,11 @@ The prompt already said never to call a number the total of Brazil, and it was n
    | Up to five | Their codes: `RJ, SP` |
    | More than five | The count: `8 states` |
    | Every state | `all 27 states` |
-   | Nothing matched | `none` |
+   | Nothing matched | `no match: check the name, the period and your access` |
 
 2. Every query of the agent returns it, except when every row has its customer state in a column. In a ranking or a share of the total it comes from the total, the same in every row.
 3. The sentence with the number names those states, and never says "the total" without them. When the value changes from row to row, the table shows it.
-4. Zero orders have two meanings, and the column tells them apart. With a state, every order was canceled or unavailable. With `none`, nothing matched: the name does not exist, it had no orders in that period, or it is outside the states of the reader.
+4. Zero orders have two meanings, and the column tells them apart. With a state, every order was canceled or unavailable. With `no match`, the name does not exist, it had no orders in that period, or it is outside the states of the reader. The agent then answers with one fixed sentence that gives these three reasons.
 
 ## Consequences
 
