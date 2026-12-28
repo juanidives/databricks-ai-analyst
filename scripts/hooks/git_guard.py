@@ -92,7 +92,7 @@ DBX_PROD = re.compile(rf"(\bprod|-tprod)\b.*{DBX_START}|{DBX_START}.*(\bprod|-tp
 DBX_RUN = re.compile(r"\b(run-now|repair-run|start-update)\b|\bjobs\s(.*\s)?submit\b|\bruns/(submit|repair)\b"
                      r"|\bpost\b.*\bpipelines/[^/\s]+/updates\b", re.I | re.S)
 # The ID in these commands does not say if the resource is in prod.
-DBX_BY_ID = re.compile(r"(?<!\S)(genie|jobs|pipelines|warehouses)(\s+--?[\w-]+([=\s]\s*[^\s-]\S*)?)*\s+(update|reset|edit)(?![a-z_])"
+DBX_BY_ID = re.compile(r"(?<!\S)(genie|jobs|pipelines|warehouses)(\s+-[\w-]+([=\s]\s*[^\s-]\S*)?)*\s+(update|reset|edit)(?![a-z_])"
                        r"|\bapi\s.*\b(put|patch)\b.*/(genie|data-rooms|jobs|pipelines|warehouses)\b"
                        r"|\bapi\s.*\bpost\b.*/(jobs|pipelines|warehouses)/(\S*/)?(update|reset|edit)(?![\w.])", re.I | re.S)
 DBX_ACCESS = re.compile(r"(?<!\S)(grants|permissions|(groups|users|service-principals)(-v2)?|access-control"
@@ -123,8 +123,11 @@ MOVERS = {
     **dict.fromkeys(("mv", "move", "move-item", "mi", "ren", "rename-item", "rni"), "move"),
     **dict.fromkeys(("cp", "copy", "copy-item", "cpi"), "copy"),
 }
-LISTERS = {"ls", "dir", "gci", "get-childitem", "gi", "get-item", "find"}
-QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
+LISTERS = {"ls", "dir", "gci", "get-childitem", "gi", "get-item"}
+# A single quote alone, as in a comment, does not reach the next line.
+QUOTED = re.compile(r"'[^'\n]*'|\"(?:\\.|[^\"\\])*\"")
+# rm $(find x) and Remove-Item (Get-ChildItem x): the command inside gives the names to the one outside.
+INNER = re.compile(r"(?<![^;&|\n(){}])([^;&|\n(){}]*?)\$?\(([^()]*)\)")
 FIND = re.compile(r"(?<![^\s;&|(){}])(?:\S*/)?find(?:\.exe)?\s+(?=([^\n|]*))", re.I)
 FIND_ACTION = re.compile(r"(?<!\S)-(?:delete|fprint\w*|fls|(?:exec|ok)(?:dir)?\s+(\S+))", re.I)
 # Options of PowerShell whose value is not a folder.
@@ -235,7 +238,8 @@ def holds_guard(path):
 
 def replaces_guard(kind, args, bases):
     """True when a command that removes, moves or copies these names would take away or replace what holds_guard names."""
-    names = [re.sub(r"^\$[\w:]+(?=[/\\])", ".", n) for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
+    names = [re.sub(r"^\$(\{?pwd\}?$|[\w:]+(?=[/\\]))", ".", n, flags=re.I)
+             for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
     names = [n for n in names if n and not n.startswith("-")]
     # With one of these options, the place where they go is not the last name.
     placed = any(re.match(r"-t|--target|-des|-new", a, re.I) for a in args)
@@ -259,7 +263,7 @@ def program(token):
     return re.sub(r"^.*/|\.exe$", "", token.lower())
 
 
-def reads(tokens):
+def only_reads(tokens):
     """True for a command that only reads, and for git and gh, which have their own checks."""
     return tokens[0].lower() in READ_ONLY or is_git(tokens[0]) or is_gh(tokens[0])
 
@@ -304,23 +308,28 @@ def removes_from_list(raw, slash, bases):
     """True when a find with an action, or a remover that takes its names from a pipe, reaches what holds_guard names."""
     text = QUOTED.sub(lambda m: re.sub(r"[|;&\n]", " ", m.group()), re.sub(r"\\\r?\n", " ", raw))
     text = re.sub(r"(?<=\s)/(?=[();!])", " ", SAFE_REDIRECT.sub(" ", normalize(text, slash)))
+    text = INNER.sub(r"\2 | \1 ", text)
     names = []
     for part in re.split(r"(?<!\|)\|(?!\|)", text):
         for m in FIND.finditer(part):
-            before = re.split(r"[;&\n(){}]", part[:m.start()])[-1].split()
+            if time.time() - STARTED > MAX_SECONDS:
+                return True
+            before = re.split(r"[;&|\n(){}]", part[:m.start()])[-1].split()
             rest = re.split(r"&&|;\s*find\s", m.group(1))[0]
-            if find_changes(rest) and not (before and reads(before)) \
+            if find_changes(rest) and not (before and only_reads(before)) \
                     and replaces_guard("remove", find_folders(rest.split()), bases):
                 return True
         parts = list(segments(part))
         for tokens in parts:
-            if not names or reads(tokens):
+            if not names or only_reads(tokens):
                 continue
             for k, token in enumerate(tokens):
                 kind = MOVERS.get(program(token))
+                if kind not in ("remove", "move"):
+                    continue
                 own = [a for a in folders(tokens[k + 1:]) if "$" not in a]
                 piped = len(own) <= (kind == "move") or any(program(t) == "xargs" for t in tokens[:k])
-                if kind in ("remove", "move") and piped and replaces_guard("remove", names, bases):
+                if piped and replaces_guard("remove", names, bases):
                     return True
         names += [n for tokens in parts for n in listed(tokens)]
     return False
@@ -699,7 +708,7 @@ def check_databricks(variants, raw):
         if re.search(r"\bDATABRICKS_BUNDLE_(ENV|TARGET)\b", text, re.I):
             ASK = "the bundle target is set by a variable"
         for m in re.finditer(r"\bdatabricks(\.exe)?\s([^;&|]*)", text, re.I):
-            call = m.group(2)
+            call = re.sub(r"\\\r?\n", " ", m.group(2))
             words = call.lower().split()
             if "auth" in words and (not {"profiles", "describe"} & set(words) or {"token", "env"} & set(words)
                                     or any(w.startswith("--sensitive") for w in words)):
@@ -789,7 +798,7 @@ def check(payload):
         deny("the command touches the guard, the settings or .git/ and is not a plain read "
              "(use the Edit tool; guard changes need Juani's OK)")
     for tokens in [t for v in clean for t in segments(v)]:
-        if reads(tokens):
+        if only_reads(tokens):
             continue
         for k, token in enumerate(tokens):
             kind = MOVERS.get(program(token))

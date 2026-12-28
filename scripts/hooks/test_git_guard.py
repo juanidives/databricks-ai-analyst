@@ -341,6 +341,14 @@ DENY = [
     "ls | xargs rm -rf",
     "echo .claude | xargs rm -rf",
     "rm $(find .claude -type f)",
+    "rm $(find . -name settings.json)",
+    "test -d build || find . -name settings.json -delete",
+    "[ -d build ] || find scripts -delete",
+    "ls docs # what's there\nfind . -name settings.json -delete\necho 'x'",
+    "# Don't keep them\nfind . -name \"settings.json\" | xargs rm -f; echo 'done'",
+    "find \"$PWD\" -name settings.json -delete",
+    "find $(pwd) -name settings.json -delete",
+    "find \\( -name settings.json -o -name x \\) -delete",
 ]
 ALLOW = [
     "git status -s",
@@ -485,7 +493,9 @@ ALLOW = [
     "git add .claude",
     "git grep -n gate -- .claude | cut -c1-240",
     "mkdir -p .claude/skills/x",
-    # Databricks commands that read an agent, a job, a pipeline or a warehouse, or ask the agent
+    "rm $(find build -name x)",
+    "test -d build || find docs -name '*.md'",
+    # Databricks commands that read an agent, a job, a pipeline or a warehouse, ask the agent, or start a warehouse
     "databricks genie get-space 123 --profile x",
     "databricks genie start-conversation 123 'what is the update of sales?'",
     "databricks jobs list --name update",
@@ -548,6 +558,7 @@ ASK = [
     "databricks pipelines update 123 --json x",
     "databricks warehouses edit 123 --json x",
     "timeout 60 databricks jobs update 123",
+    "databricks jobs \\\n  update 123 --json x",
     "databricks api patch /api/2.0/genie/spaces/123 --json x",
     "databricks api --profile x patch /api/2.0/genie/spaces/123 --json x",
     "databricks api put /api/2.0/pipelines/123 --json x",
@@ -635,6 +646,7 @@ POWERSHELL_DENY = [
     "Get-ChildItem .claude | Move-Item -Destination C:\\x",
     "'.claude' | Remove-Item -Recurse",
     "Remove-Item (Get-ChildItem .claude)",
+    "Remove-Item (Get-ChildItem -Recurse -Filter settings.json) -Force",
     "[IO.Directory]::Delete('.claude', $true)",
 ]
 POWERSHELL_ALLOW = [
@@ -642,6 +654,8 @@ POWERSHELL_ALLOW = [
     "Get-ChildItem build -Recurse | Remove-Item -Recurse",
     "Get-ChildItem build | ForEach-Object { Remove-Item $_.FullName }",
     "Get-ChildItem | Select-Object -First 5; Remove-Item build\\x.txt",
+    "if (Test-Path build) { Remove-Item build\\x.txt }",
+    "Remove-Item (Get-ChildItem build)",
     "Get-ChildItem C:/Users/someone/AppData/Local/Temp/claude/s/123/scratchpad -Filter *.txt | Remove-Item",
 ]
 

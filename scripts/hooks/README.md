@@ -14,7 +14,8 @@ It blocks:
 - Databricks commands that show or create a credential, and reading the Databricks credential files;
 - recursive `grep` (it prints ignored files; agents have their own search tool);
 - reading files outside the project, or sending anything to a repository that is not one of the two project repositories;
-- changing, moving, copying over or removing the guard, the settings or `.git/` from the terminal, also with git, with `find`, through a pipe, or with the folder that holds them;
+- changing, moving, copying over or removing the guard, the settings or `.git/` from the terminal, also with git or with the folder that holds them;
+- removing or moving them with `find`, or with a list that another command sends;
 - going back to an old version of the guard, or taking a commit that the guard cannot read;
 - fetching or opening pull requests from other people;
 - tricks that hide a command: `bash -c`, names built from variables, quotes or wildcards, git inside another program;
