@@ -1,8 +1,0 @@
-resources:
-  catalogs:
-    environment:
-      name: ${var.catalog}
-      comment: Every project of this environment, with one schema per project and layer
-      # Other projects live here too.
-      lifecycle:
-        prevent_destroy: true

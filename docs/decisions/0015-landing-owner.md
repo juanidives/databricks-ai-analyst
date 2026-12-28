@@ -4,7 +4,7 @@
 
 Decided in December 2026. Juani approves by merging (decision 0003).
 
-Changed by decision 0028 in December 2026: the files live in a catalog of their own, `landing`, in the Volume `files` of the schema `olist`. The target `dev` still owns it.
+Changed by decision 0028 in December 2026: the files live in a catalog of their own, `landing`, in the Volume `files` of the schema `olist`. The target `dev` still owns the schema and the Volume.
 
 ## Context
 

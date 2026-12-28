@@ -255,8 +255,9 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 3 deploys again.
-3. Run the steps in this order:
+2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor: it creates the catalogs `dev`, `prod` and `landing`.
+3. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 4 deploys again.
+4. Run the steps in this order:
 
    ```bash
    databricks bundle run access_rules -t dev --profile <profile>     # access list and masks
@@ -267,9 +268,9 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
    databricks bundle run access_checks -t dev --profile <profile>    # what each role sees
    ```
 
-4. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
+5. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
 
-5. For `prod`, create the group `business_users` in Databricks, with access to SQL only, and take from all users the permission to create tables, materialized views and volumes in the schema `default`. Then deploy with `-t prod` and run step 3 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod.olist_access.user_access`.
+6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod.olist_access.user_access`.
 
 The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The permission on `default` was taken out after it. The same steps on an empty workspace were not tested.
 

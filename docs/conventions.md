@@ -53,6 +53,7 @@ databricks-ai-analyst/               public repository
 │       └── check-release/           G3 checklist
 ├── resources/                       one YAML file per Databricks resource, and one for the permissions in prod
 ├── src/
+│   ├── platform/catalogs.sql        the catalogs, their owner and who enters prod; run once (decision 0028)
 │   ├── access/                      access list, filter and mask (decision 0017)
 │   ├── olist_etl/
 │   │   ├── transformations/         pipeline SQL, one file per table

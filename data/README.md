@@ -22,7 +22,7 @@ The download also holds `olist_geolocation_dataset.csv`. The project does not us
 ## Load the files
 
 1. Download the zip from Kaggle and extract it into `data/`. Git ignores everything there except this file. Do not open the files in a spreadsheet program: saving them would change them.
-2. Create the catalogs, the schemas and the Volume:
+2. Create the schemas and the Volume. The catalogs come first, in step 2 of the [README](../README.md#-reproduce-it):
 
    ```bash
    databricks bundle validate -t dev --profile <profile>

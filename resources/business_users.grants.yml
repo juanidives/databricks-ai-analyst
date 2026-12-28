@@ -3,12 +3,6 @@
 targets:
   prod:
     resources:
-      catalogs:
-        environment:
-          grants:
-            - principal: ${var.business_group}
-              privileges:
-                - USE_CATALOG
       schemas:
         gold:
           grants:
