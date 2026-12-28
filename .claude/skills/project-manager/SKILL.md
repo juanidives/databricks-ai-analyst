@@ -65,7 +65,7 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Score honesty: never tune the Genie Agent against questions with `set: final`, and never edit a file in `evaluation/results/`.
 - Before you estimate, say what the estimate is based on.
 - Check a side effect before you warn Juani about it, or say that it is not checked.
-- When Juani leaves you working alone, first check what can stop the work, such as the computer going to sleep (`powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE`), a prompt or a missing permission. Only then say that they can leave.
+- When Juani leaves you working alone, first check what can stop the work, such as the computer going to sleep (`powercfg /query SCHEME_CURRENT SUB_SLEEP STANDBYIDLE`), a prompt or a missing permission. Only then tell Juani that it is fine to leave.
 - When you bring Juani a limit to accept and its cause is not known, say so, with what was not tried.
 - A structure that comes from the plan (catalogs, schemas, folders, names) is compared with the official guidance and shown to Juani before anything is built: every option side by side, with the full name of the same table in each one and with a second project. Ask how he has seen it in companies.
 - Before you propose a new piece, say what it shows about how Juani leads and what Databricks already gives. If the only reason is technical, propose not to build it (risk R8).
