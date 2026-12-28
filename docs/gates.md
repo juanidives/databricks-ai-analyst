@@ -6,7 +6,7 @@ Record of each gate. Juani decides.
 | --- | --- | --- | --- |
 | G1 | Data and KPIs | December 2026 | Approved. Juani approves by merging this record |
 | G2 | Evaluation | December 2026 | Accepted with its limits: two of the four targets are not met. Juani approves by merging this record |
-| G3 | Agent release | | Open |
+| G3 | Agent release | December 2026 | Released with its limits. Juani approves by merging this record |
 
 ## G1 — Data and KPIs
 
@@ -82,7 +82,12 @@ Accepted with the gate:
 
 ### Verifier summary
 
-Not run yet.
+December 2026, checklist `check-release`, 28 items: PASS WITH NOTES. No blockers, and 27 items pass.
+
+- Not passed, and not a blocker: the steps of the README, as they are now, were never run in their order from start to end. It is in "Not proven" below.
+- The second final test was checked again against its files: the counts, the two readers, the role of the login and the set of the questions hold.
+- Fixed before this record: sentences here and in `docs/pipeline.md` that said more than their evidence, and one limit that was missing here.
+- For the README, in its own pull request: the limit of the category names (question 5) and the status of this stage.
 
 ### Open questions
 
@@ -101,7 +106,37 @@ Not run yet.
 
 ### Decision
 
-Open. Juani gave his go for the stage in December 2026.
+The agent of `prod` is released with its limits. Juani approves by merging this record. The criterion of the gate is met:
+
+| Criterion | Evidence |
+| --- | --- |
+| Access proven with a second login | [100 of 100 checks](../tests/access/results.md#one-door-for-business-users-in-prod) in `prod`: as a manager of one state, as the Board and outside the list. The [wider permission check](../tests/access/results.md#the-permission-check-also-reads-owners-filters-and-masks) then passed, 5 of 5 |
+| README and demo ready | The [README](../README.md) describes the version in `prod`. Juani recorded the demo and watched it in full before merging it. [Its numbers](../tests/reconciliation/results.md#the-demo-in-the-readme) match the metric view of `prod` |
+| Security audit with no critical finding | December 2026, the public repository on `fa66c7d` and the private one: no critical, high or medium finding. The report is private (decision 0001) |
+
+What is released: the agent in Genie, version `2ea1e6a`. The [second final test](../evaluation/results/2026-12-28-r07.md) measured it on `a1c3c33`. After the test only the source of the category names changed, to a view with the same content (decision 0031).
+
+The limits:
+
+- 15 of 20 answers right in Chat mode, with two of the four targets not met, and 6 of 20 in Agent mode (decision 0030). The README explains each error of Chat mode.
+- In Agent mode, a manager can still read the number of their state as the one of the company.
+- Two rules of the prompt can give a wrong sentence: when a list is truly empty, and when an unofficial calculation finds nothing (decision 0029).
+- The same question can get another answer.
+
+Not proven:
+
+- The steps of the README as they are now, run in their order from start to end. The first deploy to `prod` followed the steps of that moment (question 2), and decisions 0028 and 0031 changed them later. An empty workspace and the upload of the files as part of the steps were never tested.
+- What the agent writes to a manager of several states. The access checks compared the numbers and the states of its answer, in `dev`, and no test judged its sentences.
+- How business users work with the agent. Only the second login of the test is in the group, so nobody from the business has used it yet.
+- Why Databricks refuses gold after the warehouse stops (question 8). It does not reach business users.
+
+After the gate:
+
+- Each person gets the message of question 6 when they enter the group.
+- From the first business user on, the data team, today Juani, reviews the questions in the Monitor tab of the agent (decision 0022) and counts them by mode with [`mode_usage.sql`](../evaluation/mode_usage.sql) (decision 0009).
+- A change in the instructions, the SQL examples or the metric views needs a third final test, with 20 new questions (decision 0030).
+
+What Juani accepted during the stage, which started with his go in December 2026:
 
 Accepted before the first permission in `prod`: in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false (C4.3 of the [five conversations](../evaluation/results/2026-12-27-r06.md)). The access works: the answer shows no number of the other state. The agent does not change, and this limit goes first in the list of the README. Later in December 2026 Juani chose to change the agent for it (decision 0029). In `dev`, the 7 answers in Chat mode where nothing matched no longer say it ([results](../tests/reconciliation/results.md#two-rounds-of-questions)). In the [second final test](../evaluation/results/2026-12-28-r07.md) no answer in Chat mode was wrong about the states, and that version is now in `prod` (decision 0030).
 
