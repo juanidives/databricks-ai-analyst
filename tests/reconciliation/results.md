@@ -413,7 +413,7 @@ The agent of `prod` was read back from Databricks and compared with the reposito
 | Evaluation questions | None in `prod` |
 | Data sources | The same 4. **One difference:** the column `states_covered` has no settings in the three metric views of the agent |
 
-**The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It is open: another deploy of the same definition changes nothing, so the agent of `prod` has to be updated in another way.
+**The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It was open then: another deploy of the same definition changed nothing, so the agent of `prod` had to be updated in another way. A later change of the agent solved it ([results](#the-semantic-layer-as-the-only-source-in-prod)).
 
 ## The semantic layer as the only source, in `dev`
 
@@ -436,3 +436,12 @@ Four questions in Chat mode, one time each, name a category in everyday words. T
 | What was the product revenue of furniture and decoration in 2017? | The same | `furniture_decor` | 336,272.26 | 336,272.26 |
 
 Only the category and the number were compared. The text of the answers was not judged, so this is not a score.
+
+## The semantic layer as the only source, in `prod`
+
+- Date: December 2026
+- Commit: `797436f`, deployed to `prod`
+- Command: `databricks bundle run quality_checks -t prod --profile <profile>`
+- Result: 26,119 of 26,119 KPI values match, 41 of 41 checks against the CSV files, and 4 of 4 checks of the permissions ([access results](../access/results.md#one-door-for-business-users-in-prod))
+
+The agent of `prod` was read back from Databricks: its instructions, its 18 SQL examples, its suggested questions and the settings of its four sources are the ones of the repository. The settings of `states_covered`, which were missing before, are in place in the three metric views.

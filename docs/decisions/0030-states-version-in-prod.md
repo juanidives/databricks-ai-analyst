@@ -44,4 +44,4 @@ The second final test measured the version that says which customer states each 
 - The two questions in Spanish were wrong in Chat mode, one in the table and one in the text. In Portuguese the same two were right. It is a small sample, and Spanish has the smaller check (decision 0019).
 - A new change in the instructions, the SQL examples or the metric views needs a third final test, with 20 new questions (decision 0009).
 - The deploy ran before this record was merged, with Juani's go. The evidence is in the [results](../../tests/reconciliation/results.md#the-version-with-the-states-in-prod).
-- The settings of one column are missing in the agent of `prod`. The agent uses the column anyway. A deploy that updates the agent has to put them back, with Juani's go.
+- The settings of one column are missing in the agent of `prod`. The agent uses the column anyway. A deploy that updates the agent has to put them back, with Juani's go. The deploy of decision 0031 did it, in December 2026 ([results](../../tests/reconciliation/results.md#the-semantic-layer-as-the-only-source-in-prod)).

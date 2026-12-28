@@ -6,7 +6,7 @@
 - Changes who reads gold (decision 0017) and which catalogs a business user enters (decision 0028).
 - Answers question 8 of G3.
 - The KPI rules, the instructions of the agent, its SQL examples and the published score stay the same.
-- Applied in `dev`. In `prod`, the change of permissions waits for Juani's go, and the second login tests it.
+- Applied in `dev` and in `prod`, December 2026. The second login passed 100 of 100 checks in `prod`, with the warehouse just started ([access results](../../tests/access/results.md#one-door-for-business-users-in-prod)).
 
 ## Context
 
@@ -46,5 +46,5 @@ Dimensions shared by several projects will go to a schema `shared`, when a secon
 - A new project repeats the same steps: its group, created by hand, and its lines in `src/platform/catalogs.sql`, for the entry of the group and the owner of its schemas. The rest is in the bundle, with the name of the project as a variable.
 - `tests/access/permissions.py` compares the permissions of every catalog with this rule. It runs with `quality_checks`, in `dev` and in `prod`, and replaces the check that looked at `dev` and `landing` only. It does not read who can use the agent: that is read back by hand in `prod`.
 - A deploy updates the agent at once, and the job that creates the view runs after it. So in a workspace that already has the agent, `src/semantic/categories.view.sql` runs by hand once before the deploy, with the names of the two schemas written in, or the agent would point to a view that does not exist.
-- The second login moves to `business_olist`, and `business_users` loses its permissions before the test. Otherwise the test would not show that gold is closed. Deleting the old group needs Juani's go.
+- The second login moved to `business_olist`, and `business_users` lost its permissions before the test. Otherwise the test would not show that gold is closed. The old group is empty, and deleting it needs Juani's go.
 - This change also writes in `src/platform/`, `src/semantic/`, `src/genie/sales_analyst/tables.yml`, `scripts/prebuild.py` and `tests/access/`, which stage 3 does not write otherwise.
