@@ -35,3 +35,18 @@ measures:
       In both cases the customer did not get the product.
     synonyms: [canceled orders rate, share of canceled orders, cancelation rate, lost orders rate, taxa de cancelamento, taxa de pedidos cancelados, percentual de pedidos cancelados, taxa de pedidos perdidos]
     format: {type: percentage, decimal_places: {type: exact, places: 2}}
+  # Not a KPI: it says which states are behind a number, so a part is never read as the total (decision 0029).
+  - name: states_covered
+    expr: |-
+      CASE
+        WHEN COUNT(DISTINCT customer_state) = 0 THEN 'no match: check the name, the period and your access'
+        WHEN COUNT(DISTINCT customer_state) <= 5 THEN array_join(array_sort(collect_set(customer_state)), ', ')
+        WHEN COUNT(DISTINCT customer_state) < 27 THEN concat(COUNT(DISTINCT customer_state), ' states')
+        ELSE 'all 27 states'
+      END
+    display_name: States covered
+    comment: >-
+      Not a KPI. Customer states behind the numbers of the query, after its filters and the access of the reader:
+      the codes of up to five states (RJ, SP), the count of more than five (8 states), all 27 states, or no match when no order fits the name, the period and the access of the reader.
+      It counts the states of every order, whatever its status.
+    synonyms: [states included, coverage, estados incluídos, estados cobertos, abrangência]

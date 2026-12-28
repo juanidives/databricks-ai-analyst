@@ -4,6 +4,7 @@
 
 - Decided by Juani, December 2026, after a test app on Free Edition, wording of the decision included. Closes handover decision D6, which proposed an orchestrator made with the Agent Bricks CLI.
 - Drafted by the project manager, approved when Juani merges: what the test app showed, and the last five consequences.
+- Changed by decision 0029 in December 2026: the agent changes once more, so there is a second final test, in Genie and with 20 new questions.
 - Changes decision 0010 (what the demo shows), decision 0013 (there is no agent project), points 2 and 3 of decision 0026 (no checks in the code of an app, and no second final test), rule 5 of decision 0023 (the reader chooses the mode), decision 0027 (what stage 3 does) and the part of decision 0021 about the automated deployment.
 
 ## Context

@@ -7,7 +7,8 @@ SELECT
   MEASURE(sales.average_order_value) AS average_order_value,
   MEASURE(sales.delivery_time) AS delivery_time,
   MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
-  MEASURE(sales.average_review_score) AS average_review_score
+  MEASURE(sales.average_review_score) AS average_review_score,
+  MEASURE(sales.states_covered) AS states_covered
 FROM ${semantic_schema}.sales
 WHERE sales.customer_state = 'SP'
 GROUP BY ALL
@@ -19,5 +20,6 @@ SELECT
   MEASURE(sales.average_order_value) AS average_order_value,
   MEASURE(sales.delivery_time) AS delivery_time,
   MEASURE(sales.on_time_delivery_rate) AS on_time_delivery_rate,
-  MEASURE(sales.average_review_score) AS average_review_score
+  MEASURE(sales.average_review_score) AS average_review_score,
+  MEASURE(sales.states_covered) AS states_covered
 FROM ${semantic_schema}.sales

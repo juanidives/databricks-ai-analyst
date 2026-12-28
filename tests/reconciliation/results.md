@@ -222,7 +222,7 @@ In Chat mode, the agent gave the warning about very few orders in every ranking 
 
 Settled: the order number was hidden from the agent up to commit `54a5b13`. Asked for the order with the highest revenue in 2018, it gave 31,564.81, the total of one seller in one month, as if it were one order. Since decision 0018 the agent sees the order number, and it gave the right one in 6 of 6 attempts on the same day.
 
-Not tested: what the agent says when a manager names a state outside their access.
+Not tested here: what the agent says when a manager names a state outside their access. It was tested later ([the states behind each number](#the-states-behind-each-number)).
 
 ## Silver and gold against the CSV files
 
@@ -317,3 +317,78 @@ The same in `prod`, after its own move:
 - Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files
 
 The agent of `prod` was read back from Databricks again. Its instructions, its 17 SQL examples and its suggested questions are the ones of the repository, its data sources and metric views are the same as in `dev`, and it holds no evaluation question.
+
+## The states behind each number
+
+Evidence for [decision 0029](../../docs/decisions/0029-states-in-the-answers.md): the measure `states_covered`, and what the agent does with it. Only in `dev`.
+
+- Date: December 2026
+- Commit: `53b5ebf`, deployed to `dev`
+- `quality_checks`: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files. No KPI changed
+- `access_checks`: 93 of 93 checks match
+- The 18 SQL examples of the agent run
+
+The column was compared with a manual query on the gold tables, group by group:
+
+| Metric view | Split | Groups | Groups that match |
+| --- | --- | --- | --- |
+| sales | order month | 25 | 25 |
+| sales | seller | 3,096 | 3,096 |
+| sales | category | 75 | 75 |
+| cancellations | order month | 25 | 25 |
+| customers | customer state | 27 | 27 |
+
+The 42 sellers with zero orders all have at least one state, so they are never taken for a name that does not exist. August 2018 has orders from 26 states.
+
+The case behind the decision, product revenue of October 2017:
+
+| Reader | Product revenue | `states_covered` |
+| --- | --- | --- |
+| Every state | 660,179.62 | `all 27 states` |
+| Manager of RJ | 96,958.51 | `RJ` |
+
+### Two rounds of questions
+
+This is not a score. The questions belong to no set, and the agent has not seen their answers. Three of them, the cancellation rate, the repeat customer rate and the sales of October 2017, were also asked to earlier versions, in the same or in other words. One is close to an SQL example: the orders of Bahia in March 2018, when the example `one-state.sql` asks for Pernambuco in the same month. Each one was asked once in Chat mode and once in Agent mode, in a new conversation, with two roles of the same login: every state, and manager of RJ. The project manager and the `verifier` read every answer without seeing the verdict of the other, and an answer is right only when both say so.
+
+Between the two rounds two things changed: the value of the column when nothing matched, which was only `none`, and a fixed sentence for that case. The second round repeats the 17 questions of the first one and adds 4 where nothing matches.
+
+| | Chat, first round | Chat, second round | Agent, first round | Agent, second round |
+| --- | --- | --- | --- | --- |
+| States explained right, the same 17 questions | 14 of 17 | 17 of 17 | 13 of 17 | 14 of 17 |
+| States explained right, with the 4 new ones | | 21 of 21 | | 18 of 21 |
+| Whole answer right, the same 17 questions | 13 of 17 | 15 of 17 | 6 of 17 | 10 of 17 |
+| Whole answer right, with the 4 new ones | | 19 of 21 | | 13 of 21 |
+
+First round on commit `c5d658f`, second round on `53b5ebf`. In the second round a true sentence that only breaks a rule of style, such as "about", counted as right. With that rule, the first round in Agent mode would have 9 of 17, so most of the difference between 6 and 10 comes from how the answers were read.
+
+- **The column is always there.** The main query returned it in the 75 answers that ran one, in both modes.
+- **In Chat mode the false sentence is gone.** Asked about a state outside their access, the manager of RJ was told in the first round that all its orders were canceled. In the second round, the 7 answers with no match gave the fixed sentence.
+- **Agent mode writes its own explanation, and it can be false.** Asked about Minas Gerais, it told the manager of RJ that the data "only includes sales from Rio de Janeiro". It also called the rate of RJ the total in the title of a table, and once gave the number in one sentence and the states in the next.
+- **Other errors stay, and this change does not touch them.** In Chat mode: repeat customers explained as "more than one order", and a ranking by freight with the share of the freight and not of the product revenue, "more than 40%" for 39.96% and "more than 399 orders" for 399. In Agent mode: the notice at the end of the answer, "consistent growth" over five months when one of them fell, five categories told as if they were the 66 compared, "almost quadrupled" for 3.64 times, a cause that is not in the data, and March 2018 given as possibly outside the months with continuous orders, when it is inside.
+
+The questions, so that the next final test repeats none of them:
+
+| Reader | Question, in English | Asked in |
+| --- | --- | --- |
+| Every state, and manager of RJ | How much did we sell in October 2017? | Portuguese |
+| Every state, and manager of RJ | Which five categories have the most freight revenue in 2018? | Portuguese |
+| Every state | How many orders did customers in Acre place in July 2018? | English |
+| Every state | What was the average freight per item in the first half of 2018? | English |
+| Every state | How many orders had musical instruments? | Spanish |
+| Every state | How did the average order value change month by month in the first half of 2018? | Portuguese |
+| Every state | How many orders does this seller have? (one of the 42 with zero orders) | English |
+| Every state | How many orders did customers in Buenos Aires place? | Portuguese |
+| Every state | What is our repeat customer rate? | English |
+| Every state, second round only | How many orders did customers in Montevideo place? | English |
+| Manager of RJ | How many orders did São Paulo place in May 2018? | Portuguese |
+| Manager of RJ | How much did Minas Gerais sell in 2018? | English |
+| Manager of RJ | What is our cancellation rate? | Spanish |
+| Manager of RJ | How did revenue change by quarter in 2017? | Portuguese |
+| Manager of RJ | What share of our revenue comes from each payment type? | English |
+| Manager of RJ | What is the average review score of Paraná? | Portuguese |
+| Manager of RJ, second round only | How many orders did Bahia place in March 2018? | Portuguese |
+| Manager of RJ, second round only | What was the delivery time in Santa Catarina in 2018? | English |
+| Manager of RJ, second round only | What is the cancellation rate of Pernambuco? | Spanish |
+
+Not tested: a manager of several states, a follow-up question in the same conversation, and a second login.

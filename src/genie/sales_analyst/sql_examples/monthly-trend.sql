@@ -3,7 +3,8 @@
 SELECT
   sales.order_month,
   MEASURE(sales.product_revenue) AS product_revenue,
-  MEASURE(sales.orders) AS orders
+  MEASURE(sales.orders) AS orders,
+  MEASURE(sales.states_covered) AS states_covered
 FROM ${semantic_schema}.sales
 WHERE sales.order_month BETWEEN DATE'2018-01-01' AND DATE'2018-08-01'
 GROUP BY ALL

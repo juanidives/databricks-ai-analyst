@@ -4,6 +4,7 @@ SELECT
   MEASURE(sales.freight_revenue) AS freight_revenue,
   MEASURE(sales.orders) AS orders,
   try_divide(MEASURE(sales.freight_revenue), MEASURE(sales.orders)) AS freight_per_order,
+  MEASURE(sales.states_covered) AS states_covered,
   'No' AS official_kpi,
   'Freight revenue divided by orders' AS how_it_was_calculated
 FROM ${semantic_schema}.sales

@@ -5,6 +5,7 @@ SELECT
   MEASURE(sales.product_revenue) AS product_revenue,
   CAST(ROUND(MEASURE(sales.orders) * MEASURE(sales.items_per_order)) AS BIGINT) AS items_sold,
   try_divide(MEASURE(sales.product_revenue), MEASURE(sales.orders) * MEASURE(sales.items_per_order)) AS average_item_price,
+  MEASURE(sales.states_covered) AS states_covered,
   'No' AS official_kpi,
   'Product revenue divided by the items sold, which are the orders multiplied by the items per order' AS how_it_was_calculated
 FROM ${semantic_schema}.sales

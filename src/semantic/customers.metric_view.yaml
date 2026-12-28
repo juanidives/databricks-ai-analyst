@@ -25,3 +25,18 @@ measures:
       Two orders on the same day are one purchase split in two, not a return.
     synonyms: [repeat rate, returning customers, repurchase rate, customer retention, loyalty, clientes recorrentes, taxa de recorrência, taxa de recompra, retenção de clientes, fidelidade]
     format: {type: percentage, decimal_places: {type: exact, places: 2}}
+  # Not a KPI: it says which states are behind a number, so a part is never read as the total (decision 0029).
+  - name: states_covered
+    expr: |-
+      CASE
+        WHEN COUNT(DISTINCT customer_state) = 0 THEN 'no match: check the name, the period and your access'
+        WHEN COUNT(DISTINCT customer_state) <= 5 THEN array_join(array_sort(collect_set(customer_state)), ', ')
+        WHEN COUNT(DISTINCT customer_state) < 27 THEN concat(COUNT(DISTINCT customer_state), ' states')
+        ELSE 'all 27 states'
+      END
+    display_name: States covered
+    comment: >-
+      Not a KPI. Customer states behind the numbers of the query, after its filters and the access of the reader:
+      the codes of up to five states (RJ, SP), the count of more than five (8 states), all 27 states, or no match when no order fits the name, the period and the access of the reader.
+      It counts the state of the latest sale of each customer.
+    synonyms: [states included, coverage, estados incluídos, estados cobertos, abrangência]
