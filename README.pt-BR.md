@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.pt-BR.svg" alt="Databricks AI Analyst: pergunte sobre vendas do seu jeito, receba o número oficial. Um chat com três perguntas sugeridas, e a consulta SQL sobre o KPI oficial que responde à da receita por mês" width="100%"/>
+  <img src="docs/images/banner.pt-BR.svg" alt="Databricks AI Analyst: pergunte sobre vendas em linguagem simples, receba o número oficial. Um chat com três perguntas sugeridas, e a consulta SQL sobre o KPI oficial que responde à da receita por mês" width="100%"/>
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ Cada regra de KPI atende a uma área estratégica do negócio e tem um dono, cad
 
 Os dados são reais: quase 100 mil pedidos anonimizados da Olist, um marketplace brasileiro, feitos entre 2016 e 2018.
 
-Os documentos ligados a esta página estão em inglês.
+Os documentos com link nesta página estão em inglês.
 
 ---
 
@@ -68,7 +68,7 @@ Evidências, com datas e versões: [KPIs e tabelas](tests/reconciliation/results
 | Um KPI | Quantos pedidos tivemos em agosto de 2017? | 8 de 10 | 10 de 10 | ❌ Não atingida |
 | Uma comparação | Do primeiro semestre de 2017 para o primeiro semestre de 2018, a receita cresceu e a taxa de cancelamento caiu? | 2 de 4 | pelo menos 3 de 4 | ❌ Não atingida |
 | Um cálculo que não é um KPI oficial | Quantos pedidos por mês tivemos, em média, no segundo semestre de 2017? | 3 de 4 | pelo menos 3 de 4 | ✅ Atingida |
-| Uma pergunta que os dados não podem responder | Batemos a nossa meta de vendas do primeiro semestre de 2018? | 2 de 2 | 2 de 2 | ✅ Atingida |
+| Uma pergunta que os dados não podem responder | Batemos a nossa meta de vendas do primeiro semestre de 2018? (feita em inglês) | 2 de 2 | 2 de 2 | ✅ Atingida |
 
 Este é o resultado no modo Chat. O Genie também tem um modo Agent, que escreve relatórios mais longos, e cada pessoa escolhe. Com as mesmas perguntas e a mesma versão, em dezembro de 2026, feitas uma vez em cada modo, **o modo Agent acertou [6 de 20](evaluation/results/2026-12-28-r08.md)**: nenhuma das quatro comparações estava certa, e nenhum dos quatro cálculos não oficiais trazia o aviso. Por isso, o time de dados recomenda o modo Chat.
 
@@ -91,7 +91,7 @@ Uma empresa não controla como cada pessoa usa uma resposta. Por isso, desde o p
 
 - **Recomenda** o modo Chat, a tabela quando o texto e a tabela não coincidem, e uma conferência com o time de dados antes que uma comparação, um ranking ou uma parte do total apoie uma decisão.
 - **Acompanha** qual modo as pessoas usam e quais perguntas se repetem.
-- **Melhora** primeiro o modo que as pessoas mais usam, e leva à Diretoria da área um KPI que esteja faltando.
+- **Melhora** primeiro o modo que as pessoas mais usam, e leva ao Diretor da área um KPI que esteja faltando.
 
 **Em uma conversa:** as pessoas não fazem perguntas isoladas. Por isso, o agente também respondeu a [cinco conversas de três perguntas](evaluation/results/2026-12-27-r06.md), na versão anterior a esta (dezembro de 2026, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88)). Somando os dois modos, ele manteve o período e os filtros nas 16 respostas que dependiam da pergunta anterior. Acertou 10 de 15 respostas no modo Chat e 7 de 15 no modo Agent. Isto não é uma nota: são poucas perguntas, e elas não tinham meta. O erro mais grave foi dizer a um gerente que todos os pedidos de outro estado tinham sido cancelados ou estavam indisponíveis. Por causa de erros como esse, o agente agora é instruído a dizer quais estados cada resposta cobre.
 
@@ -131,7 +131,7 @@ Ele responde no idioma da pergunta. As primeiras perguntas foram feitas em portu
 | O que posso fazer para melhorar as vendas no Rio de Janeiro? | Compara o estado com todos os dados e aponta o próximo KPI a olhar. Preços e campanhas ficam de fora: os dados não dizem nada sobre eles |
 | Quanto vamos vender em dezembro de 2018? | Diz que os dados não podem responder |
 
-Exemplos das [primeiras perguntas](tests/reconciliation/results.md), dezembro de 2026, versão [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), exceto a do pior vendedor, feita na [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae), e a do frete, feita na [`34a09df`](https://github.com/juanidives/databricks-ai-analyst/commit/34a09df). O mesmo arquivo lista o que falhou nessas perguntas.
+Exemplos das [primeiras perguntas](tests/reconciliation/results.md), dezembro de 2026, versão [`4dcf349`](https://github.com/juanidives/databricks-ai-analyst/commit/4dcf349), exceto a do pior vendedor, feita na versão [`d7da4ae`](https://github.com/juanidives/databricks-ai-analyst/commit/d7da4ae), e a do frete, feita na versão [`34a09df`](https://github.com/juanidives/databricks-ai-analyst/commit/34a09df). O mesmo arquivo lista o que falhou nessas perguntas.
 
 ---
 
@@ -159,14 +159,14 @@ Exemplos das [primeiras perguntas](tests/reconciliation/results.md), dezembro de
 | | Receita de frete | Quanto os clientes pagaram pela entrega? | R$ 2.241.126,29 |
 | **Vendas** | Pedidos | Quantas vendas fizemos? | 98.207 |
 | | Ticket médio | Quanto vale uma venda típica? | R$ 137,41 |
-| | Itens por pedido | Quão cheia está a cesta? | 1,14 |
+| | Itens por pedido | Qual é o tamanho da cesta? | 1,14 |
 | **Operações e supply chain** | Taxa de cancelamento | Quantos pedidos foram cancelados ou ficaram indisponíveis? | 1,24% |
 | | Tempo de entrega | Quanto tempo o cliente espera? | 10,22 dias |
 | | Entrega no prazo | Cumprimos a data que prometemos? | 93,23% |
 | **Marketing e clientes** | Nota média de avaliação | Os clientes estão satisfeitos? | 4,09 de 5 |
 | | Clientes recorrentes | Eles voltam? | 2,17% |
 
-**Governança:** o negócio define um KPI, e o time de dados documenta, constrói e confere. A Diretoria de cada área é dona dos seus KPIs ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
+**Governança:** o negócio define um KPI, e o time de dados documenta, constrói e confere. O Diretor de cada área é dono dos seus KPIs ([0022](docs/decisions/0022-kpi-owners-and-unofficial-calculations.md)).
 
 Valores de dezembro de 2026, versão [`a54cea5`](https://github.com/juanidives/databricks-ai-analyst/commit/a54cea5). A definição de cada KPI fica em um único lugar: [`src/semantic/`](src/semantic/).
 
@@ -181,7 +181,7 @@ Um KPI é uma decisão de negócio antes de ser uma fórmula. Estas são algumas
 | Dois pedidos no mesmo dia são uma compra, não um cliente que voltou ([0016](docs/decisions/0016-other-kpi-rules.md)) | Uma compra dividida em duas não é fidelidade | Clientes recorrentes: 2,17%, não 3,04% |
 | O tempo de entrega é a mediana, não a média ([0016](docs/decisions/0016-other-kpi-rules.md)) | Alguns pedidos levaram até 210 dias e puxam a média para cima | 10,22 dias, não 12,56 |
 | Cada gerente vê os seus estados, e o Board vê o total ([0017](docs/decisions/0017-access-and-customer-data.md)) | As pessoas devem explorar os dados por conta própria, dentro do seu mercado | A mesma pergunta dá a cada papel a sua própria resposta |
-| O agente mostra os vendedores pequenos, com o seu peso no total ([0018](docs/decisions/0018-order-numbers-and-small-groups.md)) | Poucos clientes não quer dizer poucas vendas | Um vendedor com 4 clientes é o número 106 de 3.053 por receita |
+| O agente mostra os vendedores pequenos, com o seu peso no total ([0018](docs/decisions/0018-order-numbers-and-small-groups.md)) | Poucos clientes não quer dizer poucas vendas | Um vendedor com 4 clientes é o 106º de 3.053 em receita |
 
 Números dos registros de decisão e do [perfil dos dados](src/olist_etl/explorations/profile.md), dezembro de 2026. Todas as decisões, com o seu contexto e as suas consequências, estão em [`docs/decisions/`](docs/decisions/).
 
