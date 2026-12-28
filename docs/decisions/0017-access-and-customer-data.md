@@ -4,7 +4,7 @@
 
 Decided by Juani, December 2026. The wording was drafted by the project manager and is approved when Juani merges it. Applied in `dev` and in `prod`.
 
-Decision 0028 adds, in December 2026: `dev` and `prod` are separate catalogs, and business users can enter `prod` only.
+Decision 0028 adds, in December 2026: `dev` and `prod` have separate catalogs, one per layer, and business users can enter `prod_gold` and `prod_semantic` only.
 
 ## Context
 
@@ -55,7 +55,7 @@ The purchases of a person are counted in the whole country before the filter. Th
 
 ## Consequences
 
-- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. SQL, the metric views and the Genie Agent are tested ([access results](../../tests/access/results.md), December 2026), by changing the role of the person who runs the test. The permissions of the business users exist only in production, and they go to a group: the `prod` target of the bundle gives all of them except the entry to the catalog, which `src/platform/catalogs.sql` gives (decision 0028). The group stays empty, apart from the second login, until the test with that login passes. It [passed](../../tests/access/results.md#a-second-login-in-prod) in December 2026.
+- The filter and the masks sit on the gold tables, so they are meant to apply to every question, whatever the tool: SQL, metric view or Genie Agent. SQL, the metric views and the Genie Agent are tested ([access results](../../tests/access/results.md), December 2026), by changing the role of the person who runs the test. The permissions of the business users exist only in production, and they go to a group: the `prod` target of the bundle gives all of them except the entry to the two catalogs, which `src/platform/catalogs.sql` gives (decision 0028). The group stays empty, apart from the second login, until the test with that login passes. It [passed](../../tests/access/results.md#a-second-login-in-prod) in December 2026.
 - A number added up in gold can differ from the official KPI: with canceled and unavailable orders, product revenue is 13.59 million instead of 13.49 million ([decision 0007](0007-revenue-and-order-rules.md), December 2026). The descriptions of the gold tables say so.
 - `customer_state` is repeated in `fct_orders` and `fct_order_items`, because the filter needs it there.
 - `dim_person` holds one row per person who bought. It is the one place where gold applies KPI definitions: what a sale is (decision 0007) and the state of the latest sale (decision 0016). After the filter it would be too late to apply them.

@@ -64,7 +64,7 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Score honesty: never tune the Genie Agent against questions with `set: final`, and never edit a file in `evaluation/results/`.
 - Before you estimate, say what the estimate is based on.
 - Check a side effect before you warn Juani about it, or say that it is not checked.
-- A structure that comes from the plan (catalogs, schemas, folders, names) is compared with the official guidance before it is built, and shown to Juani as a tree. Ask how he has seen it in companies, and test it with a second project.
+- A structure that comes from the plan (catalogs, schemas, folders, names) is compared with the official guidance before it is built, and shown to Juani before anything is built: every option side by side, with the full name of the same table in each one and with a second project. Ask how he has seen it in companies.
 - Before you propose a new piece, say what it shows about how Juani leads and what Databricks already gives. If the only reason is technical, propose not to build it (risk R8).
 - The first time a new tool runs on Juani's computer, use a question without private data and read its log: turning tracing off in a tool does not turn it off in its libraries. A local server listens on 127.0.0.1 only.
 

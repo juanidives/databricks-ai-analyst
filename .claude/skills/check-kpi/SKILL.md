@@ -33,7 +33,7 @@ Answer each item with the file that proves it. An item without proof is not pass
 13. Bronze is a faithful copy: no filter, no type change.
 14. Each silver cleaning rule has its reason in a comment.
 15. Each gold table states its grain, and its columns have comments in business words.
-16. **B** No host, user name, e-mail or fixed ID in `databricks.yml`, `resources/` or `src/`. Schemas and catalog come from variables, except `landing`, a fixed name that both targets read (decision 0028).
+16. **B** No host, user name, e-mail or fixed ID in `databricks.yml`, `resources/` or `src/`. The name of the target starts the name of each catalog, and the schema comes from a variable, except `landing`, a fixed name that both targets read (decision 0028).
 17. Every deployed resource is in the bundle, with names as in the conventions.
 18. `data/README.md` explains the download and upload, names the license and credits Olist. **B** No data file is committed, and the profile holds only aggregates.
 

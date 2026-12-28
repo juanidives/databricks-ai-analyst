@@ -95,25 +95,25 @@ A folder is created only when its stage needs it. Folders never start with a num
 
 ## Unity Catalog layout
 
-Dev and prod are two bundle targets in the same Free Edition workspace, each with its own catalog and the same schemas (decision 0028). The raw files are uploaded once and serve both. Business users can only enter `prod`; `dev` is for the data team alone (decision 0017).
+Dev and prod are two bundle targets in the same Free Edition workspace, each with its own catalogs, one per layer. A project is a schema with the same name in all of them (decision 0028). The raw files are uploaded once and serve both. Business users can only enter `prod_gold` and `prod_semantic`; `dev` is for the data team alone (decision 0017).
 
 | Layer | dev | prod | Holds |
 | --- | --- | --- | --- |
 | Landing | `landing.olist.files` (Volume) | `landing.olist.files` (Volume) | Olist CSV files, as downloaded |
-| Bronze | `dev.olist_bronze` | `prod.olist_bronze` | Faithful copy of the CSV files |
-| Silver | `dev.olist_silver` | `prod.olist_silver` | Clean, typed data |
-| Gold | `dev.olist_gold` | `prod.olist_gold` | Star schema |
-| Semantic | `dev.olist_semantic` | `prod.olist_semantic` | Metric views |
-| Access | `dev.olist_access` | `prod.olist_access` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
+| Bronze | `dev_bronze.olist` | `prod_bronze.olist` | Faithful copy of the CSV files |
+| Silver | `dev_silver.olist` | `prod_silver.olist` | Clean, typed data |
+| Gold | `dev_gold.olist` | `prod_gold.olist` | Star schema |
+| Semantic | `dev_semantic.olist` | `prod_semantic.olist` | Metric views |
+| Access | `dev_access.olist` | `prod_access.olist` | Who sees which customer state. Holds e-mails: never shared, never copied to the repository |
 
-A new project adds its own schemas to the same catalogs. Courses and trials go in the catalog `sandbox`, and the project uses nothing from `workspace`, the default catalog of Free Edition.
+A new project adds its own schema to the same catalogs. Courses and trials go in the catalog `sandbox`, and the project uses nothing from `workspace`, the default catalog of Free Edition.
 
 ## Names and identifiers
 
 | What | Format | Example |
 | --- | --- | --- |
-| Catalog | Environment, or `landing` | `dev`, `prod` |
-| Schema | Project + layer | `olist_gold` |
+| Catalog | Environment + layer, or `landing` | `dev_gold`, `prod_semantic` |
+| Schema | Project | `olist` |
 | Bronze and silver table | Source name without the `olist_` prefix and `_dataset` suffix | `order_items` |
 | Gold table | `fct_` or `dim_` + subject | `fct_order_items`, `dim_seller` |
 | Metric view | Subject | `sales` |

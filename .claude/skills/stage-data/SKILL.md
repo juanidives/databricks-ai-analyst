@@ -34,8 +34,8 @@ Step 4 does not depend on steps 2 and 3, so it can run while Juani decides the r
 
 ### 1. Bundle and landing
 
-- One catalog per environment, `dev` and `prod`, with the same schemas in both (decision 0028). `src/platform/catalogs.sql` creates them once, before the first deploy: a bundle cannot create a catalog in Free Edition.
-- `databricks.yml`: direct engine, variables for the catalog and each schema, targets `dev` (default) and `prod`. No host, user name, e-mail or fixed ID here or in any file of this stage. `prod` is defined and not deployed before G3.
+- One catalog per environment and layer, such as `dev_gold` and `prod_gold`, and one schema per project with the same name in all of them (decision 0028). `src/platform/catalogs.sql` creates them once, before the first deploy: a bundle cannot create a catalog in Free Edition.
+- `databricks.yml`: direct engine, a variable for the schema of the project, targets `dev` (default) and `prod`, whose names start the names of the catalogs. No host, user name, e-mail or fixed ID here or in any file of this stage. `prod` is defined and not deployed before G3.
 - Schema names come out exactly as in the conventions. Check how the target mode changes resource names before the first deploy.
 - The schema and the Volume of Olist in the catalog `landing` belong to the `dev` target only, protected against destroy: both targets read them, and one resource cannot have two owners (decisions 0015 and 0028).
 - Upload the files of the eight tables in decision 0004, as downloaded. Never open or save them in another program first. Leave the geolocation file out.
