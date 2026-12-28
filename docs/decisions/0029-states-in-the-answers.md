@@ -42,7 +42,8 @@ The prompt already said never to call a number the total of Brazil, and it was n
 
 - The value counts the states of the orders that the query read, and not the access of the reader. A category sold in 26 states says `26 states`, also to a person who sees every state. In a trend it can change from one month to the next: August 2018 has 26 ([results](../../tests/reconciliation/results.md#the-states-behind-each-number), December 2026).
 - Canceled and unavailable orders count for the value. Without them, a seller who lost every order would look like a name that does not exist.
-- It is not a guarantee. The notice on unofficial calculations works in the same way, and it appeared in 10 of 10 answers in Chat mode and in 16 of 30 in Agent mode ([results](../../tests/reconciliation/results.md#the-notice-after-three-new-examples), December 2026).
-- Rankings have one more column, and the agent already leaves columns out of some of them.
+- It is not a guarantee. In the [second test round](../../tests/reconciliation/results.md#two-rounds-of-questions) (December 2026), both readers called the states right in 21 of 21 answers in Chat mode and in 18 of 21 in Agent mode. In Agent mode a manager of RJ can still read that the data only includes sales from Rio de Janeiro.
+- The column itself was in the 75 answers of the two rounds that ran a query. When the sentence is wrong, the table next to it says which states the number covers.
+- Rankings have one more column, and the agent already got some of their columns wrong. In the same round one ranking by freight showed the share of the freight, and not of the product revenue.
 - The published score, 15 of 20, belongs to the version before this change. The new version needs a final test with 20 new questions, approved by Juani (decision 0009). Some of them are asked as the manager of one state. Until then `prod` keeps the version before.
 - The final test runs before the end of January 2027, when the free use of Genie ends (risk R9).
