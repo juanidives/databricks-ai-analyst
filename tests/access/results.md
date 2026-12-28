@@ -336,4 +336,14 @@ Who can use the agent of `prod`, read back from Databricks: `business_olist` can
 
 The third line now counts every owner who is neither the data team nor the person who deploys. The last line is new: the eight are the state of the customer in four tables, and four columns with a customer code.
 
-The query of the last line also ran by hand on `prod_gold.olist`: 8 of 8. With the name of another function, or with the filter on another column, the same query finds the difference. `quality_checks` runs the new check in `prod` after the next deploy from `main`.
+The query of the last line also ran by hand on `prod_gold.olist`: 8 of 8. With the name of another function, or with the filter on another column, the same query finds the difference.
+
+Then in `prod`, in December 2026, on `2ea1e6a`, a commit of `main`: `quality_checks` passed with 5 of 5 checks of the permissions, 26,119 of 26,119 KPI values and 41 of 41 checks against the CSV files. The deploy changed no resource.
+
+| Check | Expected | Actual | Match |
+| --- | --- | --- | --- |
+| permissions of the data team to read prod_gold.olist | 2 | 2 | yes |
+| permissions of a business group other than to read its project in prod_semantic | 0 | 0 | yes |
+| permissions of anyone else in the catalogs of the projects | 0 | 0 | yes |
+| views of prod_semantic.olist owned by the data team | 4 | 4 | yes |
+| customer columns of prod_gold.olist with their filter and mask | 8 | 8 | yes |
