@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="776" viewBox="0 0 1280 776" role="img" aria-labelledby="t d">
 <title id="t">How a file becomes an answer</title>
-<desc id="d">The Olist files go to bronze, silver and gold tables. Gold feeds the metric views, which hold the ten KPIs, and a manual SQL query on silver tests them. The Genie Agent takes a question, queries the metric views and writes the answer. Silver and gold are checked against the original files. Gold, the metric views and the agent are filtered by customer state: the Board sees all of them, a manager sees their own, and a person outside the list sees no customer data.</desc>
+<desc id="d">The Olist files go to bronze, silver and gold tables. Gold feeds the metric views, which hold the ten KPIs, and a manual SQL query on silver tests them. The Genie Agent takes a question, queries the metric views and writes the answer. Silver and gold are checked against the original files. The files and the tables are for the data team only: business users enter by the metric views and the agent. Gold, the metric views and the agent are filtered by customer state, and each answer says which states it covers: the Board sees all of them, a manager sees their own, and a person outside the list sees no customer data.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
 <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD98A"/><stop offset="0.55" stop-color="#F2B23E"/><stop offset="1" stop-color="#B9771E"/></linearGradient>
@@ -20,6 +20,8 @@
 </style>
 <rect width="1280" height="776" rx="16" fill="url(#bg)"/>
 <rect width="1280" height="776" rx="16" fill="url(#dots)"/>
+<rect x="314" y="18" width="950" height="172" rx="20" fill="#8A99AE" fill-opacity="0.09" stroke="#8A99AE" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="7 6"/>
+<path d="M1066,222 H1246 Q1264,222 1264,240 V534 Q1264,552 1246,552 H576 Q558,552 558,534 V412 Q558,394 576,394 H1030 Q1048,394 1048,376 V240 Q1048,222 1066,222 Z" fill="#5B9DFF" fill-opacity="0.10" stroke="#5B9DFF" stroke-opacity="0.6" stroke-width="1.8"/>
 <rect x="28" y="28" width="262" height="708" rx="16" fill="#0B1A2E" stroke="#FF5F46" stroke-opacity="0.75" stroke-width="1.8"/>
 <text x="52" y="74" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start" >1 · Data</text>
 <text x="52" y="102" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >Files become clean</text>
@@ -29,9 +31,10 @@
 <text x="52" y="292" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >Each of the ten KPIs</text>
 <text x="52" y="316" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >has one definition.</text>
 <text x="52" y="454" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start" >3 · Agent</text>
-<text x="52" y="482" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >Turns a question into</text>
-<text x="52" y="506" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >a query on the KPIs and</text>
-<text x="52" y="530" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >writes the answer.</text>
+<text x="52" y="482" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >Turns a question into a</text>
+<text x="52" y="506" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >query on the KPIs. Each</text>
+<text x="52" y="530" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >answer says which</text>
+<text x="52" y="554" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >states it covers.</text>
 <text x="52" y="644" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start" >4 · People</text>
 <text x="52" y="672" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >The role decides which</text>
 <text x="52" y="696" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start" >customer states a</text>
@@ -133,4 +136,10 @@
 <circle cx="1232" cy="239" r="13" fill="#2EC27E" stroke="#0A1B30" stroke-width="3"/><path d="M1226.5,239.5 l4,4.2 l7,-8" fill="none" stroke="#051221" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1198,224 L1210,229 V239 C1210,246 1204,250 1198,253 C1192,250 1186,246 1186,239 V229 Z" fill="#B07CF0" stroke="#0A1B30" stroke-width="3" stroke-linejoin="round"/><path d="M1193.5,235 H1202.5 L1199.2,239.5 V244 L1196.8,242.6 V239.5 Z" fill="#051221"/>
 <path d="M982,414 L994,419 V429 C994,436 988,440 982,443 C976,440 970,436 970,429 V419 Z" fill="#B07CF0" stroke="#0A1B30" stroke-width="3" stroke-linejoin="round"/><path d="M977.5,425 H986.5 L983.2,429.5 V434 L980.8,432.6 V429.5 Z" fill="#051221"/>
+<rect x="330" y="176" width="182" height="28" rx="14" fill="#22314A" stroke="#8A99AE" stroke-width="1.6"/>
+<path d="M346,189 v-4 a4.5,4.5 0 0 1 9,0 v4" fill="none" stroke="#D3DCE8" stroke-width="2.2"/><rect x="343" y="188.5" width="15" height="10.5" rx="2.5" fill="#D3DCE8"/>
+<text x="368" y="195.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#F1F5FB" text-anchor="start">Data team only</text>
+<rect x="574" y="380" width="292" height="28" rx="14" fill="#1B3F78" stroke="#5B9DFF" stroke-width="1.6"/>
+<path d="M590,402 v-15 l9,-2 v19 Z" fill="#F1F5FB"/><path d="M599,387 h4 v15 h-4" fill="none" stroke="#F1F5FB" stroke-width="2"/>
+<text x="614" y="399.5" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#F1F5FB" text-anchor="start">The only door for business users</text>
 </svg>

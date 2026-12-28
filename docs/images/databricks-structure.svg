@@ -1,0 +1,222 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1176" viewBox="0 0 1280 1176" role="img" aria-labelledby="t d">
+<title id="t">How the data is organized in Databricks</title>
+<desc id="d">A table has a name with four parts: environment, layer, project and table, such as prod_gold.olist.fct_orders. The raw files live once, in the catalog landing, and dev and prod read them. Dev and prod have the same five catalogs: bronze, silver, gold, semantic and access. Each project is one schema with the same name in every catalog: olist is this project, and finance is an example of a next one. The catalog access holds the functions that filter and mask gold. The data team owns every catalog. The business users of a project enter one catalog only, prod_semantic, through the group of their project. The catalog sandbox is apart, for courses and trials.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#051221"/><stop offset="1" stop-color="#0D2B4D"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#5B9DFF" stop-opacity="0.38"/><stop offset="1" stop-color="#5B9DFF" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#FFFFFF" fill-opacity="0.06"/></pattern>
+</defs>
+<style>
+.flow{stroke-dasharray:8 7;animation:flow 1s linear infinite}
+.glow{animation:glow 3.2s ease-in-out infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+@keyframes glow{0%,100%{opacity:1}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.flow,.glow{animation:none}}
+</style>
+<rect width="1280" height="1176" rx="16" fill="url(#bg)"/><rect width="1280" height="1176" rx="16" fill="url(#dots)"/>
+<rect x="28" y="28" width="262" height="1120" rx="16" fill="#0B1A2E" stroke="#FF5F46" stroke-opacity="0.75" stroke-width="1.8"/>
+<text x="52" y="72" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start">1 · The name</text>
+<text x="52" y="100" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">Always the same four</text>
+<text x="52" y="124" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">parts, in every project.</text>
+<text x="52" y="218" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start">2 · The files</text>
+<text x="52" y="246" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">They live once. Dev and</text>
+<text x="52" y="270" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">prod only read them.</text>
+<text x="52" y="376" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start">3 · Development</text>
+<text x="52" y="404" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">Every change is built and</text>
+<text x="52" y="428" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">tested here first.</text>
+<text x="52" y="452" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">Only the data team</text>
+<text x="52" y="476" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">enters.</text>
+<text x="52" y="702" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start">4 · Production</text>
+<text x="52" y="730" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">The same five catalogs,</text>
+<text x="52" y="754" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">with one door for the</text>
+<text x="52" y="778" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">business: the KPIs.</text>
+<text x="52" y="802" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start"></text>
+<text x="52" y="826" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">The access list stays</text>
+<text x="52" y="850" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">closed, like a safe.</text>
+<text x="52" y="1022" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="700" fill="#FF5F46" text-anchor="start">5 · People</text>
+<text x="52" y="1050" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">Each project has its own</text>
+<text x="52" y="1074" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">group, and a group reads</text>
+<text x="52" y="1098" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="400" fill="#D3DCE8" text-anchor="start">only its project.</text>
+<path d="M52,152 H266" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+<path d="M52,326 H266" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+<path d="M52,640 H266" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+<path d="M52,984 H266" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+<rect x="340" y="44" width="168" height="54" rx="12" fill="#101D33" stroke="#F2B23E" stroke-width="2.5" />
+<text x="424.0" y="80" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="25" font-weight="700" fill="#F1F5FB" text-anchor="middle">prod</text>
+<text x="424.0" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="600" fill="#F2B23E" text-anchor="middle">environment</text>
+<text x="531" y="82" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#F1F5FB" text-anchor="middle">_</text>
+<rect x="554" y="44" width="168" height="54" rx="12" fill="#101D33" stroke="#F2C94C" stroke-width="2.5" />
+<text x="638.0" y="80" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="25" font-weight="700" fill="#F1F5FB" text-anchor="middle">gold</text>
+<text x="638.0" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="600" fill="#F2C94C" text-anchor="middle">layer</text>
+<text x="745" y="82" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#F1F5FB" text-anchor="middle">.</text>
+<rect x="768" y="44" width="168" height="54" rx="12" fill="#101D33" stroke="#2EC27E" stroke-width="2.5" />
+<text x="852.0" y="80" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="25" font-weight="700" fill="#F1F5FB" text-anchor="middle">olist</text>
+<text x="852.0" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="600" fill="#2EC27E" text-anchor="middle">project</text>
+<text x="959" y="82" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="30" font-weight="700" fill="#F1F5FB" text-anchor="middle">.</text>
+<rect x="982" y="44" width="254" height="54" rx="12" fill="#101D33" stroke="#5B9DFF" stroke-width="2.5" />
+<text x="1109.0" y="80" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="25" font-weight="700" fill="#F1F5FB" text-anchor="middle">fct_orders</text>
+<text x="1109.0" y="126" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="600" fill="#5B9DFF" text-anchor="middle">table</text>
+<rect x="330" y="184" width="640" height="112" rx="16" fill="#101D33" stroke="#8A99AE" stroke-width="2.5" />
+<g fill="none" stroke="#8A99AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M374,212 h14 l7,7 v20 h-21 Z"/><path d="M388,212 v7 h7"/><path d="M374,218 h-7 v27 h21 v-6"/></g>
+<text x="424" y="226" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="20" font-weight="600" fill="#F1F5FB" text-anchor="start">landing</text>
+<text x="424" y="252" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">raw files, exactly as</text>
+<text x="424" y="273" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">downloaded</text>
+<rect x="664" y="206" width="280" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="804.0" y="225.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">landing.olist.files</text>
+<rect x="664" y="246" width="280" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="804.0" y="265.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">landing.finance.files</text>
+<rect x="1004" y="184" width="244" height="112" rx="16" fill="none" stroke="#8A99AE" stroke-width="2.5" stroke-dasharray="7 6"/>
+<g fill="none" stroke="#8A99AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1040,221 h12 M1042,221 v11 l-11,18 h30 l-11,-18 v-11"/><path d="M1037,241 h18"/></g>
+<text x="1080" y="226" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="20" font-weight="600" fill="#F1F5FB" text-anchor="start">sandbox</text>
+<text x="1080" y="252" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">courses and trials,</text>
+<text x="1080" y="273" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">apart from the rest</text>
+<rect x="330" y="336" width="918" height="272" rx="16" fill="#0B1A2E" stroke="#8A99AE" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="350" y="370" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#8A99AE" text-anchor="start">dev</text>
+<rect x="346" y="410" width="150" height="182" rx="16" fill="#101D33" stroke="#C98B5A" stroke-width="2.5" />
+<g fill="none" stroke="#C98B5A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="421.0" cy="428" rx="14" ry="5"/><path d="M407.0,428 v23 c0,7 28,7 28,0 v-23"/><path d="M407.0,439 c0,7 28,7 28,0"/></g>
+<text x="421.0" y="480" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">dev_bronze</text>
+<text x="421.0" y="502" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">exact copy</text>
+<rect x="360" y="514" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="421.0" y="533.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="360" y="550" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="421.0" y="569.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M473,426 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="470" y="426" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M499,474 H519" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M527,474 l-9,6 v-12 Z" fill="#F2B23E"/>
+<rect x="530" y="410" width="150" height="182" rx="16" fill="#101D33" stroke="#B8C4D3" stroke-width="2.5" />
+<g fill="none" stroke="#B8C4D3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="589.0" y="424" width="32" height="30" rx="3"/><path d="M589.0,433 h32 M589.0,443.5 h32 M601.0,433 v21"/></g>
+<text x="605.0" y="480" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">dev_silver</text>
+<text x="605.0" y="502" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">clean, typed</text>
+<rect x="544" y="514" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="605.0" y="533.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="544" y="550" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="605.0" y="569.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M657,426 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="654" y="426" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M683,474 H703" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M711,474 l-9,6 v-12 Z" fill="#F2B23E"/>
+<rect x="714" y="410" width="150" height="182" rx="16" fill="#101D33" stroke="#F2C94C" stroke-width="2.5" />
+<g fill="none" stroke="#F2C94C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M789.0,439 l0,-15"/><path d="M789.0,439 l-15,-5"/><path d="M789.0,439 l15,-5"/><path d="M789.0,439 l-10,13"/><path d="M789.0,439 l10,13"/><circle cx="789.0" cy="439" r="6" fill="#101D33"/><circle cx="789.0" cy="424" r="3" fill="#101D33"/><circle cx="774.0" cy="434" r="3" fill="#101D33"/><circle cx="804.0" cy="434" r="3" fill="#101D33"/><circle cx="779.0" cy="452" r="3" fill="#101D33"/><circle cx="799.0" cy="452" r="3" fill="#101D33"/></g>
+<text x="789.0" y="480" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">dev_gold</text>
+<text x="789.0" y="502" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">star schema</text>
+<rect x="728" y="514" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="789.0" y="533.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="728" y="550" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="789.0" y="569.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M841,426 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="838" y="426" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M867,474 H887" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M895,474 l-9,6 v-12 Z" fill="#F2B23E"/>
+<rect x="898" y="410" width="150" height="182" rx="16" fill="#101D33" stroke="#FF5F46" stroke-width="2.5" />
+<g fill="none" stroke="#FF5F46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M957.0,453 h32"/><path d="M963.0,453 v-12 M973.0,453 v-21 M983.0,453 v-30" stroke-width="5.5"/></g>
+<text x="973.0" y="480" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">dev_semantic</text>
+<text x="973.0" y="502" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">KPIs and views</text>
+<rect x="912" y="514" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="973.0" y="533.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="912" y="550" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="973.0" y="569.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M1025,426 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="1022" y="426" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<rect x="1082" y="410" width="150" height="182" rx="16" fill="#101D33" stroke="#B07CF0" stroke-width="2.5" />
+<g fill="none" stroke="#B07CF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1141.0" y="424" width="32" height="28" rx="4"/><circle cx="1157.0" cy="438" r="7"/><path d="M1157.0,431 v4 M1157.0,441 v4 M1150.0,438 h4 M1160.0,438 h4 M1147.0,452 v4 M1167.0,452 v4"/></g>
+<text x="1157.0" y="480" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">dev_access</text>
+<text x="1157.0" y="502" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">who sees what</text>
+<rect x="1096" y="514" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="1157.0" y="533.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="1096" y="550" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1157.0" y="569.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M1209,426 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="1206" y="426" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M1157.0,407 V388 H789.0 V399" fill="none" stroke="#B07CF0" stroke-width="2.6" />
+<path d="M789.0,407 l6,-9 h-12 Z" fill="#B07CF0"/>
+<text x="973.0" y="378" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#B07CF0" text-anchor="middle">filter by state and masked customer codes</text>
+<rect x="330" y="668" width="918" height="272" rx="16" fill="#0B1A2E" stroke="#F2B23E" stroke-width="2" />
+<text x="350" y="702" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#F2B23E" text-anchor="start">prod</text>
+<rect x="346" y="742" width="150" height="182" rx="16" fill="#101D33" stroke="#C98B5A" stroke-width="2.5" />
+<g fill="none" stroke="#C98B5A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="421.0" cy="760" rx="14" ry="5"/><path d="M407.0,760 v23 c0,7 28,7 28,0 v-23"/><path d="M407.0,771 c0,7 28,7 28,0"/></g>
+<text x="421.0" y="812" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">prod_bronze</text>
+<text x="421.0" y="834" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">exact copy</text>
+<rect x="360" y="846" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="421.0" y="865.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="360" y="882" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="421.0" y="901.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M473,758 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="470" y="758" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M499,806 H519" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M527,806 l-9,6 v-12 Z" fill="#F2B23E"/>
+<rect x="530" y="742" width="150" height="182" rx="16" fill="#101D33" stroke="#B8C4D3" stroke-width="2.5" />
+<g fill="none" stroke="#B8C4D3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="589.0" y="756" width="32" height="30" rx="3"/><path d="M589.0,765 h32 M589.0,775.5 h32 M601.0,765 v21"/></g>
+<text x="605.0" y="812" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">prod_silver</text>
+<text x="605.0" y="834" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">clean, typed</text>
+<rect x="544" y="846" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="605.0" y="865.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="544" y="882" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="605.0" y="901.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M657,758 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="654" y="758" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M683,806 H703" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M711,806 l-9,6 v-12 Z" fill="#F2B23E"/>
+<rect x="714" y="742" width="150" height="182" rx="16" fill="#101D33" stroke="#F2C94C" stroke-width="2.5" />
+<g fill="none" stroke="#F2C94C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M789.0,771 l0,-15"/><path d="M789.0,771 l-15,-5"/><path d="M789.0,771 l15,-5"/><path d="M789.0,771 l-10,13"/><path d="M789.0,771 l10,13"/><circle cx="789.0" cy="771" r="6" fill="#101D33"/><circle cx="789.0" cy="756" r="3" fill="#101D33"/><circle cx="774.0" cy="766" r="3" fill="#101D33"/><circle cx="804.0" cy="766" r="3" fill="#101D33"/><circle cx="779.0" cy="784" r="3" fill="#101D33"/><circle cx="799.0" cy="784" r="3" fill="#101D33"/></g>
+<text x="789.0" y="812" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">prod_gold</text>
+<text x="789.0" y="834" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">star schema</text>
+<rect x="728" y="846" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="789.0" y="865.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="728" y="882" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="789.0" y="901.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M841,758 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="838" y="758" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M867,806 H887" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M895,806 l-9,6 v-12 Z" fill="#F2B23E"/>
+<ellipse class="glow" cx="973.0" cy="832" rx="122" ry="126" fill="url(#glow)"/>
+<rect x="898" y="742" width="150" height="182" rx="16" fill="#12264A" stroke="#5B9DFF" stroke-width="3.5" />
+<g fill="none" stroke="#FF5F46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M957.0,785 h32"/><path d="M963.0,785 v-12 M973.0,785 v-21 M983.0,785 v-30" stroke-width="5.5"/></g>
+<text x="973.0" y="812" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">prod_semantic</text>
+<text x="973.0" y="834" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">KPIs and views</text>
+<rect x="912" y="846" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="973.0" y="865.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="912" y="882" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="973.0" y="901.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<circle cx="1036" cy="750" r="18" fill="#5B9DFF" stroke="#0A1B30" stroke-width="3"/><path d="M1029,758 v-16 l9,-2.5 v21 Z" fill="#FFFFFF"/><path d="M1038,743 h5 v15 h-5" fill="none" stroke="#FFFFFF" stroke-width="2.2"/>
+<rect x="1082" y="742" width="150" height="182" rx="16" fill="#101D33" stroke="#B07CF0" stroke-width="2.5" />
+<g fill="none" stroke="#B07CF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="1141.0" y="756" width="32" height="28" rx="4"/><circle cx="1157.0" cy="770" r="7"/><path d="M1157.0,763 v4 M1157.0,773 v4 M1150.0,770 h4 M1160.0,770 h4 M1147.0,784 v4 M1167.0,784 v4"/></g>
+<text x="1157.0" y="812" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="middle">prod_access</text>
+<text x="1157.0" y="834" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="middle">who sees what</text>
+<rect x="1096" y="846" width="122" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="1157.0" y="865.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<rect x="1096" y="882" width="122" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="1157.0" y="901.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<g><path d="M1209,758 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="1206" y="758" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<path class="flow" d="M1157.0,739 V720 H789.0 V731" fill="none" stroke="#B07CF0" stroke-width="2.6" />
+<path d="M789.0,739 l6,-9 h-12 Z" fill="#B07CF0"/>
+<text x="973.0" y="710" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#B07CF0" text-anchor="middle">filter by state and masked customer codes</text>
+<path class="flow" d="M328,240 H310 V806 H336" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path class="flow" d="M310,474 H336" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M344,474 l-9,6 v-12 Z" fill="#F2B23E"/>
+<path d="M344,806 l-9,6 v-12 Z" fill="#F2B23E"/>
+<path class="flow" d="M789,611 V657" fill="none" stroke="#2EC27E" stroke-width="2.6" />
+<path d="M789,665 l6,-9 h-12 Z" fill="#2EC27E"/>
+<text x="808" y="644" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="600" fill="#2EC27E" text-anchor="start">the same code, deployed from main</text>
+<rect x="330" y="1016" width="400" height="108" rx="16" fill="#101D33" stroke="#8A99AE" stroke-width="2.5" />
+<g fill="none" stroke="#F2B23E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="373" cy="1062" r="6.5"/><path d="M360,1085 c0,-15 26,-15 26,0"/><circle cx="394" cy="1060" r="5.5"/><path d="M391,1073 c10,-5 17,1 17,11"/></g>
+<text x="428" y="1056" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="20" font-weight="600" fill="#F1F5FB" text-anchor="start">data_admin</text>
+<text x="428" y="1081" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">the data team: works in every</text>
+<text x="428" y="1102" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">catalog, in dev and in prod</text>
+<path class="flow" d="M530,1013 V951" fill="none" stroke="#F2B23E" stroke-width="2.6" />
+<path d="M530,943 l-6,9 h12 Z" fill="#F2B23E"/>
+<rect x="760" y="1016" width="232" height="108" rx="16" fill="#101D33" stroke="#5B9DFF" stroke-width="2.5" />
+<g fill="none" stroke="#5B9DFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="792" cy="1061" r="7.5"/><path d="M777,1086 c0,-16 30,-16 30,0"/></g>
+<text x="820" y="1056" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17.5" font-weight="600" fill="#F1F5FB" text-anchor="start">business_olist</text>
+<text x="820" y="1081" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">reads the KPIs and</text>
+<text x="820" y="1102" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">asks the agent</text>
+<rect x="1010" y="1016" width="238" height="108" rx="16" fill="none" stroke="#5B9DFF" stroke-width="2.5" stroke-dasharray="7 6"/>
+<g fill="none" stroke="#5B9DFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="1042" cy="1061" r="7.5"/><path d="M1027,1086 c0,-16 30,-16 30,0"/></g>
+<text x="1070" y="1056" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="17" font-weight="600" fill="#F1F5FB" text-anchor="start">business_finance</text>
+<text x="1070" y="1081" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">the same rule, for</text>
+<text x="1070" y="1102" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">its own project</text>
+<path class="flow" d="M935,1013 V937" fill="none" stroke="#5B9DFF" stroke-width="2.6" />
+<path d="M935,929 l-6,9 h12 Z" fill="#5B9DFF"/>
+<path class="flow" d="M1026,1013 V937" fill="none" stroke="#5B9DFF" stroke-width="2.6" />
+<path d="M1026,929 l-6,9 h12 Z" fill="#5B9DFF"/>
+<rect x="430" y="1138" width="74" height="28" rx="8" fill="#1B3050" stroke="#C9D6E3" stroke-width="1.6" />
+<text x="467.0" y="1157.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="600" fill="#F1F5FB" text-anchor="middle">olist</text>
+<text x="514" y="1158" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">this project</text>
+<rect x="640" y="1138" width="92" height="28" rx="8" fill="none" stroke="#8A99AE" stroke-width="1.6" stroke-dasharray="5 4"/>
+<text x="686.0" y="1157.5" font-family="Consolas, 'SF Mono', Menlo, 'Liberation Mono', monospace" font-size="15.5" font-weight="400" fill="#B4C0D1" text-anchor="middle">finance</text>
+<text x="742" y="1158" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">example of a next project</text>
+<g><path d="M965,1149 v-4 a5,5 0 0 1 10,0 v4" fill="none" stroke="#8A99AE" stroke-width="2.4"/><rect x="962" y="1149" width="16" height="12" rx="2.5" fill="#8A99AE"/></g>
+<text x="988" y="1158" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="400" fill="#B4C0D1" text-anchor="start">closed to business users</text>
+</svg>

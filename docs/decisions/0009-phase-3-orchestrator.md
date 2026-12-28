@@ -5,6 +5,7 @@
 - Decided by Juani, December 2026, after a test app on Free Edition, wording of the decision included. Closes handover decision D6, which proposed an orchestrator made with the Agent Bricks CLI.
 - Drafted by the project manager, approved when Juani merges: what the test app showed, and the last five consequences.
 - Changed by decision 0029 in December 2026: the agent changes once more, so there is a second final test, in Genie and with 20 new questions.
+- Changed after the second final test, in December 2026 (decision 0030): the check with the data team also covers rankings and shares of the total. In that test Chat mode had 15 right answers of 20, and Agent mode 6.
 - Changes decision 0010 (what the demo shows), decision 0013 (there is no agent project), points 2 and 3 of decision 0026 (no checks in the code of an app, and no second final test), rule 5 of decision 0023 (the reader chooses the mode), decision 0027 (what stage 3 does) and the part of decision 0021 about the automated deployment.
 
 ## Context
@@ -27,7 +28,7 @@ What the [test app](../../tests/agent-bricks/results.md) showed, with the Agent 
 
 1. Business users ask in Genie, in Databricks, in the mode they prefer. The data team recommends Chat mode and explains why: on the same 20 questions it had [15 right answers](../../evaluation/results/2026-12-27-r04.md), against [12 in Agent mode](../../evaluation/results/2026-12-27-r05.md).
 2. The project controls the KPI rules, the access and the quality of the agent. It does not control how people use an answer, so the data team recommends and watches:
-   - It recommends the table when the text and the table disagree, and a check with the data team before a comparison supports a decision.
+   - It recommends the table when the text and the table disagree, and a check with the data team before a comparison, a ranking or a share of the total supports a decision.
    - It counts which mode people use, with the audit log of Databricks.
    - It reviews the questions and takes the ones that repeat to the Director of the area (decision 0022).
 
