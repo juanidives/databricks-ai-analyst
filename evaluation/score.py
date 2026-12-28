@@ -53,7 +53,7 @@ HIDDEN = (
     (re.compile(r"(?<!\S)\S+(@|%40)\S+\.\S+"), "[e-mail]"),
     (re.compile(r"(dapi|dose)[0-9a-f]{8,}\S*|\beyJ[\w-]{10,}\S*", re.I), "[token]"),
     (re.compile(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{32}", re.I), "[code]"),
-    # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "f3de0893c636...".
+    # The code of an order or a customer has letters and digits. The agent sometimes cuts it: "a1b2c3d4e5f6...".
     (re.compile(r"(?<![0-9a-z])(?=[0-9a-f]*[0-9])(?=[0-9a-f]*[a-f])([0-9a-f]{4,}[`*_]*(\.{3}|…)[0-9a-f]*|[0-9a-f]{6,}(?![0-9a-z]))"
                 r"|(?<![0-9a-z])[0-9a-f]{8,}(\.{3}|…)", re.I), "[code]"),
     (LONG_NUMBER, "[code]"),
@@ -224,6 +224,13 @@ def only_reads(sql):
     return re.match(r"\s*(SELECT|WITH)\b", sql, re.I) and not WRITES.search(sql) and called <= FUNCTIONS
 
 
+def other_tables(sql):
+    # A key reads the semantic layer, like the agent and the business users (decision 0031). A name with a catalog has three
+    # parts, and Databricks accepts spaces around the dots.
+    names = {re.sub(r"\s", "", name).lower() for name in re.findall(r"\w+(?:\s*\.\s*\w+){2,}", sql)}
+    return sorted(name for name in names if not name.startswith(f"{semantic_schema()}."))
+
+
 def semantic_schema():
     bundle = yaml.safe_load((ROOT / "databricks.yml").read_text(encoding="utf-8"))
     return f"dev_semantic.{bundle['variables']['project']['default']}"
@@ -232,6 +239,8 @@ def semantic_schema():
 def run_sql(name, sql):
     if not only_reads(sql):
         raise SystemExit(f"{name}: this script only reads. It takes one SELECT, without comments, and with the functions of the list.")
+    if others := other_tables(sql):
+        raise SystemExit(f"{name}: an answer key reads {semantic_schema()} only, and this one names {', '.join(others)}.")
     reply = call("post", "sql/statements", {"warehouse_id": args.warehouse, "statement": sql, "wait_timeout": "50s"})
     while reply["status"]["state"] in ("PENDING", "RUNNING"):
         time.sleep(3)
