@@ -238,7 +238,7 @@ def holds_guard(path):
 
 def replaces_guard(kind, args, bases):
     """True when a command that removes, moves or copies these names would take away or replace what holds_guard names."""
-    names = [re.sub(r"^\$(\{?pwd\}?$|[\w:]+(?=[/\\]))", ".", n, flags=re.I)
+    names = [re.sub(r"^\$(pwd$|[\w:]+(?=[/\\]))", ".", n, flags=re.I)
              for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
     names = [n for n in names if n and not n.startswith("-")]
     # With one of these options, the place where they go is not the last name.
@@ -305,15 +305,19 @@ def listed(tokens):
 
 
 def removes_from_list(raw, slash, bases):
-    """True when a find with an action, or a remover that takes its names from a pipe, reaches what holds_guard names."""
+    """True when a find with an action, or a remover that takes its names from a pipe or from a command in parentheses,
+    reaches what holds_guard names. The parentheses can also be part of a find, so both forms are checked."""
     text = QUOTED.sub(lambda m: re.sub(r"[|;&\n]", " ", m.group()), re.sub(r"\\\r?\n", " ", raw))
     text = re.sub(r"(?<=\s)/(?=[();!])", " ", SAFE_REDIRECT.sub(" ", normalize(text, slash)))
-    text = INNER.sub(r"\2 | \1 ", text)
+    return any(pipe_removes(form, bases) for form in (text, INNER.sub(r"\2 | xargs \1 ", text)))
+
+
+def pipe_removes(text, bases):
     names = []
     for part in re.split(r"(?<!\|)\|(?!\|)", text):
-        for m in FIND.finditer(part):
+        for m in FIND.finditer(part) if find_changes(part) else ():
             if time.time() - STARTED > MAX_SECONDS:
-                return True
+                deny("the check took too long; split the command")
             before = re.split(r"[;&|\n(){}]", part[:m.start()])[-1].split()
             rest = re.split(r"&&|;\s*find\s", m.group(1))[0]
             if find_changes(rest) and not (before and only_reads(before)) \

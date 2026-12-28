@@ -349,6 +349,10 @@ DENY = [
     "find \"$PWD\" -name settings.json -delete",
     "find $(pwd) -name settings.json -delete",
     "find \\( -name settings.json -o -name x \\) -delete",
+    "find . \\( -name settings.json -delete \\)",
+    "find . -type d \\( -name hooks -exec rm -rf {} + \\)",
+    "echo \"$(date): $(find scripts -type f -delete)\"",
+    "rm -f build/x.txt $(find . -name settings.json)",
 ]
 ALLOW = [
     "git status -s",
@@ -494,6 +498,8 @@ ALLOW = [
     "git grep -n gate -- .claude | cut -c1-240",
     "mkdir -p .claude/skills/x",
     "rm $(find build -name x)",
+    "rm -rf ${PWD}/build",
+    "find . \\( -name '*.md' -o -name '*.sql' \\) -newer README.md",
     "test -d build || find docs -name '*.md'",
     # Databricks commands that read an agent, a job, a pipeline or a warehouse, ask the agent, or start a warehouse
     "databricks genie get-space 123 --profile x",
@@ -647,6 +653,7 @@ POWERSHELL_DENY = [
     "'.claude' | Remove-Item -Recurse",
     "Remove-Item (Get-ChildItem .claude)",
     "Remove-Item (Get-ChildItem -Recurse -Filter settings.json) -Force",
+    "Remove-Item (Get-ChildItem -Recurse -Filter settings.json).FullName",
     "[IO.Directory]::Delete('.claude', $true)",
 ]
 POWERSHELL_ALLOW = [
