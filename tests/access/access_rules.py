@@ -5,7 +5,8 @@ Run by the access_checks job, in dev only: it changes the access of the person w
 If it is killed halfway, run the access_rules job again to get the technical role back.
 The table it prints holds numbers only, never an e-mail or a customer code. A crash prints the error of Databricks,
 which can hold an e-mail or an address: never copy it into a file.
-Arguments: the bronze, silver, gold, semantic and access schemas, each with its catalog, then the ID of the Genie Agent.
+Who has a permission in each catalog is another test: permissions.py.
+Arguments: the silver, gold, semantic and access schemas, each with its catalog, then the ID of the Genie Agent.
 """
 import json
 import sys
@@ -15,8 +16,8 @@ from decimal import Decimal
 from databricks.sdk import WorkspaceClient
 from pyspark.sql import SparkSession
 
-LAYERS = BRONZE, SILVER, GOLD, SEMANTIC, ACCESS = sys.argv[1:6]
-AGENT = sys.argv[6]
+LAYERS = SILVER, GOLD, SEMANTIC, ACCESS = sys.argv[1:5]
+AGENT = sys.argv[5]
 if not all(layer.startswith("dev_") for layer in LAYERS):
     sys.exit("This test changes who sees what, so it only runs in dev")
 
@@ -192,28 +193,15 @@ space = client.api_client.do("GET", f"/api/2.0/genie/spaces/{AGENT}", query={"in
 sources = [source for kind in json.loads(space["serialized_space"])["data_sources"].values() for source in kind]
 views = {f"{SEMANTIC}.{view}" for view in KPIS}
 check("data sources of the agent other than the metric views and the category names", 0, sum(
-    source["identifier"] not in views | {f"{GOLD}.dim_product"} for source in sources))
+    source["identifier"] not in views | {f"{SEMANTIC}.categories"} for source in sources))
 columns = [column for source in sources if source["identifier"] in views for column in source.get("column_configs", [])]
 check("columns of the metric views looked at in the agent", value(
-    f"SELECT count(*) FROM {described(SEMANTIC, 'columns')}"), len(columns))
+    f"SELECT count(*) FROM {described(SEMANTIC, 'columns')} WHERE table_name IN {tuple(KPIS)}"), len(columns))
 check("sample values the agent shares from data filtered by state", 0, sum(
     any(column.get(option) for option in ("enable_format_assistance", "enable_entity_matching", "get_example_values", "build_value_dictionary"))
     for column in columns))
 
-# Dev and the raw files are for the data team alone, and nobody else can even enter their catalogs (decision 0028).
-# The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
-objects = ["CATALOG landing", "SCHEMA landing.olist", "VOLUME landing.olist.files"]
-for layer in LAYERS:
-    objects += [f"CATALOG {layer.split('.')[0]}", f"SCHEMA {layer}"]
-    objects += [f"TABLE {layer}.{table}" for (table,) in query(f"SELECT table_name FROM {described(layer, 'tables')}")]
-# With permission to run mask_code, anyone who knows an original code could find that person in gold.
-objects += [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
-with ThreadPoolExecutor(8) as pool:
-    grants = list(pool.map(lambda name: query(f"SHOW GRANTS ON {name}"), objects))
-check("permissions in dev and landing given to anyone else", 0, sum(
-    row[0] != me for rows in grants for row in rows))
-
 people = client.api_client.do("GET", f"/api/2.0/permissions/genie/{AGENT}")["access_control_list"]
 check("permissions on the agent given to anyone else than its owner and the administrators", 0, sum(
     person.get("user_name") != me and person.get("group_name") != "admins" for person in people))

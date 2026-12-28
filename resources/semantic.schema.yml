@@ -3,4 +3,4 @@ resources:
     semantic:
       catalog_name: ${bundle.target}_semantic
       name: ${var.project}
-      comment: Governed KPIs, published as metric views
+      comment: Governed KPIs, published as metric views, and the views next to them

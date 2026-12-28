@@ -42,14 +42,12 @@ def metric_view(view, schema):
     return {"identifier": f"{schema}.{view['name']}", "column_configs": columns}
 
 
-def gold_table(table, schema):
-    columns = [{"column_name": name, "exclude": True} for name in table["hidden"]]
-    columns += [{"column_name": name, "enable_format_assistance": True, "enable_entity_matching": True}
-                for name in table["sample_values"]]
+def plain_view(view, schema):
     return {
-        "identifier": f"{schema}.{table['name']}",
-        "description": [table["description"]],
-        "column_configs": sorted(columns, key=lambda column: column["column_name"]),
+        "identifier": f"{schema}.{view['name']}",
+        "description": [view["description"]],
+        "column_configs": [{"column_name": name, "enable_format_assistance": True, "enable_entity_matching": True}
+                           for name in sorted(view["sample_values"])],
     }
 
 
@@ -85,7 +83,7 @@ def benchmark(schema):
     return {"questions": by_id(items)}
 
 
-def build(semantic, gold):
+def build(semantic):
     space = read_yaml(AGENT / "space.yml")
     sources = read_yaml(AGENT / "tables.yml")
     # Genie asks for every list in order of name or ID.
@@ -94,7 +92,8 @@ def build(semantic, gold):
         "config": {"sample_questions": by_id([{"id": new_id(q), "question": [q]} for q in space["sample_questions"]])},
         "data_sources": {
             "metric_views": sorted((metric_view(view, semantic) for view in sources["metric_views"]), key=lambda s: s["identifier"]),
-            "tables": sorted((gold_table(table, gold) for table in sources["tables"]), key=lambda s: s["identifier"]),
+            # Genie keeps a view in the list of the tables.
+            "tables": sorted((plain_view(view, semantic) for view in sources["views"]), key=lambda s: s["identifier"]),
         },
         "instructions": {
             "text_instructions": [{"id": new_id("instructions"), "content": [space["instructions"]]}],
@@ -109,7 +108,7 @@ for target in bundle["targets"]:
     file = ROOT / "build" / target / "sales_analyst.geniespace.json"
     file.parent.mkdir(parents=True, exist_ok=True)
     semantic = f"{target}_semantic.{project}"
-    space = build(semantic, f"{target}_gold.{project}")
+    space = build(semantic)
     # The rounds run in dev. The agent of the business users holds no evaluation question.
     if target == "dev":
         space["benchmarks"] = benchmark(semantic)

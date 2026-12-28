@@ -83,12 +83,12 @@ Show the English wording, then hand the decisions to the project manager for dec
 - Gold reads silver, never gold: a refresh through a filtered table saves only what the person who runs the pipeline may see.
 - The `access_rules` job runs before the first pipeline update of a target. After a change in `src/access/` or in a gold table, run `access_checks`, in `dev` only and never at the same time as `quality_checks`: it changes the role of the person who runs it.
 - Never print, copy or commit the access list or the mask key, and never give permission on the access schema or its functions. `databricks bundle run` prints the workspace address: copy only the table of results.
-- Nobody outside the data team gets permission in `dev`, in any layer. Business users read gold and the metric views in `prod` only, from G3 on, after a test with a second login.
+- Nobody outside the data team gets permission in `dev`, in any layer. Business users read `prod_semantic` only, from G3 on, after a test with a second login (decision 0031). What they or an agent need and is not a KPI goes there as a view, `src/semantic/<name>.view.sql`.
 
 ### 6. Metric views and reconciliation
 
 - `src/semantic/*.metric_view.yaml` is the KPI dictionary. Each measure has a display name, a description with its rule, and synonyms. No second dictionary anywhere: not in gold, not in the Genie instructions, not in Markdown.
-- `src/semantic/create_metric_views.py` applies the YAML, run by `resources/metric_views.job.yml`.
+- `src/semantic/create_metric_views.py` applies the YAML and the `.view.sql` files, run by `resources/metric_views.job.yml`, and gives each view to `data_admin` (decision 0031).
 - Repeat customers reads `dim_person`, which counts each person before the access filter.
 - Extend `access_checks` with the metric views: a manager and the Board get the same number for the same state.
 - No materialization of a metric view: Databricks does not support it over tables with a row filter.

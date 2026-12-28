@@ -256,7 +256,7 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run parts 1 and 2 of [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor. They create one catalog per environment and layer, such as `dev_gold` and `prod_gold`, and `landing` for the raw files, and give them to `data_admin`.
+2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_olist`, for the business users, with access to SQL only. Then run parts 1 and 2 of [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor. They create one catalog per environment and layer, such as `dev_gold` and `prod_gold`, and `landing` for the raw files, and give them to `data_admin`.
 3. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 4 deploys again.
 4. Run the steps in this order:
 
@@ -265,7 +265,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
    databricks bundle run olist_etl -t dev --profile <profile>        # bronze, silver and gold
    databricks bundle run metric_views -t dev --profile <profile>     # the ten KPIs
    databricks bundle deploy -t dev --profile <profile>               # again, to create the agent
-   databricks bundle run quality_checks -t dev --profile <profile>   # tables and KPIs against the sources
+   databricks bundle run quality_checks -t dev --profile <profile>   # tables and KPIs against the sources, and who has access
    databricks bundle run access_checks -t dev --profile <profile>    # what each role sees
    ```
 
