@@ -13,7 +13,7 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Question set
 
-1. **B** `evaluation/questions.yaml` has the questions of decision 0023, by type and by set. Count them. After a failed final test, its questions are in the tuning set (item 18), and the final set is empty until Juani approves 20 new ones. For the second final test (decision 0029) the file has 70 questions, 50 of them for tuning.
+1. **B** `evaluation/questions.yaml` has the questions of decision 0023, by type and by set. Count them. After a failed final test, its questions are in the tuning set (item 18), and the final set is empty until Juani approves 20 new ones. For the second final test (decision 0029) the file had 70 questions, 50 of them for tuning. Since that test the 70 are for tuning (decision 0030).
 2. **B** The two phrasings of each question are in the same set.
 3. **B** No question repeats one of `space.yml`, `sql_examples/`, `evaluation/conversations.yaml` or `tests/reconciliation/results.md`, in its words or in its calculation with the same filter.
 4. No two questions of the set ask for the same number, apart from the two phrasings of one question.
