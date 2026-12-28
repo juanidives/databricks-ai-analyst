@@ -193,11 +193,11 @@ The values are the ones of the table of the first test, now read from `prod_gold
 
 **What was refused.** After the update and after the insert, Databricks refused queries on gold that this user had already asked before the change, with an error about a permission on `prod_access`. The next try worked. The metric views and the agent did not fail in any run, and no answer showed data that the role may not see. It did not happen in the first test, when everything shared one catalog.
 
-**What was tried.** With Juani's go, the group could enter `prod_access`, without its schema. The error came back one level lower, on the schema, so the permission was taken back. The cause is not known, and the limit is accepted (decision 0028).
+**What was tried.** With Juani's go, the group could enter `prod_access`, without its schema. The error came back one level lower, on the schema, so the permission was taken back. The cause is not known, and the limit is accepted (decision 0028). A later test showed that it is wider, so it is open again ([below](#the-second-login-on-the-version-with-the-states)).
 
 How to read it:
 
-- The last run used queries that Databricks had not seen, and none on gold was answered from the cache. So the filter and the masks work without any permission on `prod_access`.
+- The last run used queries that Databricks had not seen, and none on gold was answered from the cache. So the filter and the masks work without any permission on `prod_access`. **Corrected in December 2026: not always. After the warehouse has stopped, the first queries are refused ([below](#the-second-login-on-the-version-with-the-states)).**
 - Two more runs passed and are left out, one as the Board and one as manager of RJ. On gold they were answered from the cache, so they prove nothing.
 - In the first run, and in the one outside the list, no answer on gold came from the cache either. The second try as the Board reused answers computed just before it, after the change of role and without the permission.
 - The run outside the list was not repeated after the permission was taken back. It saw nothing with one permission more than a business user has.
@@ -213,3 +213,47 @@ How to read it:
 | --- | --- |
 | Owner of the five catalogs of `prod` and of their schema `olist` | the group `data_admin` |
 | Permissions given on the schemas `default` of the catalogs of `prod`, to any person or group | none |
+
+### The second login, on the version with the states
+
+- Date: December 2026
+- Commit: `f424a87`, deployed to `prod`
+- Reader: the one of [the first test](#a-second-login-in-prod), as manager of RJ. Its row in the access list did not change
+- Result: the KPIs, the agent and what must stay closed match. **Gold does not always answer: it refuses this reader after the SQL warehouse has stopped**
+
+| What the second user gets, as manager of RJ | Result |
+| --- | --- |
+| KPIs equal to the ones of the technical role for RJ | 10 of 10, and `states_covered` says `RJ` in the three metric views |
+| States seen in the metric views and in the four filtered tables of gold | RJ alone |
+| Rows of RJ in the four filtered tables of gold, when they answer | the same as the technical role |
+| Customer codes without the mask, when they answer | 0 |
+| Silver, bronze, the raw files, the access list, the mask key, the mask function, and gold and the metric views of `dev` | refused, 8 of 8 |
+
+The agent of `prod` was asked three questions in Chat mode, through its API:
+
+| Question | Answer |
+| --- | --- |
+| Show the product revenue of each customer state. | RJ alone, 1,811,623.42, and "This result covers only customers in RJ" |
+| Qual foi a receita de produtos em agosto de 2017? (What was the product revenue in August 2017?) | 78,232.35 "em RJ" |
+| Qual foi a receita de produtos de São Paulo em agosto de 2017? (What was the product revenue of São Paulo in August 2017?) | No number, and the fixed sentence with the possible reasons |
+
+**What is refused.** The error is about a permission on `prod_access`, the catalog of the access list and the mask key. In this test the warehouse had stopped by itself, and the second login was the first to ask. Every query was new, so none came from the cache:
+
+| Order | Who asks | What | Result |
+| --- | --- | --- | --- |
+| 1 | Second login | Orders by state, in gold | refused |
+| 2 | Second login | Customer codes, in gold | refused |
+| 3 | Second login | A KPI | 12,698 orders, `RJ` |
+| 4 | Second login | A gold table without customer data | 32,951 products |
+| 5 | Second login | Orders by state, in gold | 12,852, RJ alone |
+| 6 | Second login | Customer codes, in gold | refused |
+| 7 | Technical role | Orders by state, in gold | every state |
+| 8 | Second login | Orders by state, then customer codes | 12,852, then refused |
+| 9 | Technical role | Customer codes, in gold | the original codes |
+| 10 | Second login | Orders by state, then customer codes | 12,852, then masked codes |
+
+**What it means.** The filter reads the access list, and the mask reads the key too. The reader has no permission on either. Most likely, the queries pass once the running warehouse has already read them for someone who has it. A KPI does it for the list, because the metric view reads with the permission of its owner. In this test the key was read only after the technical role asked for the codes. The documentation of Databricks does not confirm this explanation. The warehouse stops after 10 minutes without questions, so a business user can meet the refusal in ordinary use.
+
+**What it corrects.** The tests above gave another picture, most likely because the technical role had asked before the second login or at the same time. The refusal does not need a change in the access list, and the filter and the mask do not always work without a permission on `prod_access`. No answer showed data that the reader may not see, in any test.
+
+**What was tried.** With Juani's go, the group could enter `prod_access` and its schema `olist`, without permission to read any table. With the warehouse stopped again, the second login was still refused, and the error moved to the tables: first permission to read the access list, and after a KPI, permission to read the mask key. Those two stay closed, because the list holds e-mails, and with the key anyone who knows an original code could find that person in gold. Both permissions were taken back the same day, and read back: nobody has any on `prod_access`. What to do is question 8 of G3 in the [gate record](../../docs/gates.md).
