@@ -299,3 +299,12 @@ Every table line it printed is the same as in the tables of `dev` above, so they
 | Evaluation questions | None in `prod`. Only the agent in `dev` holds them |
 
 Nothing changed in `src/genie/` or `src/semantic/` after the final test.
+
+## The same checks after the move to one catalog per environment
+
+- Date: December 2026
+- Commit: `b0530c9`, deployed to `dev`
+- Command: `databricks bundle run quality_checks -t dev --profile <profile>`
+- Result: 26,119 of 26,119 KPI values match, and 41 of 41 checks against the CSV files
+
+The eight CSV files were copied to `landing.olist.files`, each with the size of the original, and every table was built again from them in `dev.olist_bronze`, `dev.olist_silver` and `dev.olist_gold` ([decision 0028](../../docs/decisions/0028-one-catalog-per-environment.md)).

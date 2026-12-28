@@ -73,6 +73,7 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Load the official Databricks agent skills for technical steps. If they are not installed, tell Juani; never copy them into the repository.
 - Run `databricks bundle validate` before every `databricks bundle deploy`. Deploy to the `dev` target only, until G3 sets up `prod`.
 - Before a deploy that renames or moves something, read `databricks bundle plan`. A `recreate` or a `delete` of a schema, a Volume or a pipeline stops for Juani's go.
+- Before a design depends on a new kind of resource, create one in Databricks: Free Edition can refuse what the documentation allows.
 - Before a rename, search for what depends on the old name, and the protections first: a check that runs only in `dev`, a guard, a permission.
 - Before a destructive command (`databricks bundle destroy`, `DROP`, deleting Volume files or workspace objects), stop and ask Juani for a go on that exact command.
 - After Juani edits something in the workspace interface, bring the change back into the repository the same day, or tell him it will be lost at the next deploy.

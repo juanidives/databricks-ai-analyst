@@ -149,3 +149,20 @@ By default, Databricks lets every user of the workspace create tables, materiali
 | The second login creates a table | refused, for lack of the permission |
 | The second login creates a volume | refused, for lack of the permission |
 | The second login creates a materialized view | refused earlier: this user has no access to the tool that builds it. The proof is the list of permissions |
+
+## After the move to one catalog per environment
+
+The tables moved from `workspace.dev_gold` to `dev.olist_gold`, and so did the other layers ([decision 0028](../../docs/decisions/0028-one-catalog-per-environment.md)). The access list and the mask key were copied, so every masked code stays the same.
+
+- Date: December 2026
+- Commit: `b0530c9`, deployed to `dev`
+- Command: `databricks bundle run access_checks -t dev --profile <profile>`
+- Result: 93 of 93 checks match
+
+The check on permissions is stricter than before: it also covers the catalog `landing`, and it no longer accepts that every user can enter the catalog of `dev`.
+
+| With the second login, a business user | Result |
+| --- | --- |
+| Reads `dev.olist_gold.dim_product`, which has no customer data | refused: no permission to enter the catalog `dev` |
+| Lists the catalogs | `dev`, `landing` and `sandbox` are not in the list |
+| Reads the same table in `prod`, not moved yet | 32,951 products |

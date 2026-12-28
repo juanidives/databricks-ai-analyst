@@ -255,7 +255,7 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor: it creates the catalogs `dev`, `prod` and `landing`.
+2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor: the first two parts create the catalogs `dev`, `prod` and `landing`, and the last one gives the schemas to `data_admin` after the first deploy.
 3. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 4 deploys again.
 4. Run the steps in this order:
 
