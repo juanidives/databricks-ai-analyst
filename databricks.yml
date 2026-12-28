@@ -27,9 +27,10 @@ variables:
   landing_path:
     description: Folder of the CSV files, read by both environments
     default: /Volumes/landing/olist/files
-  business_group:
-    description: Group of the business users, created by hand because a bundle cannot create one
-    default: business_users
+  # The group of the business users has no variable: it is always business_<project> (decision 0031).
+  data_team:
+    description: Group that owns the data of every project, created by hand because a bundle cannot create one
+    default: data_admin
   warehouse_id:
     description: SQL warehouse that runs the queries of the Genie Agent, found by its name
     lookup:

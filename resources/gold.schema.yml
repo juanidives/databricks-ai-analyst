@@ -4,3 +4,9 @@ resources:
       catalog_name: ${bundle.target}_gold
       name: ${var.project}
       comment: Star schema for sales, delivery and reviews
+      # The data team owns the views of the semantic layer, and a view reads its tables with the permission of its owner.
+      grants:
+        - principal: ${var.data_team}
+          privileges:
+            - USE_SCHEMA
+            - SELECT
