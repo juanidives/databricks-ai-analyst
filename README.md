@@ -48,7 +48,7 @@ The data is real: nearly 100,000 anonymized orders from Olist, a Brazilian marke
 | Clean tables and star schema | The original files |
 | What a manager, the Board and a person without access see, in the tables and through the agent | The customer states each role may see |
 
-Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login that has only the permissions of a business user (106 of 106 checks, December 2026, version [`d6b8be9`](https://github.com/juanidives/databricks-ai-analyst/commit/d6b8be9)).
+Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/results.md) · [access](tests/access/results.md). The access was tested twice: in `dev`, with one login that takes each role in turn, and in `prod`, with a second login in the group of the business users (106 of 106 checks, December 2026, version [`8e9e61b`](https://github.com/juanidives/databricks-ai-analyst/commit/8e9e61b)). One [known limit](docs/decisions/0028-one-catalog-per-layer.md#consequences): right after a change in someone's access, Databricks can refuse a query on the tables that this person had already asked. In the tests, the next try worked.
 
 ---
 
@@ -92,7 +92,7 @@ This is the score in Chat mode. Genie also has an Agent mode, which writes longe
 - [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test one step of the reading was out of order, and the [results file](evaluation/results/2026-12-27-r04.md) says what it means for the score.
 - The agent does not always answer in the same way. Asked again by the benchmark of Databricks, 16 of the 18 numbers were right.
 
-Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
+Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). After it, the tables moved to other catalogs with the same content ([0028](docs/decisions/0028-one-catalog-per-layer.md)), and the instructions of the agent did not change. Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
 
 ---
 
@@ -179,8 +179,8 @@ The access model would stay the same with many countries: permissions go to a gr
 | --- | --- | --- |
 | Users and groups | They come from the company directory, with single sign-on ([source](https://docs.databricks.com/aws/en/admin/users-groups/best-practices)) | By hand: Free Edition has [no single sign-on or directory sync](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) |
 | Deploy to production | A service account does it, not a person ([source](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes)) | I start each deploy on my computer |
-| Development and production | Often in separate catalogs ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | `dev` has its own catalogs, one per layer. `prod` moves next, in the same workspace |
-| Owner of the production data | A group ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | A group in `dev`. My user in `prod`, until it moves |
+| Development and production | Often in separate catalogs ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | The same, with one catalog per layer in each. Both share one workspace, the only one that Free Edition gives |
+| Owner of the production data | A group ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | The same: the group `data_admin` |
 | Filters and masks | Central policies, when one rule covers many tables ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/)) | Set on each table: only four gold tables hold customer data |
 
 ---
@@ -275,7 +275,7 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
 
 6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. Finish with part 4 of `catalogs.sql`, which gives the schemas of `prod` to `data_admin`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod_access.olist.user_access`.
 
-What was tested, in December 2026: `dev` runs in its own catalogs, moved there from an earlier version of the project. `prod` was deployed before that change, when both shared one catalog, and moves next. The steps on an empty workspace were not tested.
+What was tested, in December 2026: `dev` and `prod` run in their own catalogs, and every table was built there from the files. Both moved from an earlier version of the project, so the access list and the key of the masks were copied, not created. The steps on an empty workspace were not tested.
 
 ---
 
