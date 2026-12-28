@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.pt-BR.svg" alt="Databricks AI Analyst: pergunte sobre vendas em linguagem simples, receba o número oficial. Um chat com três perguntas sugeridas, e a consulta SQL sobre o KPI oficial que responde à da receita por mês" width="100%"/>
+  <img src="docs/images/banner.pt-BR.svg" alt="Databricks AI Analyst: pergunte sobre vendas em linguagem simples, receba o número oficial. Uma pergunta, qual é o nosso ticket médio, e a sua resposta, R$ 137,41" width="100%"/>
 </p>
 
 <p align="center">
