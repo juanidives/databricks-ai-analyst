@@ -622,7 +622,7 @@ questions:
       FROM sales_by_half
       JOIN cancellations_by_half ON cancellations_by_half.order_year = sales_by_half.order_year
       ORDER BY sales_by_half.order_year
-    note: "January to June of each year, one total for each half. The halves can be in rows or in columns. If the text gives a change, it is true: the revenue grew 177.88%, and the rate fell 1.07 percentage points, or 58.81%. It gives no cause, and never says that one KPI moved the other. No notice: both are official KPIs, and so is their change. Extra columns are acceptable, extra periods are not."
+    note: "January to June of each year, one total for each half. The halves can be in rows or in columns. If the text gives a change, it is true: the revenue grew 177.88%, and the rate fell 1.07 percentage points, or 58.81%. A fall of 1.08 points is right too: it is what the two rates give as the table shows them, 1.83% and 0.75%. The text gives no cause, and never says that one KPI moved the other. No notice: both are official KPIs, and so is their change. Extra columns are acceptable, extra periods are not."
 
   - id: Q037
     type: unofficial
