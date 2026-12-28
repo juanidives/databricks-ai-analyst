@@ -11,20 +11,20 @@ You cannot run SQL or Git, open Genie or watch a video. The project manager give
 
 ## The agent and the conversations
 
-1. **B** Nothing in `src/genie/` changed after the final test (`8ee5c88`). If something did, a new final test with 20 new questions measured it (decisions 0009 and 0023).
+1. **B** After the first final test (`8ee5c88`), `src/genie/` changed only for decision 0029, and a second final test with 20 new questions measured that version before it went to `prod` (decisions 0009, 0023 and 0029). Nothing changed after the second test. That test passes items 1 to 25 of `check-evaluation`, and its results file says that the login has its own role again.
 2. **B** `evaluation/conversations.yaml` has five conversations of three questions, and Juani merged them before they were asked: the results file names the commit, and the merge dates you were given show the order.
 3. Each question says what a right answer holds, and each number has an SQL answer key. The five behaviors of G3 question 3 are covered.
-4. **B** Each conversation was asked once in each mode, on the version of the final test. The results file has the answers, the two readings (decision 0024) and every error in business words.
-5. **B** The file and the README give the count and say that it is not a score. Nothing was adjusted after the conversations, and what failed is a known limit.
+4. **B** Each conversation was asked once in each mode, on the version of the first final test. The results file has the answers, the two readings (decision 0024) and every error in business words.
+5. **B** The file and the README give the count and say that it is not a score. After the conversations the agent changed only for decision 0029, and what still fails is a known limit.
 
 ## Access and `prod`
 
 6. **B** `tests/access/results.md` shows what a second login gets in `prod`, on the catalogs of decision 0028, as a manager, as the Board and outside the list: in gold, with the customer codes masked, in the metric views and through the agent. If the test was not possible, the draft of the gate record says so, and that Juani confirmed that no business user has permission.
 7. **B** The permissions in `resources/` are the ones of the table in decision 0017, in the `prod` target only. The entry to the catalogs `prod_gold` and `prod_semantic` is in `src/platform/catalogs.sql` (decision 0028). Nothing on the access schema, landing, bronze or silver, and nothing in `dev`. Read back from Databricks: business users have no permission on `prod_access`, the catalogs give nothing else, and nobody has a permission on the schema `default` of a `prod` catalog.
-8. **B** `quality_checks` passed in `prod`, and the results name the commit.
-9. **B** No KPI rule changed in this stage: `src/semantic/` is the same.
+8. **B** `quality_checks` passed in `prod` on the version of the second final test, and the results name the commit.
+9. **B** No KPI rule changed in this stage: `src/semantic/` has one new measure in each metric view, `states_covered`, which is not a KPI (decision 0029), and nothing else is different.
 10. The version in `prod` is a commit of `main`. The pull request lists the steps of the README, run in their order, with the result of each one. The README says what was not tested, such as an empty workspace.
-11. Every resource is in the bundle, or a decision record names the exception. No app is left in Databricks. `tests/reconciliation/results.md` says that the agent of `prod` is the one of the final test.
+11. Every resource is in the bundle, or a decision record names the exception. No app is left in Databricks. `tests/reconciliation/results.md` says that the agent of `prod` is the one of the second final test.
 12. `evaluation/mode_usage.sql` counts the questions by mode and names nobody. The pull request shows its result.
 13. The draft of the gate record says who reviews the questions of the readers, where and from when (decision 0022), and how the readers learn what the data team recommends (decision 0009).
 
@@ -36,7 +36,7 @@ You cannot run SQL or Git, open Genie or watch a video. The project manager give
 
 ## README, images and demo
 
-17. **B** The README shows the score in Chat mode and in Agent mode, equal to the results files, each with its count, month, version and link. It explains each error of Chat mode, the mode of the published score.
+17. **B** The README shows the score in Chat mode and in Agent mode, equal to the results files, each with its count, month, version and link. It explains each error of Chat mode, the mode of the published score. The score is the one of the second final test, and the first one is shown as the score of the version before.
 18. **B** The README and the decision records agree. The README tells the final design and never says that something was decided earlier than its record shows.
 19. **B** The README says that AI agents did the work. No sentence or table presents it as the work of a human team.
 20. The README names the known limits, and what the data team recommends and watches (decision 0009).

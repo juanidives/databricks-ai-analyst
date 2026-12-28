@@ -14,7 +14,7 @@ Writes only in `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.ym
 - Load `databricks-core` and `databricks-genie-agents`. They hold the technical know-how; this file holds the order and the rules.
 - Before you state a fact about how Databricks behaves, read its documentation of today. The skills can be behind: one of them said that the benchmark runs in Chat mode only, and the documentation lists both. Then try it: the API refused Agent mode in December 2026.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
-- Read decisions 0008, 0016 to 0020 and 0022 to 0025, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
+- Read decisions 0008, 0016 to 0020, 0022 to 0025 and 0029, and `tests/reconciliation/results.md` with its list "Open, for stage 2".
 - The free use of Genie Agents ends at the end of January 2027 (risk R9). Every round runs before that date, with the login of a person.
 
 ## Steps
@@ -49,7 +49,7 @@ questions:
     note: "What the answer must say, and which extra columns are acceptable."
 ```
 
-- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning. No new final test is planned (decision 0009). If there is one, it needs 20 new questions: 70 in all, 50 of them for tuning. The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
+- Count the questions by type and set against the table of decision 0023. The questions of a failed final test count as tuning. The second final test (decision 0029) needs 20 new questions: 70 in all, 50 of them for tuning. The two phrasings of a question are in the same set. They differ in the words, and not only in the language.
 - Write all 50 questions before any tuning, with the final ones. Spread them over the KPIs, the periods and the dimensions, in the words of a commercial manager.
 - Never use a question, or the same calculation with the same filter, that is already in `space.yml`, in `sql_examples/` or in `tests/reconciliation/results.md`. The agent has seen it or was fixed with it.
 - Out of scope: cover different reasons, such as a forecast, a cost, a split a KPI does not have, and a period outside the data.
@@ -80,6 +80,7 @@ Before each round:
 
 - Say how many rounds there will be: at most three on the tuning set (decision 0025) and one final test. What still fails after them is a known limit, written down, not another round.
 - Deploy to `dev` and check that the agent in Databricks is the one of the repository: instructions, examples and questions. Before the final test, no question in it has `set: final`. Write down the commit and the value of `round`.
+- Write which rules make an answer wrong and which ones are only style, such as "about" next to an exact number. Both readers get the same list, and the results file holds it.
 - Never ask the agent while `access_checks` runs. Run `access_checks` after every change in `src/genie/`.
 
 After each round:
@@ -97,15 +98,15 @@ Tuning (step 4):
 
 - Group the errors by cause before you change anything. One cause, one change.
 - Before you apply a change to the prompt, show it to Juani: where the score stands, each rule with its text, what it affects, and the questions that failed with the rule that answers each one. Apply it after his OK.
-- Before the round, the `verifier` reads the changes, and then each change is tried three times with questions outside the set. A fault found after the last round stays, because the version is frozen.
+- Before the round, the `verifier` reads the changes, and then each change is tried three times with questions outside the set. A change about access is tried with the role that has the limit, from the first try: with every state it can look right and be wrong. A fault found after the last round stays, because the version is frozen.
 - An SQL example also teaches its shape: an example by month makes the agent answer by month.
-- When the agent must show something, make the query return it. An SQL example comes before an instruction. An instruction with no effect is taken out. A synonym or a description of a measure lives in `src/semantic/`, outside this skill: propose it to Juani.
+- When the agent must show something, make the query return it. When it must explain it, write the value as the explanation and not as a code: `none` was told as "every order was canceled" (decision 0029). An SQL example comes before an instruction. An instruction with no effect is taken out. A synonym or a description of a measure lives in `src/semantic/`, outside this skill: propose it to Juani.
 - An example never repeats a question of the set, or its calculation with the same filter. It teaches its own shape, so it helps with similar questions and guarantees nothing.
 - After the set is approved, nothing in a question changes without Juani: not its words, its set, its key or its note. When one looks wrong, stop and tell him. An approved key changes only with his approval at a gate, and the commit names the gate. The score of a finished round stays as it was.
 
 Final test (step 5):
 
-- The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test. One exception, in decision 0025: if the second version scores higher than the third, the agent goes back to it.
+- The version is frozen: nothing in `src/genie/` or `src/semantic/` changes between the last tuning round and the final test. One exception, in decision 0025: if the second version scores higher than the third, the agent goes back to it. The second final test runs on the version of decision 0029, frozen since its second test round (`53b5ebf`).
 - Set `round: final`, deploy and ask the 20 questions once, in Chat mode. Run the benchmark for the column of the judge now, while the agent holds these questions. A bad score is never a reason to run it again.
 - Then ask the same 20 questions once in Agent mode, for information only, through its API: `POST /api/2.0/genie/agents/<space>/responses`, each one in a new conversation. The benchmark refused this mode in December 2026, although the documentation lists it. `score.py` does not read these answers. Write the draft by hand, with each text and its tables next to the values of the answer key, and give it to the two readers. Take out the links of the citations first: they hold the address of the workspace. Its score never counts for the gate.
 - Set `round: tuning` again and deploy.

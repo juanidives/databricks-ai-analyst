@@ -13,9 +13,9 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Question set
 
-1. **B** `evaluation/questions.yaml` has the questions of decision 0023, by type and by set. Count them. After a failed final test, its questions are in the tuning set (item 18), and the final set is empty until Juani approves 20 new ones. No new final test is planned (decision 0009). If there is one, the file has 70 questions, 50 of them for tuning.
+1. **B** `evaluation/questions.yaml` has the questions of decision 0023, by type and by set. Count them. After a failed final test, its questions are in the tuning set (item 18), and the final set is empty until Juani approves 20 new ones. For the second final test (decision 0029) the file has 70 questions, 50 of them for tuning.
 2. **B** The two phrasings of each question are in the same set.
-3. **B** No question repeats one of `space.yml`, `sql_examples/` or `tests/reconciliation/results.md`, in its words or in its calculation with the same filter.
+3. **B** No question repeats one of `space.yml`, `sql_examples/`, `evaluation/conversations.yaml` or `tests/reconciliation/results.md`, in its words or in its calculation with the same filter.
 4. No two questions of the set ask for the same number, apart from the two phrasings of one question.
 5. The two phrasings differ in the words, and not only in the language.
 6. The languages follow the split recorded in decision 0019. Each question in Portuguese or Spanish has its English translation.
@@ -27,13 +27,13 @@ To check only the question set, before the first round, use items 1 to 12.
 9. **B** Each key answers its question: the same period, filter, split and number of rows as both phrasings.
 10. Each key was run, and compared with a second query on gold. The file or the pull request says so.
 11. Each note says what the text must hold and which extra columns are acceptable. No note is easier than "What counts as correct" in decision 0023.
-12. **B** The pull request of the set is separate, marked `[read]`, and was merged before the first round. Before the first round, check only that it is separate and marked.
+12. **B** The pull request of the set is separate, marked `[read]`, and was merged before the first round, or before the test when the set is for the second final test. Before the first round, check only that it is separate and marked.
 
 ## Rounds
 
 13. **B** Each run on the tuning or the final set has its own file in `evaluation/results/`, also one that stopped, with date, commit, mode, value of `round`, one line per question and the answers. No file changed after its merge.
 14. **B** After the set was approved, no question, phrasing, set, key or note changed without the approval of Juani. An approved key changed only at a gate, named in the commit. No target changed without a decision record.
-15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round, or on the version of the second round if decision 0025 sent the agent back to it. Only questions that Databricks did not finish were asked again, and the file names them.
+15. **B** The final test ran once, in Chat mode, on a version that did not change after the last tuning round, or on the version of the second round if decision 0025 sent the agent back to it. The second final test ran on the version of decision 0029, with no change in `src/genie/` or `src/semantic/` after `53b5ebf`. Only questions that Databricks did not finish were asked again, and the file names them.
 16. **B** Nothing in `src/genie/` comes from a final question: not an example, an instruction or a suggested question.
 17. **B** No final question reached the agent early: `scripts/prebuild.py` adds only the questions of the set named in `round`, and no commit put a final question in the agent before its own final test.
 18. **B** Every failed final test is in `evaluation/results/`, its questions moved to the tuning set, and the new ones were approved before the next final test. A final question used for tuning was replaced in the same way.
@@ -42,7 +42,7 @@ To check only the question set, before the first round, use items 1 to 12.
 
 ## Verdicts
 
-21. **B** For each question, the final verdict follows from the values, the text and the notice in the answers block, by "What counts as correct" in decision 0023. Check every answer of a final test, and at least 10 of each tuning round.
+21. **B** For each question, the final verdict follows from the values, the text and the notice in the answers block, by "What counts as correct" in decision 0023. Check every answer of a final test, and at least 10 of each tuning round. From the second final test on, the file says which rules make an answer wrong and which ones are only style.
 22. **B** The file shows the verdict of the project manager and the one of the `verifier` for every answer (decision 0024). An answer is right only when both say so, and a number that the script called wrong is right only when both changed it and said why. Every disagreement is explained.
 23. **B** An unofficial calculation whose answer does not open with the notice, or an official KPI with it, is a wrong answer.
 24. The file says that the judge does not change the score and that it rates another answer.

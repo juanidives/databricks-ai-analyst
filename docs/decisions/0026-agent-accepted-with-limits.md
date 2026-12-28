@@ -6,6 +6,7 @@
 - Drafted by the project manager, approved when Juani merges: the wording, the context, the consequences, and the details of the new test.
 - Changes two rules for the next final test only: what is measured is the answer of the app, and not the one of Genie in Chat mode (rule 5 of decision 0023 and rule 4 as decision 0024 wrote it). Who reads the answers and what counts as correct stay the same.
 - Points 2 and 3 changed by decision 0009 in December 2026: there is no app, so its code checks nothing and there is no second final test. The agent stays accepted, with the same limits and the same score.
+- Changed again by decision 0029 in December 2026: the agent says which customer states each answer covers, and a second final test measures that version, in Genie and with 20 new questions.
 
 ## Context
 

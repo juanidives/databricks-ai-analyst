@@ -145,7 +145,7 @@ The current stage and the status of each tool live in `docs/pipeline.md`. Gate d
 | --- | --- |
 | `stage-data` skill | `databricks.yml`, `resources/` (pipeline, metric views, Genie Agent, quality checks), `src/`, `tests/`, `data/README.md` |
 | `stage-evaluation` skill | `evaluation/`, `scripts/prebuild.py`, `resources/benchmark.job.yml`, and `src/genie/` to tune the agent (decision 0023) |
-| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027) |
+| `stage-agent` skill | `.github/workflows/`, `README.md` and `docs/images/` from stage 3 on (decision 0021). For the five conversations and the count of questions by mode: `evaluation/` (decision 0009). For `prod` and the second login: `databricks.yml`, `resources/`, and the results in `tests/` (decision 0027). For the states in the answers only: `src/semantic/`, `src/genie/`, and in `evaluation/` the 20 new questions and their results (decision 0029) |
 | Project manager | System files (skills, agents, checklists, scripts, docs) under decision 0002; `docs/pipeline.md`, `docs/gates.md`, `docs/risks.md`, `docs/decisions/`; `tests/agent-bricks/` (decision 0009); until stage 3, `README.md`, `LICENSE` and `docs/images/` (decision 0021); `private/` |
 | `verifier` agent | Nothing. Its summary goes to `docs/gates.md` |
 | `security-auditor` agent | Nothing. The project manager saves its report to `private/logs/security/`, never in the public repository |
