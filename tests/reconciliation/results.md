@@ -428,11 +428,11 @@ The view has the same 74 categories as `dim_product`. The agent was read back fr
 
 Four questions in Chat mode, one time each, name a category in everyday words. The agent found the category in the four, and its number is the one of the metric view:
 
-| Question | Asked in | Category in the query | Metric view | Agent |
+| Question, as asked | In English | Category in the query | Metric view | Agent |
 | --- | --- | --- | --- | --- |
-| What was the revenue of computer accessories in 2017? | Portuguese | `computers_accessories` | 400,490.61 | 400,490.61 |
-| How many orders of health and beauty did we have in 2018? | Portuguese | `health_beauty` | 5,375 | 5,375 |
-| What was the average review score for watches and gifts in 2018? | English | `watches_gifts` | 4.03 | 4.03 |
-| What was the product revenue of furniture and decoration in 2017? | English | `furniture_decor` | 336,272.26 | 336,272.26 |
+| Qual foi a receita de produtos de acessórios de informática em 2017? | What was the revenue of computer accessories in 2017? | `computers_accessories` | 400,490.61 | 400,490.61 |
+| Quantos pedidos de beleza e saúde tivemos em 2018? | How many orders of health and beauty did we have in 2018? | `health_beauty` | 5,375 | 5,375 |
+| What was the average review score for watches and gifts in 2018? | The same | `watches_gifts` | 4.03 | 4.03 |
+| What was the product revenue of furniture and decoration in 2017? | The same | `furniture_decor` | 336,272.26 | 336,272.26 |
 
 Only the category and the number were compared. The text of the answers was not judged, so this is not a score.

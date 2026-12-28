@@ -265,7 +265,7 @@ Decision 0031, before it reaches `prod`: the group `data_admin` owns the views o
 - Date: December 2026
 - Commit: `6764b2e`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
-- Result: 92 of 92 checks match. The filter by state still follows the person who asks, with a group as the owner of the views. The first run had 93: the check of the permissions moved to [permissions.py](permissions.py)
+- Result: 92 of 92 checks match. The filter by state still follows the person who asks, with a group as the owner of the views. Earlier runs had 93: the check of the permissions moved to [permissions.py](permissions.py)
 
 `permissions.py` runs with `quality_checks`. It fails for now, and it should: the old group still has its permissions in `prod`.
 
