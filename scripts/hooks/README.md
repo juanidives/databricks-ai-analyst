@@ -14,7 +14,8 @@ It blocks:
 - Databricks commands that show or create a credential, and reading the Databricks credential files;
 - recursive `grep` (it prints ignored files; agents have their own search tool);
 - reading files outside the project, or sending anything to a repository that is not one of the two project repositories;
-- changing the guard, the settings or `.git/` from the terminal, or going back to an old version of the guard;
+- changing, moving, copying over or removing the guard, the settings or `.git/` from the terminal, also with git or with the folder that holds them;
+- going back to an old version of the guard, or taking a commit that the guard cannot read;
 - fetching or opening pull requests from other people;
 - tricks that hide a command: `bash -c`, names built from variables, quotes or wildcards, git inside another program;
 - a branch with 20 commits or 48 hours without a pull request.
@@ -38,8 +39,9 @@ The guard and the permissions ask Juani before a Databricks command that deletes
 The guard alone also asks before a command that:
 
 - runs a job or a pipeline in `prod`, or runs one without the bundle, where the command does not show if it is in `prod`;
+- creates or changes something in a catalog of `prod`, or in a schema with the access rules, such as a view, a function or a row;
 - gives or changes access: a permission, an owner, a user, a group, a share, a row filter or a mask;
-- names the access list or the mask key, also only to read them: one has e-mails, and the other undoes the masks.
+- names the access list or the mask key, also only to read them: one has e-mails, and the other undoes the masks. The same for the functions of the row filter and of the mask.
 
 Reading any other permission does not ask.
 
