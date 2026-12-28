@@ -70,17 +70,17 @@ This is the score in Chat mode. Genie also has an Agent mode, which writes longe
 | The question | What the agent answered | What is true |
 | --- | --- | --- |
 | Which three categories had the longest delivery time in 2017, among the ones with 100 orders or more? (2 errors, one in each language) | The right three, in the right order, without every column that a ranking has to show | In Portuguese it left out the revenue and its share of the total. In English, how many categories tie |
-| Which three categories sold the most units from April to June 2018? | The right three, with health and beauty at 43.75% of the revenue | It is 10.37%: the agent divided by the revenue of the three, and not of every category |
+| Which three categories sold the most units from April to June 2018? | The right three, with health and beauty at 43.75% of the revenue | It is 10.37%: the agent divided by the revenue of the three, and not of every category. It also counted 72 categories, and there are 71 |
 | How many units per order are sold in furniture and decor? | Five furniture categories, four of them as if they were parts of it | Furniture and decor is one category, with 1.29 |
 | Of the purchases from January to March 2018, what percentage arrived on time? | The right rate, for purchases "delivered on time between January and March" | Those are the months of the purchase, not of the delivery |
 
-**The decision:** I put this version in `prod` with two of the four targets not met and these limits written down ([0030](docs/decisions/0030-states-version-in-prod.md)). It says which customer states each number covers, and the version before did not. The rounds of adjustments before the first final test did not remove all the errors in the text. A company does not control how each person uses an answer, so the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
+**The decision:** I put this version in `prod` with two of the four targets not met and these limits written down ([0030](docs/decisions/0030-states-version-in-prod.md)). It says which customer states each number covers, and the version before did not. Rounds of adjustments do not remove every error, and a company does not control how each person uses an answer, so the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
 
-- **Recommends** the table when the text and the table disagree, and a check with the data team before a comparison supports a decision.
+- **Recommends** the table when the text and the table disagree, although a table can be wrong too, and a check with the data team before a comparison supports a decision.
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
-**What changed for a manager of one state:** the version before could say that every order of another state had been canceled, which was false ([test conversations](evaluation/results/2026-12-27-r06.md)). Now a question about a state outside the reader's access gets one fixed sentence with the possible reasons, and no number ([0029](docs/decisions/0029-states-in-the-answers.md)). In Chat mode, no answer of the test was wrong about the states. In Agent mode three of the 20 were. The worst one told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83.
+**What changed for a manager of one state:** the version before could say that every order of another state had been canceled, which was false ([test conversations](evaluation/results/2026-12-27-r06.md)). Now, in Chat mode, a question about a state outside the reader's access gets one fixed sentence with the possible reasons, and no number ([0029](docs/decisions/0029-states-in-the-answers.md)), and no answer of the test was wrong about the states. In Agent mode three of the 20 were, and a fourth gave those reasons and then the number of the reader's own state. The worst one told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83.
 
 **Other limits,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before: it can miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
 
@@ -170,7 +170,7 @@ Figures from the decision records and the [data profile](src/olist_etl/explorati
 | --- | --- | --- |
 | People ask in Genie, not in an app of ours ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | Genie already has conversation, charts and history | Nothing extra to build or maintain. The effort goes to the KPIs and their quality |
 | One agent, without an orchestrator ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | There is one source, and no action to take | It comes in with a second source, such as supplier contracts |
-| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md), [0030](docs/decisions/0030-states-version-in-prod.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
+| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md), [0030](docs/decisions/0030-states-version-in-prod.md)) | A reader who knows the limits can use it with care | Readers see which kinds of table and sentence can be wrong |
 
 ### 🏢 What would change in a large company
 

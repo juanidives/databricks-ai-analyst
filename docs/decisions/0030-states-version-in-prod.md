@@ -39,7 +39,7 @@ The second final test measured the version that says which customer states each 
 
 ## Consequences
 
-- The advice "if the text and the table disagree, trust the table" protects less than before, because a table can also be wrong. The other advice covers it: ask the data team to check a comparison before it supports a decision.
+- The advice "if the text and the table disagree, trust the table" protects less than before, because a table can also be wrong. The other advice, to ask the data team to check a comparison before it supports a decision, covers only part of it: two of the four wrong tables were not comparisons.
 - In Agent mode a manager can still read a number of their state as the one of the company. In the test, 698 orders a month in RJ were called the average "across all 27 states", and with every state it is 5,005.83.
 - The two questions in Spanish were wrong in Chat mode, one in the table and one in the text. In Portuguese the same two were right. It is a small sample, and Spanish has the smaller check (decision 0019).
 - A new change in the instructions, the SQL examples or the metric views needs a third final test, with 20 new questions (decision 0009).
