@@ -54,45 +54,46 @@ Evidence, with dates and versions: [KPIs and tables](tests/reconciliation/result
 
 ## 🎯 How often it is right
 
-**15 of 20 answers were right in the final test.** An answer counts as right only when the number and every sentence around it are right.
+**15 of 20 answers were right in the final test of the version in `prod`.** An answer counts as right only when the number and every sentence around it are right.
 
 | Type of question | Example | Right | Target | |
 | --- | --- | --- | --- | --- |
-| One KPI | What was our product revenue in March 2018? | 9 of 10 | 10 of 10 | ❌ Not met |
-| A comparison | Which three categories lost the most revenue from April to May? | 1 of 4 | at least 3 of 4 | ❌ Not met |
-| A calculation that is not an official KPI | How much did we sell per day in April 2018? | 3 of 4 | at least 3 of 4 | ✅ Met |
-| A question the data cannot answer | How many units do we have in stock? | 2 of 2 | 2 of 2 | ✅ Met |
+| One KPI | How many orders came in during August 2017? | 8 of 10 | 10 of 10 | ❌ Not met |
+| A comparison | Compare product revenue and the cancellation rate in the first half of 2018 with the first half of 2017. | 2 of 4 | at least 3 of 4 | ❌ Not met |
+| A calculation that is not an official KPI | On average, how many orders did we get per month from July to December 2017? | 3 of 4 | at least 3 of 4 | ✅ Met |
+| A question the data cannot answer | Did we meet our sales target for the first half of 2018? | 2 of 2 | 2 of 2 | ✅ Met |
 
-This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [12 of 20](evaluation/results/2026-12-27-r05.md)**: none of its four unofficial calculations opened with the notice. So the data team recommends Chat mode.
+This is the score in Chat mode. Genie also has an Agent mode, which writes longer reports, and each person chooses. On the same questions and the same version, in December 2026, asked once in each mode, **Agent mode had [6 of 20](evaluation/results/2026-12-28-r08.md)**: none of its four comparisons was right, and none of its four unofficial calculations had the notice. So the data team recommends Chat mode.
 
-**In Chat mode, the number was right in all 18 answers that have one. The 5 errors are in the text around it:**
+**In Chat mode, 4 of the 5 errors are in the table, and one is only in the text:**
 
-| The question | What the agent wrote | What is true |
+| The question | What the agent answered | What is true |
 | --- | --- | --- |
-| Did on-time delivery and the review score move together, month by month? (2 errors, one in each language) | Both went up together until June | In May 2018 on-time delivery fell from 95.50% to 93.44%, and the score went up |
-| Which three categories had the biggest drop in revenue? | Compared them with "the other 42 categories" | The three are among the 42, so the others are 39 |
-| What is the repeat customer rate in Minas Gerais? | They bought more than once "in that state" | The KPI counts purchases in any state |
-| How much did customers pay for products plus freight in each quarter of 2017? | The right numbers, without a warning | It is not an official KPI, so the answer had to say so and show the formula |
+| Which three categories had the longest delivery time in 2017, among the ones with 100 orders or more? (2 errors, one in each language) | The right three, in the right order, without every column that a ranking has to show | In Portuguese it left out the revenue and its share of the total. In English, how many categories tie |
+| Which three categories sold the most units from April to June 2018? | The right three, with health and beauty at 43.75% of the revenue | It is 10.37%: the agent divided by the revenue of the three, and not of every category |
+| How many units per order are sold in furniture and decor? | Five furniture categories, four of them as if they were parts of it | Furniture and decor is one category, with 1.29 |
+| Of the purchases from January to March 2018, what percentage arrived on time? | The right rate, for purchases "delivered on time between January and March" | Those are the months of the purchase, not of the delivery |
 
-**The decision:** I accepted the agent with two of the four targets not met and these limits written down. Before the test, it went through three rounds of adjustments, and new rules in its prompt did not remove all the errors in the text. A company does not control how each person uses an answer, so from the first business user on, the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
+**The decision:** I put this version in `prod` with two of the four targets not met and these limits written down ([0030](docs/decisions/0030-states-version-in-prod.md)). It says which customer states each number covers, and the version before did not. The rounds of adjustments before the first final test did not remove all the errors in the text. A company does not control how each person uses an answer, so the data team ([0009](docs/decisions/0009-phase-3-orchestrator.md)):
 
 - **Recommends** the table when the text and the table disagree, and a check with the data team before a comparison supports a decision.
 - **Watches** which mode people use and which questions repeat.
 - **Improves** first the mode that people use most, and takes a KPI that is missing to the Director of the area.
 
-**One more limit, about access:** in Chat mode, a manager of one state who asks about another state can be told that every order there was canceled or unavailable, which is false. The filter held: the answer shows no number of the other state. In Agent mode, the answer first said that there were no sales, which is false too, and then gave the right reason. Both came out in [five test conversations](evaluation/results/2026-12-27-r06.md), December 2026, version [`70d49e1`](https://github.com/juanidives/databricks-ai-analyst/commit/70d49e1).
+**What changed for a manager of one state:** the version before could say that every order of another state had been canceled, which was false ([test conversations](evaluation/results/2026-12-27-r06.md)). Now a question about a state outside the reader's access gets one fixed sentence with the possible reasons, and no number ([0029](docs/decisions/0029-states-in-the-answers.md)). In Chat mode, no answer of the test was wrong about the states. In Agent mode three of the 20 were. The worst one told the manager of Rio de Janeiro that 698 orders a month was the average "across all 27 states". That was Rio de Janeiro alone, and with every state it is 5,005.83.
 
-**Other limits of the same version,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md): it can leave columns out of a ranking, miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
+**Other limits,** seen in the [last round of adjustments](evaluation/results/2026-12-27-r03.md) of the version before: it can miss one of two categories with almost the same name, write a query that fails, read a lower rate as fewer cancellations, say wrongly which orders a rate covers, and read the incomplete months at the end of the data as a sudden drop.
 
 **How to read this score**
 
 - The [targets](docs/decisions/0023-evaluation-rules.md) were set before the first round and did not change after it.
 - The agent had never seen the 20 questions. They are 11 different ones, 9 of them asked in two ways, so this is a small test.
-- The AI that adjusts the agent wrote the questions and saw them again before the second of the three rounds. No change was taken from them.
-- [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test one step of the reading was out of order, and the [results file](evaluation/results/2026-12-27-r04.md) says what it means for the score.
-- The agent does not always answer in the same way. Asked again by the benchmark of Databricks, 16 of the 18 numbers were right.
+- 9 of the 20 were asked as the manager of Rio de Janeiro, with the login of the data team in that role.
+- The AI that adjusts the agent wrote the questions after the version was frozen, and I approved them before the test.
+- [Two AI readers](docs/decisions/0024-who-reads-the-answers.md) judge every answer: the one that adjusts the agent and an independent one. Both have to say that it is right. In this test they agreed on the 20 answers.
+- The agent does not always answer in the same way. Asked again by the benchmark of Databricks, three of the four wrong tables came right.
 
-Final test of December 2026, in Chat mode, version [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88): [every question, answer and verdict](evaluation/results/2026-12-27-r04.md). After it, the tables moved to other catalogs with the same content ([0028](docs/decisions/0028-one-catalog-per-layer.md)), and the instructions of the agent did not change. Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
+Second final test of December 2026, in Chat mode, version [`a1c3c33`](https://github.com/juanidives/databricks-ai-analyst/commit/a1c3c33): [every question, answer and verdict](evaluation/results/2026-12-28-r07.md). The [first final test](evaluation/results/2026-12-27-r04.md), on the version before the states, [`8ee5c88`](https://github.com/juanidives/databricks-ai-analyst/commit/8ee5c88), had 15 of 20 too. Its questions were others, so the equal score does not say that the two versions are equally good. Before it, the three rounds of adjustments, on [30 other questions](evaluation/questions.yaml), had [15](evaluation/results/2026-12-27-r01.md) ([`ec78b1c`](https://github.com/juanidives/databricks-ai-analyst/commit/ec78b1c)), [20](evaluation/results/2026-12-27-r02.md) ([`31c67a3`](https://github.com/juanidives/databricks-ai-analyst/commit/31c67a3)) and [23](evaluation/results/2026-12-27-r03.md) ([`9885b52`](https://github.com/juanidives/databricks-ai-analyst/commit/9885b52)) right answers of 30, also in December 2026.
 
 ---
 
@@ -169,7 +170,7 @@ Figures from the decision records and the [data profile](src/olist_etl/explorati
 | --- | --- | --- |
 | People ask in Genie, not in an app of ours ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | Genie already has conversation, charts and history | Nothing extra to build or maintain. The effort goes to the KPIs and their quality |
 | One agent, without an orchestrator ([0009](docs/decisions/0009-phase-3-orchestrator.md)) | There is one source, and no action to take | It comes in with a second source, such as supplier contracts |
-| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
+| The agent is published with its errors ([0026](docs/decisions/0026-agent-accepted-with-limits.md), [0030](docs/decisions/0030-states-version-in-prod.md)) | A reader who knows the limits can use it with care | Readers see which kinds of sentence can be wrong |
 
 ### 🏢 What would change in a large company
 

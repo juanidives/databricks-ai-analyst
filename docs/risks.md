@@ -6,7 +6,7 @@ Ordered from most to least severe. The biggest risk is scope creep that keeps th
 | --- | --- | --- | --- | --- |
 | R6 | Scope grows and the project never closes | High | High | Each phase can be published on its own; new ideas go to "Later" |
 | R8 | The solution becomes harder to explain than the problem it solves | Medium | High | Nothing goes in without a reason the owner can explain to the business |
-| R5 | The agent is tuned to its own test questions and the score inflates | Medium | High | 20 of the 50 questions held back for the final test, with the two phrasings of a question always in the same set (decision 0023). They have been seen, so a new final test needs 20 new ones (decision 0023) |
+| R5 | The agent is tuned to its own test questions and the score inflates | Medium | High | 20 of the 50 questions held back for the final test, with the two phrasings of a question always in the same set (decision 0023). They have been seen, and so have the 20 of the second final test (decision 0030), so another one needs 20 new questions (decision 0023) |
 | R2 | The Free Edition account is deleted for inactivity | Low | High | Everything can be rebuilt from GitHub through the bundle; use the account every week |
 | R10 | A reader takes a wrong sentence to a decision | High | Medium | The score and the errors are published. The data team recommends the table over the text and a check before a comparison supports a decision, and reviews the questions people ask (decision 0009) |
 | R4 | Ambiguous questions pull accuracy down | High | Medium | Instructions, SQL examples and synonyms in the metric views |
