@@ -2,7 +2,7 @@
 
 Where the project stands. The project manager keeps this file current.
 
-- Current stage: 3, Agent release. Open since December 2026, with Juani's go. People ask in Genie, without an app of our own (decision 0009). The five conversations are done, and `dev` and `prod` run with one catalog per environment and layer (decision 0028), with `prod` tested again with a second login. The old schemas are deleted. Each answer now says which customer states it covers (decision 0029). The second final test measured that version: 15 of 20 in Chat mode, with two of the four targets not met. It is in `prod` with its limits (decision 0030). Business users enter `prod_semantic` only, with one group per project and the same rule for all of them (decision 0031), tested in `prod` with the second login. Two checks run in GitHub on each pull request, and `main` requires both. The README describes the version in `prod`, with a page about the [structure in Databricks](databricks-structure.md). Next step: the demo video.
+- Current stage: 3, Agent release. Open since December 2026, with Juani's go. People ask in Genie, without an app of our own (decision 0009). The five conversations are done, and `dev` and `prod` run with one catalog per environment and layer (decision 0028), with `prod` tested again with a second login. The old schemas are deleted. Each answer now says which customer states it covers (decision 0029). The second final test measured that version: 15 of 20 in Chat mode, with two of the four targets not met. It is in `prod` with its limits (decision 0030). Business users enter `prod_semantic` only, with one group per project and the same rule for all of them (decision 0031), tested in `prod` with the second login. Two checks run in GitHub on each pull request, and `main` requires both. The README describes the version in `prod`, with a page about the [structure in Databricks](databricks-structure.md). Next step: a short screen recording of Genie, in the README.
 - Gates: G1 and G2 closed in December 2026. G2 closed with two of the four targets not met (decision 0026).
 - Git guards: Installed (December 2026). Agents work on branches; Juani merges.
 
@@ -12,7 +12,7 @@ Where the project stands. The project manager keeps this file current.
 | --- | --- | --- | --- | --- |
 | 1. Data and KPIs | 1 and 2 | Repository and bundle; bronze to gold pipeline; KPI metric views; Genie Agent configured | G1: KPIs approved | Every KPI matches a manual SQL query |
 | 2. Evaluation | 3 and 4 | 50 questions with answer key; benchmark rounds; score and error log | G2: agent accepted | Accuracy targets met on the final test, or the limits accepted by Juani (decision 0023) |
-| 3. Agent release | 5 and 6 | Five conversations with the agent; `prod` with a second login; checks of each pull request in GitHub; README and demo video | G3: release | Access proven with a second login, or no business user has permission; README and demo ready; security audit with no critical finding |
+| 3. Agent release | 5 and 6 | Five conversations with the agent; `prod` with a second login; checks of each pull request in GitHub; README with a short demo | G3: release | Access proven with a second login, or no business user has permission; README and demo ready; security audit with no critical finding |
 
 The estimate assumes 8 to 10 hours per week. Stage 3 keeps its two weeks: the orchestrator, the app and the automated deployment left the plan, and `prod` with a second login came in (decisions 0009 and 0017).
 

@@ -1,6 +1,6 @@
 ---
 name: stage-agent
-description: Runs stage 3 (Agent release) of the Databricks AI Analyst project, from the five conversations with the agent to the version in prod that business users can ask in Genie, published with its README and demo. Use for any work on the conversations, the prod target, the permissions of the business users, the second login, the GitHub checks, the README or the demo video before gate G3.
+description: Runs stage 3 (Agent release) of the Databricks AI Analyst project, from the five conversations with the agent to the version in prod that business users can ask in Genie, published with its README and demo. Use for any work on the conversations, the prod target, the permissions of the business users, the second login, the GitHub checks, the README or the demo before gate G3.
 ---
 
 # Stage 3: Agent release
@@ -16,7 +16,7 @@ Writes only in `.github/workflows/`, `README.md`, `docs/images/`, `evaluation/`,
 - Load `databricks-core` and the skill of each step (table below). They hold the technical know-how; this file holds the order and the rules.
 - Use the CLI profile Juani chose, always with `--profile`. If he has not chosen one in this session, ask.
 - Read decisions 0009, 0010, 0017 to 0024 and 0026 to 0031, risks R2, R9 and R10, and the open questions of G3 in `docs/gates.md`.
-- The free use of Genie ends at the end of January 2027 (risk R9). Steps 1 to 3 and the video finish before that date. If they cannot, tell Juani as soon as you know, with the cost.
+- The free use of Genie ends at the end of January 2027 (risk R9). Steps 1 to 3 and the demo finish before that date. If they cannot, tell Juani as soon as you know, with the cost.
 
 ## Steps
 
@@ -28,7 +28,7 @@ A step waits for the merge of the one before, except step 4, which waits for non
 | 2 | `prod` and the second login | `g3/prod`, then `g3/prod-results` | `[read]` | Go for the deploy and for each permission | `databricks-dabs`, `databricks-unity-catalog` |
 | 3 | The states in the answers and the second final test | `g3/states-covered`, `g3/new-questions`, `g3/second-final`, then `g3/prod-states` | `[read]` | Approves the new questions by merging, before the test. Go for the change of role and for the deploy to `prod` | `databricks-genie-agents`, `databricks-metric-views` |
 | 4 | Checks in GitHub | `g3/workflows` | `[read]` | Reads the workflow | `databricks-dabs` |
-| 5 | README, images and demo | `g3/readme` | `[read]` | Records the video, and merges | none |
+| 5 | README, images and demo | `g3/readme` | `[read]` | Records the demo, and merges | none |
 | 6 | Security audit and gate record | `g3/gate` | `[quick]` | Decides G3 | none |
 
 Run the `security-auditor` after the merge of steps 2 and 4, before the next step starts.
@@ -85,15 +85,15 @@ The final test asked single questions, and people have conversations. This step 
 - It is a business case for people who hire or lead data teams. It shows how Juani leads: the decisions, the governance of the KPIs, the measured quality, the cost and the risks.
 - Show the score in both modes, each with its count, month, version and link, the errors next to it, and what the five conversations showed.
 - Update the status of the stages, the list of skills, the structure and the steps to reproduce.
-- Write the script of the video for Juani: a real conversation in Genie, in `prod`, with a follow-up question, an unofficial calculation with its notice, a question that the data cannot answer, and one known limit with what the data team does about it. The script also says what can never be on the screen: the address bar, an e-mail, the workspace name, the code of an order or a customer.
-- Juani records it, watches it in full and chooses where to publish it. Take still images from it with `ffmpeg` for the `verifier`, and keep them out of the repository.
+- The demo is a GIF of about 30 seconds in the README, without voice (decision 0010): one real conversation in Genie, in `prod` and in Chat mode, with a question about a KPI and a follow-up that is not an official KPI. Ask both questions once before Juani records. Never on the screen: the address bar, an e-mail, the workspace name, the code of an order or a customer.
+- Juani records the screen. Cut the waiting time, convert it with `ffmpeg` into `docs/images/`, and look at the frames before it goes in the repository. Give the `verifier` still images of it, kept out of the repository. The text next to it says what was cut, that the answers can change, and links the score. Juani watches the final GIF before the merge.
 
 ### 6. Close the stage
 
 - Check that each question of G3 has its answer in `docs/gates.md`.
 - Run the `security-auditor` on both repositories, and give it the list of apps in Databricks. Its report stays in `private/`. A critical finding stops the gate.
-- Write the draft of the gate record before the review: the known limits, what is not proven, who reviews the questions of the readers, where and from when (decision 0022), and what Juani confirmed, such as that he watched the video, accepted a finding, or that only the second login is in the group.
-- Give the `verifier` that draft and what it cannot see: the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, the still images of the video, and the date and the verdict of the audit.
+- Write the draft of the gate record before the review: the known limits, what is not proven, who reviews the questions of the readers, where and from when (decision 0022), and what Juani confirmed, such as having watched the demo, accepted a finding, or that only the second login is in the group.
+- Give the `verifier` that draft and what it cannot see: the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, the still images of the demo, and the date and the verdict of the audit.
 - Follow "Stages" in `CLAUDE.md`: verifier with `check-release`, fixes, gate record, then Juani's decision.
 
 ## Rules

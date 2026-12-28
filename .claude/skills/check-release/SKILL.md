@@ -7,7 +7,7 @@ description: Checklist for gate G3 (Agent release) of the Databricks AI Analyst 
 
 Answer each item with the file that proves it. An item without proof is not passed. Items marked **B** are blockers.
 
-You cannot run SQL or Git, open Genie or watch a video. The project manager gives you, with the task: the draft of the gate record, the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, still images of the video, and the date and the verdict of the security audit. Without them, the items that need them are not passed.
+You cannot run SQL or Git, open Genie or watch a recording. The project manager gives you, with the task: the draft of the gate record, the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, still images of the demo, and the date and the verdict of the security audit. Without them, the items that need them are not passed.
 
 ## The agent and the conversations
 
@@ -40,8 +40,8 @@ You cannot run SQL or Git, open Genie or watch a video. The project manager give
 18. **B** The README and the decision records agree. The README tells the final design and never says that something was decided earlier than its record shows.
 19. **B** The README says that AI agents did the work. No sentence or table presents it as the work of a human team.
 20. The README names the known limits, and what the data team recommends and watches (decision 0009).
-21. **B** No file, pull request, image or still of the video shows an e-mail, a workspace name or address, an account ID, the ID of a conversation, or the code of an order or a customer. No file or pull request holds a question or an answer of a reader (decision 0022). No image shows the address bar.
-22. The video shows real answers of the published version, in a conversation. The draft of the gate record says that Juani watched it in full.
+21. **B** No file, pull request, image or still of the demo shows an e-mail, a workspace name or address, an account ID, the ID of a conversation, or the code of an order or a customer. No file or pull request holds a question or an answer of a reader (decision 0022). No image shows the address bar.
+22. The demo in the README shows real answers of the published version, in a conversation (decision 0010). The text next to it says what was cut and that the answers can change. The draft of the gate record says that Juani watched it in full.
 23. Every number and claim, also inside an image, has its evidence in a file.
 24. The stages, the list of skills, the structure, the diagram and the steps to reproduce are the ones of the final version.
 
