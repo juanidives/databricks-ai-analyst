@@ -62,8 +62,8 @@ GH_ALLOWED = {"pr", "issue", "repo", "api", "auth", "search", "status", "browse"
 START_OK = {"main", "origin/main", "HEAD"}
 READ_ONLY = {
     "ls", "cat", "head", "tail", "wc", "grep", "egrep", "fgrep", "which", "where", "where.exe", "type", "echo", "file",
-    "stat", "diff", "cmp", "sha256sum", "md5sum", "pwd", "cd", "test", "[", "[[", "true", "false", "basename", "dirname",
-    "get-content", "gc", "get-childitem", "gci", "dir", "select-string", "sls", "test-path", "get-item", "findstr",
+    "stat", "diff", "cmp", "cut", "tr", "sha256sum", "md5sum", "pwd", "cd", "test", "[", "[[", "true", "false",
+    "basename", "dirname", "get-content", "gc", "get-childitem", "gci", "dir", "select-string", "sls", "test-path", "get-item", "findstr",
     "write-output", "write-host", "get-command", "measure-object", "select-object",
 }
 WRAPPER = re.compile(
@@ -91,6 +91,10 @@ DBX_START = r"(\bdeploy\b|(?<![\w-])run(?![\w-]))"
 DBX_PROD = re.compile(rf"(\bprod|-tprod)\b.*{DBX_START}|{DBX_START}.*(\bprod|-tprod)\b", re.I | re.S)
 DBX_RUN = re.compile(r"\b(run-now|repair-run|start-update)\b|\bjobs\s(.*\s)?submit\b|\bruns/(submit|repair)\b"
                      r"|\bpost\b.*\bpipelines/[^/\s]+/updates\b", re.I | re.S)
+# The ID in these commands does not say if the resource is in prod.
+DBX_BY_ID = re.compile(r"(?<!\S)(genie|jobs|pipelines|warehouses)(\s+-[\w-]+([=\s]\s*[^\s-]\S*)?)*\s+(update|reset|edit)(?![a-z_])"
+                       r"|\bapi\s.*\b(put|patch)\b.*/(genie|data-rooms|jobs|pipelines|warehouses)\b"
+                       r"|\bapi\s.*\bpost\b.*/(jobs|pipelines|warehouses)/(\S*/)?(update|reset|edit)(?![\w.])", re.I | re.S)
 DBX_ACCESS = re.compile(r"(?<!\S)(grants|permissions|(groups|users|service-principals)(-v2)?|access-control"
                         r"|workspace-(assignment|bindings)|shares|recipients)\s(.*\s)?(set|create|patch|update)(?![a-z_])"
                         r"|\b(set|update)-permissions\b|\bput-acl\b|--owner\b|--isolation-mode\b"
@@ -109,7 +113,8 @@ ASK = ""
 EXPANSION = re.compile(r"\$[A-Za-z_{(]")
 MAIN_REF = re.compile(r"^(\+?)(\S*:)?(refs/)?(heads/)?main$")
 SAFE_REDIRECT = re.compile(r"\d?>&\d|&>\s*/dev/null|\d?>>?\s*(/dev/null|\$null|nul)\b", re.I)
-PROTECTED = re.compile(r"(?<![\w-])\.git(?![\w-])|scripts/hooks|\.claude/settings|\.gitconfig|git/config\b|\.guards\b", re.I)
+PROTECTED = re.compile(r"(?<![\w-])\.git(?![\w-])|scripts/hooks|\.claude(/settings|/?(?![\w./-]))|\.gitconfig|git/config\b|\.guards\b",
+                       re.I)
 PROTECTED_DIRS = ("scripts/hooks", ".claude", ".git")
 CHERRY_PICK_OK = re.compile(r"-[xnse]+|-m\d*|--mainline(=\d+)?|--(no-commit|signoff|continue|abort|skip|quit|allow-empty|ff)")
 GUARDED = ("scripts/hooks", ".claude/settings.json", ".claude/settings.local.json", ".git")
@@ -118,6 +123,15 @@ MOVERS = {
     **dict.fromkeys(("mv", "move", "move-item", "mi", "ren", "rename-item", "rni"), "move"),
     **dict.fromkeys(("cp", "copy", "copy-item", "cpi"), "copy"),
 }
+LISTERS = {"ls", "dir", "gci", "get-childitem", "gi", "get-item"}
+# A single quote alone, as in a comment, does not reach the next line.
+QUOTED = re.compile(r"'[^'\n]*'|\"(?:\\.|[^\"\\])*\"")
+# rm $(find x) and Remove-Item (Get-ChildItem x): the command inside gives the names to the one outside.
+INNER = re.compile(r"(?<![^;&|\n(){}])([^;&|\n(){}]*?)\$?\(([^()]*)\)")
+FIND = re.compile(r"(?<![^\s;&|(){}])(?:\S*/)?find(?:\.exe)?\s+(?=([^\n|]*))", re.I)
+FIND_ACTION = re.compile(r"(?<!\S)-(?:delete|fprint\w*|fls|(?:exec|ok)(?:dir)?\s+(\S+))", re.I)
+# Options of PowerShell whose value is not a folder.
+VALUE_OPTION = re.compile(r"-(fil?|filt\w*|inc?|incl\w*|exc\w*|dep\w*|att\w*|ea|erroraction)", re.I)
 WRITE_WORDS = re.compile(r">|\btee\b|Out-File|Set-Content|Add-Content|Copy-Item|Move-Item|Remove-Item|New-Item|Rename-Item",
                          re.I)
 ODD = re.compile(r"(?<![\w.\-/\\])(git|gh)(?![\w.\-/\\])", re.I)
@@ -224,7 +238,8 @@ def holds_guard(path):
 
 def replaces_guard(kind, args, bases):
     """True when a command that removes, moves or copies these names would take away or replace what holds_guard names."""
-    names = [re.sub(r"^\$[\w:]+(?=[/\\])", ".", n) for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
+    names = [re.sub(r"^\$(pwd$|[\w:]+(?=[/\\]))", ".", n, flags=re.I)
+             for a in args for n in re.sub(r"^-\w+[:=]", "", a).split(",")]
     names = [n for n in names if n and not n.startswith("-")]
     # With one of these options, the place where they go is not the last name.
     placed = any(re.match(r"-t|--target|-des|-new", a, re.I) for a in args)
@@ -241,6 +256,87 @@ def replaces_guard(kind, args, bases):
                 (holds_guard(paths[-1]) and holds_guard(os.path.join(paths[-1], "x")))
                 or any(holds_guard(os.path.join(a, os.path.basename(b))) for a in paths for b in paths if a != b)):
             return True
+    return False
+
+
+def program(token):
+    return re.sub(r"^.*/|\.exe$", "", token.lower())
+
+
+def only_reads(tokens):
+    """True for a command that only reads, and for git and gh, which have their own checks."""
+    return tokens[0].lower() in READ_ONLY or is_git(tokens[0]) or is_gh(tokens[0])
+
+
+def folders(args):
+    """The names in these arguments, without the options and the values that are not a folder."""
+    return [a for k, a in enumerate(args)
+            if not a.startswith("-") and not (k and VALUE_OPTION.fullmatch(args[k - 1]))]
+
+
+def find_changes(text):
+    """True when a find deletes, writes a file or runs a program that does more than read."""
+    return any((a.group(1) or "").lower() not in READ_ONLY for a in FIND_ACTION.finditer(text))
+
+
+def find_folders(args):
+    """Where a find starts: the names before its first option, or the current folder."""
+    names = []
+    for a in args:
+        if a in ("-H", "-L", "-P"):
+            continue
+        if a.startswith(("-", "!")):
+            break
+        names.append(a)
+    return names or ["."]
+
+
+def listed(tokens):
+    """The names that a command sends to the next one in a pipe. Without a name, a list is the one of the current folder."""
+    word, args = program(tokens[0]), tokens[1:]
+    if word in ("cd", "pushd", "set-location", "push-location", "sl", "chdir"):
+        return []
+    if word == "find":
+        return find_folders(args)
+    if is_git(word) and "ls-files" in args:
+        return folders([a for a in args if a != "ls-files"]) or ["."]
+    names = [a for a in args if not a.startswith("-")]
+    return names + ["."] if word in LISTERS and not folders(args) else names
+
+
+def removes_from_list(raw, slash, bases):
+    """True when a find with an action, or a remover that takes its names from a pipe or from a command in parentheses,
+    reaches what holds_guard names. The parentheses can also be part of a find, so both forms are checked."""
+    text = QUOTED.sub(lambda m: re.sub(r"[|;&\n]", " ", m.group()), re.sub(r"\\\r?\n", " ", raw))
+    text = re.sub(r"(?<=\s)/(?=[();!])", " ", SAFE_REDIRECT.sub(" ", normalize(text, slash)))
+    return any(pipe_removes(form, bases) for form in (text, INNER.sub(r"\2 | xargs \1 ", text)))
+
+
+def pipe_removes(text, bases):
+    """True when one form of the command reaches what holds_guard names through a find or a pipe."""
+    names = []
+    for part in re.split(r"(?<!\|)\|(?!\|)", text):
+        for m in FIND.finditer(part) if find_changes(part) else ():
+            if time.time() - STARTED > MAX_SECONDS:
+                deny("the check took too long; split the command")
+            before = re.split(r"[;&|\n(){}]", part[:m.start()])[-1].split()
+            rest = re.split(r"&&|;\s*find\s", m.group(1))[0]
+            if find_changes(rest) and not (before and only_reads(before)) \
+                    and replaces_guard("remove", find_folders(rest.split()), bases):
+                return True
+        parts = list(segments(part))
+        for tokens in parts:
+            if not names or only_reads(tokens):
+                continue
+            for k, token in enumerate(tokens):
+                kind = MOVERS.get(program(token))
+                if kind not in ("remove", "move"):
+                    continue
+                own = [a for a in folders(tokens[k + 1:]) if "$" not in a]
+                piped = len(own) <= (kind == "move") or any(program(t) == "xargs" for t in tokens[:k])
+                if piped and replaces_guard("remove", names, bases):
+                    return True
+        names += [n for tokens in parts for n in listed(tokens)]
     return False
 
 
@@ -582,13 +678,16 @@ def is_test_script(tokens):
     return len(args) == 1 and re.fullmatch(r"(\./)?scripts/hooks/test_\w+\.py", args[0]) is not None
 
 
-def protected_ok(command):
-    """Commands that touch the guard, the settings or .git/ may only read them, or run the guard tests."""
+def protected_ok(command, plain):
+    """Commands that touch the guard, the settings or .git/ may only read them, or run the guard tests.
+    The plain form has no quotes, so it shows every option of a find."""
     if WRITE_WORDS.search(command):
         return False
     for tokens in segments(command):
         word = tokens[0].lower()
         if word in READ_ONLY or is_git(word) or is_test_script(tokens):
+            continue
+        if word == "find" and "$" not in plain and not find_changes(plain):
             continue
         return False
     return True
@@ -614,7 +713,7 @@ def check_databricks(variants, raw):
         if re.search(r"\bDATABRICKS_BUNDLE_(ENV|TARGET)\b", text, re.I):
             ASK = "the bundle target is set by a variable"
         for m in re.finditer(r"\bdatabricks(\.exe)?\s([^;&|]*)", text, re.I):
-            call = m.group(2)
+            call = re.sub(r"\\\r?\n", " ", m.group(2))
             words = call.lower().split()
             if "auth" in words and (not {"profiles", "describe"} & set(words) or {"token", "env"} & set(words)
                                     or any(w.startswith("--sensitive") for w in words)):
@@ -627,6 +726,8 @@ def check_databricks(variants, raw):
                 ASK = "a Databricks command that deploys or runs something in prod"
             if DBX_RUN.search(call):
                 ASK = "a Databricks command that runs a job or a pipeline without showing if it is in prod"
+            if DBX_BY_ID.search(call):
+                ASK = "a Databricks command that changes an agent, a job, a pipeline or a warehouse without showing if it is in prod"
             # With a variable, the name can be built from the word alone: ${t}_semantic.
             built = "$" in raw and re.search(r"\bprod\b", raw, re.I)
             if any(DBX_CHANGE.search(t) and (built or DBX_PROD_NAME.search(t)) for t in texts):
@@ -698,17 +799,19 @@ def check(payload):
         here = to_path(os.path.expanduser("~") if target in ("~", "-") else target, here)
         dirs.append(here)
     touches = any(PROTECTED.search(v) for v in clean) or any(in_protected_dir(d) for d in dirs)
-    if touches and not protected_ok(shaped):
+    if touches and not protected_ok(shaped, clean[0]):
         deny("the command touches the guard, the settings or .git/ and is not a plain read "
              "(use the Edit tool; guard changes need Juani's OK)")
     for tokens in [t for v in clean for t in segments(v)]:
-        if tokens[0].lower() in READ_ONLY or is_git(tokens[0]) or is_gh(tokens[0]):
+        if only_reads(tokens):
             continue
         for k, token in enumerate(tokens):
-            kind = MOVERS.get(re.sub(r"^.*/|\.exe$", "", token.lower()))
+            kind = MOVERS.get(program(token))
             if kind and replaces_guard(kind, tokens[k + 1:], [start, *dirs]):
                 deny("moving, copying or removing the guard, the settings or .git/, or a folder that holds them "
                      "(for a folder outside the project, write its full path)")
+    if any(removes_from_list(raw, slash, [start, *dirs]) for slash in (False, True)):
+        deny("a find or a pipe that can change or remove the guard, the settings or .git/; name the folder to clean")
     mentions = any(re.search(r"(\b|[/\\])(git|gh)(\.exe)?\b", v, re.I) for v in variants + [raw])
     if not mentions:
         allow()
