@@ -313,6 +313,7 @@ def removes_from_list(raw, slash, bases):
 
 
 def pipe_removes(text, bases):
+    """True when one form of the command reaches what holds_guard names through a find or a pipe."""
     names = []
     for part in re.split(r"(?<!\|)\|(?!\|)", text):
         for m in FIND.finditer(part) if find_changes(part) else ():
