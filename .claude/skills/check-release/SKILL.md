@@ -20,7 +20,7 @@ You cannot run SQL or Git, open Genie or watch a video. The project manager give
 ## Access and `prod`
 
 6. **B** `tests/access/results.md` shows what a second login gets in `prod` as a manager, as the Board and outside the list: in gold, with the customer codes masked, in the metric views and through the agent. If the test was not possible, the draft of the gate record says so, and that Juani confirmed that no business user has permission.
-7. **B** The permissions in `resources/` are the ones of the table in decision 0017, plus the entry to the catalog `prod` (decision 0028), in the `prod` target only. Nothing on the access schema, landing, bronze or silver, and nothing in `dev`.
+7. **B** The permissions in `resources/` are the ones of the table in decision 0017, in the `prod` target only. The entry to the catalog `prod` is in `src/platform/catalogs.sql` (decision 0028). Nothing on the access schema, landing, bronze or silver, and nothing in `dev`. Read back from Databricks: the catalogs give nothing else, and nobody has a permission on the schema `default` of `prod`.
 8. **B** `quality_checks` passed in `prod`, and the results name the commit.
 9. **B** No KPI rule changed in this stage: `src/semantic/` is the same.
 10. The version in `prod` is a commit of `main`. The pull request lists the steps of the README, run in their order, with the result of each one. The README says what was not tested, such as an empty workspace.

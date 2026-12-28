@@ -152,12 +152,18 @@ By default, Databricks lets every user of the workspace create tables, materiali
 
 ## After the move to one catalog per environment
 
-The tables moved from `workspace.dev_gold` to `dev.olist_gold`, and so did the other layers ([decision 0028](../../docs/decisions/0028-one-catalog-per-environment.md)). The access list and the mask key were copied, so every masked code stays the same.
+The tables moved from `workspace.dev_gold` to `dev.olist_gold`, and so did the other layers ([decision 0028](../../docs/decisions/0028-one-catalog-per-environment.md)). The access list and the mask key were copied, not created again.
 
 - Date: December 2026
 - Commit: `b0530c9`, deployed to `dev`
 - Command: `databricks bundle run access_checks -t dev --profile <profile>`
 - Result: 93 of 93 checks match
+
+| Compared with the old schemas, before they are deleted | Result |
+| --- | --- |
+| Masked customer codes that stay the same, worked out with the key of each schema | 99,441 of 99,441 |
+| People in the access list with another role or state | 0 |
+| Permissions on the new catalogs `dev`, `landing` and `sandbox`, and on their schemas `default` | none, for anyone but the owner |
 
 The check on permissions is stricter than before: it also covers the catalog `landing`, and it no longer accepts that every user can enter the catalog of `dev`.
 

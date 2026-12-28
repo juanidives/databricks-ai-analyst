@@ -179,8 +179,8 @@ The access model would stay the same with many countries: permissions go to a gr
 | --- | --- | --- |
 | Users and groups | They come from the company directory, with single sign-on ([source](https://docs.databricks.com/aws/en/admin/users-groups/best-practices)) | By hand: Free Edition has [no single sign-on or directory sync](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) |
 | Deploy to production | A service account does it, not a person ([source](https://docs.databricks.com/aws/en/dev-tools/bundles/deployment-modes)) | I start each deploy on my computer |
-| Development and production | Often in separate catalogs ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | Separate schemas in one catalog |
-| Owner of the production data | A group ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | My user |
+| Development and production | Often in separate catalogs ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | `dev` has its own catalog. `prod` moves to its own next, in the same workspace |
+| Owner of the production data | A group ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/best-practices)) | A group in `dev`. My user in `prod`, until it moves |
 | Filters and masks | Central policies, when one rule covers many tables ([source](https://docs.databricks.com/aws/en/data-governance/unity-catalog/filters-and-masks/)) | Set on each table: only four gold tables hold customer data |
 
 ---
@@ -237,6 +237,7 @@ databricks-ai-analyst/
 ├── databricks.yml        bundle: variables and the dev and prod targets
 ├── resources/            one file per Databricks resource, and one for the permissions in prod
 ├── src/
+│   ├── platform/         the catalogs, their owner and who enters prod
 │   ├── olist_etl/        pipeline: bronze, silver and gold, and the data profile
 │   ├── semantic/         the ten KPIs, as metric views
 │   ├── access/           who sees which customer state
@@ -255,7 +256,7 @@ databricks-ai-analyst/
 You need a [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace, the [Databricks CLI](https://docs.databricks.com/aws/en/dev-tools/cli/) (1.10 or later) with a profile, and [uv](https://docs.astral.sh/uv/).
 
 1. Clone the repository. Every bundle command also runs [`scripts/prebuild.py`](scripts/prebuild.py) on your machine, to assemble the agent: read it first.
-2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor: the first two parts create the catalogs `dev`, `prod` and `landing`, and the last one gives the schemas to `data_admin` after the first deploy.
+2. In Databricks, create the groups `data_admin`, with yourself in it, and `business_users`, with access to SQL only. Then run parts 1 and 2 of [`src/platform/catalogs.sql`](src/platform/catalogs.sql) in the SQL editor. They create the catalogs `dev`, `prod` and `landing`, and give them to `data_admin`.
 3. Deploy the bundle and upload the Olist files, as [`data/README.md`](data/README.md) explains. Expect an error at the end of the first deploy, and go on: Databricks cannot create the agent before its KPIs exist. The rest is created, and step 4 deploys again.
 4. Run the steps in this order:
 
@@ -268,11 +269,13 @@ You need a [Databricks Free Edition](https://www.databricks.com/learn/free-editi
    databricks bundle run access_checks -t dev --profile <profile>    # what each role sees
    ```
 
+   Then run part 3 of `catalogs.sql`, which gives the schemas of `dev` and the raw files to `data_admin`.
+
 5. In Databricks, open **Genie** and ask **Sales Analyst (dev)** a question. Choose Chat mode, the one that the score measures: a new conversation starts in Agent mode.
 
-6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod.olist_access.user_access`.
+6. For `prod`, take from all users the permission to create tables, materialized views and volumes in the schema `default` of the catalog `workspace`. Then deploy with `-t prod` and run step 4 with `-t prod`, without `access_checks`, which runs only in `dev`. Finish with part 4 of `catalogs.sql`, which gives the schemas of `prod` to `data_admin`. The files are the ones you already uploaded. Each reader needs to be in the group and in the access list, `prod.olist_access.user_access`.
 
-The first deploy to `prod` followed these steps in December 2026, error included, in a workspace that already had `dev` and the files. The permission on `default` was taken out after it. The same steps on an empty workspace were not tested.
+What was tested, in December 2026: `dev` runs in its own catalog, moved there from an earlier version of the project. `prod` was deployed before that change, when both shared one catalog, and moves next. The steps on an empty workspace were not tested.
 
 ---
 
