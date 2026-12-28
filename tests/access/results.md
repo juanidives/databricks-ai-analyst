@@ -279,3 +279,42 @@ Decision 0031, before it reaches `prod`: the group `data_admin` owns the views o
 The six are the ones of `business_users`: the entry to `prod_gold` and to `prod_semantic`, and `USE SCHEMA` and `SELECT` on the schema `olist` of each one.
 
 Not tested here: a second login. These checks use one login that changes role.
+
+## One door for business users, in `prod`
+
+- Date: December 2026
+- Commit: `797436f`, deployed to `prod`
+- Reader: the one of [the first test](#a-second-login-in-prod), now alone in the group `business_olist`. The group has access to SQL only, and the old group `business_users` is empty and has no permission
+- How it ran: with the login of that user, by a script outside the repository that only reads. Before each run the SQL warehouse was stopped, and the second login asked first. Juani changed the role in the access list before the second and the third run
+- Result: 100 of 100 checks match: 34 as manager of RJ, 33 as the Board and 33 outside the list. **Nothing that the reader may see was refused, with the warehouse just started**
+
+| What the second user gets | Manager of RJ | Board | Outside the list |
+| --- | --- | --- | --- |
+| KPIs equal to the ones of the technical role for the same states | 10 of 10 | 10 of 10 | no value, and zero orders |
+| States seen in sales, cancellations and customers | 1 | 27 | 0 |
+| Names of categories in the view `categories` | 74 | 74 | 74 |
+| Product revenue in the answer of the agent | 1,811,623.42 | 13,494,400.74 | no value |
+| Orders of health and beauty in 2018 in the answer of the agent | 564 | 5,375 | 0 |
+| The six gold tables | refused | refused | refused |
+| Silver, bronze, the raw files, the access list, the mask key and the mask function | refused | refused | refused |
+| A metric view, the view `categories` and a gold table of `dev` | refused | refused | refused |
+| Catalogs of the project that the person sees | `prod_semantic` | `prod_semantic` | `prod_semantic` |
+
+The agent got two questions for each role, in Chat mode and through its API: "What is our product revenue?" and "Quantos pedidos de beleza e saúde tivemos em 2018?" (How many orders of health and beauty did we have in 2018?). The check looks at the table of the answer, and not at its sentences.
+
+How to read it:
+
+- The query history shows that Databricks computed the KPIs, the states and the queries of the agent in the three runs. The count of the categories came from the cache, so a new query was asked about them: it was computed, and it matched.
+- Outside the list, the KPIs compare an empty value with an empty value. The proof is in the states, which are zero.
+- The names of the categories are not customer data, so they do not depend on the access list.
+
+`permissions.py` ran with `quality_checks` after the last change of permissions:
+
+| Check | Expected | Actual | Match |
+| --- | --- | --- | --- |
+| permissions of the data team to read prod_gold.olist | 2 | 2 | yes |
+| permissions of a business group other than to read its project in prod_semantic | 0 | 0 | yes |
+| permissions of anyone else in the catalogs of the projects | 0 | 0 | yes |
+| views of prod_semantic.olist owned by the data team | 4 | 4 | yes |
+
+Who can use the agent of `prod`, read back from Databricks: `business_olist` can run it, and its owner and the administrators can manage it. Nobody else.
