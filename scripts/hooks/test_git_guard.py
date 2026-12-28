@@ -176,7 +176,7 @@ DENY = [
     "git restore -s 3dbfcb6 scripts",
     "git restore .",
     "git revert --no-edit 4122254",
-    "git cherry-pick 6335eb3",
+    "git cherry-pick 512bf3a",
     "git branch tmp 3dbfcb6",
     # closing audit L: destructive local commands
     "git reflog expire --expire=now --all",
