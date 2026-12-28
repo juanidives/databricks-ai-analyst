@@ -23,9 +23,10 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
+          version: "0.10.12"
           enable-cache: false
       # Reads the instructions, the SQL examples and the questions, and fails when a file is broken.
-      - run: uv run --locked python scripts/prebuild.py
+      - run: uv run --locked --no-dev python scripts/prebuild.py
 
   guards:
     name: The guards of the AI agents
@@ -38,10 +39,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       # The tests expect a work branch in both repositories. The private one is an empty stand-in: nothing private is read here.
+      # The guard asks GitHub about a branch with many commits, and here it has no login. So the branch counts from this commit.
       - shell: bash
         run: |
           git switch -c ci/checks
+          git update-ref refs/remotes/origin/main HEAD
           git init -q -b ci/checks private
-          git -C private remote add origin https://github.com/juanidives/databricks-ai-analyst-private.git
       - run: python scripts/hooks/test_git_guard.py
       - run: python scripts/hooks/test_git_side_guard.py
