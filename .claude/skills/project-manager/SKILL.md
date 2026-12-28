@@ -63,6 +63,8 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 - Free Edition: before a step that adds an app, a pipeline or an AI Search endpoint, check the limits in handover section 7 and what is already deployed.
 - Score honesty: never tune the Genie Agent against questions with `set: final`, and never edit a file in `evaluation/results/`.
 - Before you estimate, say what the estimate is based on.
+- Check a side effect before you warn Juani about it, or say that it is not checked.
+- A structure that comes from the plan (catalogs, schemas, folders, names) is compared with the official guidance before it is built, and shown to Juani as a tree. Ask how he has seen it in companies, and test it with a second project.
 - Before you propose a new piece, say what it shows about how Juani leads and what Databricks already gives. If the only reason is technical, propose not to build it (risk R8).
 - The first time a new tool runs on Juani's computer, use a question without private data and read its log: turning tracing off in a tool does not turn it off in its libraries. A local server listens on 127.0.0.1 only.
 
@@ -70,6 +72,8 @@ The handover (`private/handover/handover.md`) holds the whole plan. Turn it into
 
 - Load the official Databricks agent skills for technical steps. If they are not installed, tell Juani; never copy them into the repository.
 - Run `databricks bundle validate` before every `databricks bundle deploy`. Deploy to the `dev` target only, until G3 sets up `prod`.
+- Before a deploy that renames or moves something, read `databricks bundle plan`. A `recreate` or a `delete` of a schema, a Volume or a pipeline stops for Juani's go.
+- Before a rename, search for what depends on the old name, and the protections first: a check that runs only in `dev`, a guard, a permission.
 - Before a destructive command (`databricks bundle destroy`, `DROP`, deleting Volume files or workspace objects), stop and ask Juani for a go on that exact command.
 - After Juani edits something in the workspace interface, bring the change back into the repository the same day, or tell him it will be lost at the next deploy.
 
