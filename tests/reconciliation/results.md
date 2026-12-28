@@ -320,7 +320,7 @@ The agent of `prod` was read back from Databricks again. Its instructions, its 1
 
 ## The states behind each number
 
-Evidence for [decision 0029](../../docs/decisions/0029-states-in-the-answers.md): the measure `states_covered`, and what the agent does with it. These checks ran in `dev`. The ones of `prod` are [below](#the-version-with-the-states-in-prod).
+Evidence for [decision 0029](../../docs/decisions/0029-states-in-the-answers.md): the measure `states_covered`, and what the agent does with it. These checks ran in `dev`. What was checked in `prod` is [below](#the-version-with-the-states-in-prod).
 
 - Date: December 2026
 - Commit: `53b5ebf`, deployed to `dev`
@@ -413,4 +413,4 @@ The agent of `prod` was read back from Databricks and compared with the reposito
 | Evaluation questions | None in `prod` |
 | Data sources | The same 4. **One difference:** the column `states_covered` has no settings in the three metric views of the agent |
 
-**The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It is open until the agent of `prod` is deployed again.
+**The difference.** In the repository, the settings of that column turn two options off: help with formats and matching of values. In `dev` they are in place, and in `prod` they are missing. The deploy updated the agent before the job added the column to the metric views, so Databricks probably left out a column that did not exist yet. A second deploy found nothing to change. The agent does use the column: it returned it in the three questions that the [second login](../access/results.md#the-second-login-on-the-version-with-the-states) asked. It is open: another deploy of the same definition changes nothing, so the agent of `prod` has to be updated in another way.

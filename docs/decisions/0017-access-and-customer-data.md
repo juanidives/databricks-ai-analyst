@@ -35,7 +35,7 @@ The files have no column for a name, a tax number or a street, and the dataset d
 - Every business user gets the same permission. The access list decides which states each person sees.
 - The first permission is given only after a second login proves, in `prod`, that the filter follows the reader.
 - The access list lives only in Databricks, because it holds e-mails. The widest role of a person wins, so the old rows are deleted before a new role is added.
-- Nobody gets permission on the access schema or its functions. Databricks applies the filter and the mask without it, and with it anyone who knows an original code could find that person in gold.
+- Nobody gets permission on the access schema or its functions. Databricks applies the filter and the mask without it, and with it anyone who knows an original code could find that person in gold. A test of December 2026 showed that this does not always hold: after the SQL warehouse stops, queries on gold can be refused ([results](../../tests/access/results.md#the-second-login-on-the-version-with-the-states)). What to do is question 8 of G3.
 
 ### Customer data
 
