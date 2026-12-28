@@ -68,7 +68,7 @@ The limits, on this version:
 
 - A wrong sentence next to a right table: a trend, how many groups were compared, what a KPI counts, which orders a rate covers, a lower rate read as fewer cancellations.
 - The notice can be missing on an unofficial calculation.
-- From the [last tuning round](../evaluation/results/2026-12-27-r03.md): columns left out of a ranking, one of two categories with almost the same name missed, a query that fails, and the incomplete months at the end of the data read as a drop.
+- From the [last tuning round](../evaluation/results/2026-12-27-r03.md): columns left out of a ranking, one of two categories with almost the same name missed, and a query that fails. In the tries before that round, the incomplete months at the end of the data read as a drop.
 - The same question can get another answer. Asked again by the benchmark of Databricks, 16 of the 18 numbers of the final test were right.
 - Agent mode had [12 of 20](../evaluation/results/2026-12-27-r05.md), for information only. No unofficial calculation opened with the notice.
 

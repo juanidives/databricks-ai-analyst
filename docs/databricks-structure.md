@@ -56,7 +56,7 @@ The same table of a finance project would be `prod_gold.finance.fct_orders`. The
 
 The example is `finance`. The catalogs already exist, so nothing there changes.
 
-1. **Name it.** One word, the same in every catalog. In the bundle it is one variable, `project`.
+1. **Name it.** One word, the same in every catalog. In its bundle, the variable `project` names the schemas of `dev` and `prod`. The landing layer writes it in two more places: the schema in [`landing.schema.yml`](../resources/landing.schema.yml) and `landing_path` in [`databricks.yml`](../databricks.yml).
 2. **Create its group** in Databricks, `business_finance`, with access to SQL only and nobody in it.
 3. **Add its lines** to [`catalogs.sql`](../src/platform/catalogs.sql): the entry of the group to `prod_semantic`, and `data_admin` as the owner of its schemas. Each part of the file says when it runs.
 4. **Build in `dev`,** always first, because `dev` owns the raw files of the project ([0015](decisions/0015-landing-owner.md)): files in `landing.finance.files`, then bronze, silver, gold and the KPIs. What is not a KPI, and a business user or an agent needs, is a view in the semantic layer.
