@@ -7,7 +7,7 @@ description: Checklist for gate G3 (Agent release) of the Databricks AI Analyst 
 
 Answer each item with the file that proves it. An item without proof is not passed. Items marked **B** are blockers.
 
-You cannot run SQL or Git, open Genie or watch a video. The project manager gives you, with the task: the draft of the gate record, the text and the label of the pull requests, their merge dates, the `git log -p` of `src/genie/`, `src/semantic/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json`, `src/platform/`, `src/access/` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, still images of the video, and the date and the verdict of the security audit. Without them, the items that need them are not passed.
+You cannot run SQL or Git, open Genie or watch a video. The project manager gives you, with the task: the draft of the gate record, the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, still images of the video, and the date and the verdict of the security audit. Without them, the items that need them are not passed.
 
 ## The agent and the conversations
 
@@ -47,7 +47,7 @@ You cannot run SQL or Git, open Genie or watch a video. The project manager give
 
 ## Closing
 
-25. **B** A security audit of both repositories ran after the last change in `scripts/`, `resources/`, `databricks.yml`, the workflows, `.claude/settings.json`, `src/platform/`, `src/access/`, `src/semantic/`, `tests/access/` and `evaluation/score.py`, with no critical finding. A short audit of the later changes counts. Each high finding is fixed, or the draft of the gate record says that Juani accepted it, without its details.
+25. **B** A security audit of both repositories ran after the last change in `src/`, `scripts/`, `resources/`, `databricks.yml`, the workflows, `.claude/settings.json`, `tests/access/` and `evaluation/score.py`, with no critical finding. A short audit of the later changes counts. Each high finding is fixed, or the draft of the gate record says that Juani accepted it, without its details.
 26. No file in the public repository holds the content of an audit report.
 27. Each piece of the project has a reason that a business reader would follow. List any piece more complex than what it gives the reader.
 28. The open questions of G3 in `docs/gates.md`, and what decision 0019 left open about category names, are answered or moved with a reason.

@@ -94,7 +94,7 @@ The final test asked single questions, and people have conversations. This step 
 - Check that each question of G3 has its answer in `docs/gates.md`.
 - Run the `security-auditor` on both repositories, and give it the list of apps in Databricks. Its report stays in `private/`. A critical finding stops the gate.
 - Write the draft of the gate record before the review: the known limits, what is not proven, who reviews the questions of the readers, where and from when (decision 0022), and what Juani confirmed, such as that he watched the video, accepted a finding, or that only the second login is in the group.
-- Give the `verifier` that draft and what it cannot see: the text and the label of the pull requests, their merge dates, the `git log -p` of `src/genie/`, `src/semantic/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, the still images of the video, and the date and the verdict of the audit.
+- Give the `verifier` that draft and what it cannot see: the text and the label of the pull requests, their merge dates, the `git log -p` of `src/`, `evaluation/`, `tests/`, `scripts/`, `resources/`, `databricks.yml`, `.claude/settings.json` and `.github/workflows/`, the log of the last run of each workflow, the list of apps in Databricks, the still images of the video, and the date and the verdict of the audit.
 - Follow "Stages" in `CLAUDE.md`: verifier with `check-release`, fixes, gate record, then Juani's decision.
 
 ## Rules
