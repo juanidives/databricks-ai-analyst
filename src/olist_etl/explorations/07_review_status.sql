@@ -1,10 +1,10 @@
 -- Effect of reviews from canceled and unavailable orders on the score, and ties for the latest review.
 WITH r AS (
   SELECT order_id, review_id, CAST(review_score AS INT) AS score, CAST(review_answer_timestamp AS TIMESTAMP) AS answered_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
+  FROM read_files('/Volumes/landing/olist/files/olist_order_reviews_dataset.csv', format => 'csv', header => true, multiLine => true, escape => '"')
 ),
 o AS (
-  SELECT order_id, order_status FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true)
+  SELECT order_id, order_status FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true)
 ),
 latest AS (
   SELECT * FROM r QUALIFY row_number() OVER (PARTITION BY order_id ORDER BY answered_at DESC, review_id) = 1

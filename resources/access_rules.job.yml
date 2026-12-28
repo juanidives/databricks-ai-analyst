@@ -9,7 +9,7 @@ resources:
           spark_python_task:
             python_file: ../src/access/create_access_rules.py
             parameters:
-              - ${var.catalog}.${var.access_schema}
+              - ${bundle.target}_access.${var.project}
       environments:
         - environment_key: default
           spec:

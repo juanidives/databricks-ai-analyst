@@ -1,0 +1,11 @@
+# The raw files are uploaded once and read by both targets, so only one target can own them (decisions 0015 and 0028).
+targets:
+  dev:
+    resources:
+      schemas:
+        landing:
+          catalog_name: landing
+          name: olist
+          comment: Raw files of Olist
+          lifecycle:
+            prevent_destroy: true

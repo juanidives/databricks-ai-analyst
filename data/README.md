@@ -22,7 +22,7 @@ The download also holds `olist_geolocation_dataset.csv`. The project does not us
 ## Load the files
 
 1. Download the zip from Kaggle and extract it into `data/`. Git ignores everything there except this file. Do not open the files in a spreadsheet program: saving them would change them.
-2. Create the schemas and the Volume:
+2. Create the schemas and the Volume. The catalogs come first, in step 2 of the [README](../README.md#-reproduce-it):
 
    ```bash
    databricks bundle validate -t dev --profile <profile>
@@ -31,14 +31,14 @@ The download also holds `olist_geolocation_dataset.csv`. The project does not us
 
    These commands also run `scripts/prebuild.py` on your machine, which needs [uv](https://docs.astral.sh/uv/).
 
-3. Upload the eight files, one command per file. `workspace` is the default catalog of Free Edition; use your own if it differs (bundle variable `catalog`):
+3. Upload the eight files, one command per file:
 
    ```bash
-   databricks fs cp data/olist_orders_dataset.csv dbfs:/Volumes/workspace/landing/olist/ --profile <profile>
+   databricks fs cp data/olist_orders_dataset.csv dbfs:/Volumes/landing/olist/files/ --profile <profile>
    ```
 
 4. Compare the sizes with the table above:
 
    ```bash
-   databricks fs ls dbfs:/Volumes/workspace/landing/olist --long --profile <profile>
+   databricks fs ls dbfs:/Volumes/landing/olist/files --long --profile <profile>
    ```

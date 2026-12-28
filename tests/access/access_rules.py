@@ -5,7 +5,7 @@ Run by the access_checks job, in dev only: it changes the access of the person w
 If it is killed halfway, run the access_rules job again to get the technical role back.
 The table it prints holds numbers only, never an e-mail or a customer code. A crash prints the error of Databricks,
 which can hold an e-mail or an address: never copy it into a file.
-Arguments: catalog, then the bronze, silver, gold, semantic and access schemas, then the ID of the Genie Agent.
+Arguments: the bronze, silver, gold, semantic and access schemas, each with its catalog, then the ID of the Genie Agent.
 """
 import json
 import sys
@@ -15,12 +15,12 @@ from decimal import Decimal
 from databricks.sdk import WorkspaceClient
 from pyspark.sql import SparkSession
 
-CATALOG, BRONZE, SILVER, GOLD, SEMANTIC, ACCESS, AGENT = sys.argv[1:8]
-if not ACCESS.startswith("dev_"):
+LAYERS = BRONZE, SILVER, GOLD, SEMANTIC, ACCESS = sys.argv[1:6]
+AGENT = sys.argv[6]
+if not all(layer.startswith("dev_") for layer in LAYERS):
     sys.exit("This test changes who sees what, so it only runs in dev")
 
 spark = SparkSession.builder.getOrCreate()
-spark.sql(f"USE CATALOG {CATALOG}")
 client = WorkspaceClient()
 FILTERED = ["fct_orders", "fct_order_items", "dim_customer", "dim_person"]
 MASKED = [("fct_orders", "customer_id"), ("dim_customer", "customer_id"),
@@ -52,6 +52,12 @@ def ask(question):
 
 def value(sql):
     return query(sql)[0][0]
+
+
+def described(layer, what):
+    """The tables or the columns of a layer, to use after FROM."""
+    catalog, schema = layer.split(".")
+    return f"(SELECT * FROM {catalog}.information_schema.{what} WHERE table_schema = '{schema}')"
 
 
 def check(name, expected, actual):
@@ -176,36 +182,37 @@ finally:
     set_access([(role, state or None) for role, state in before])
 
 check("access put back as it was", 1, int(my_access() == before))
-check("postal code, city or review text of a customer in silver and gold", 0, value(
-    f"SELECT count(*) FROM information_schema.columns WHERE table_schema IN ('{SILVER}', '{GOLD}') "
-    "AND (column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%')"))
+check("postal code, city or review text of a customer in silver and gold", 0, sum(value(
+    f"SELECT count(*) FROM {described(layer, 'columns')} "
+    "WHERE column_name IN ('customer_zip_code_prefix', 'customer_city') OR column_name LIKE 'review_comment%'")
+    for layer in (SILVER, GOLD)))
 
 # Databricks reads sample values with the permissions of the author and shares them with every reader.
 space = client.api_client.do("GET", f"/api/2.0/genie/spaces/{AGENT}", query={"include_serialized_space": "true"})
 sources = [source for kind in json.loads(space["serialized_space"])["data_sources"].values() for source in kind]
-views = {f"{CATALOG}.{SEMANTIC}.{view}" for view in KPIS}
+views = {f"{SEMANTIC}.{view}" for view in KPIS}
 check("data sources of the agent other than the metric views and the category names", 0, sum(
-    source["identifier"] not in views | {f"{CATALOG}.{GOLD}.dim_product"} for source in sources))
+    source["identifier"] not in views | {f"{GOLD}.dim_product"} for source in sources))
 columns = [column for source in sources if source["identifier"] in views for column in source.get("column_configs", [])]
 check("columns of the metric views looked at in the agent", value(
-    f"SELECT count(*) FROM information_schema.columns WHERE table_schema = '{SEMANTIC}'"), len(columns))
+    f"SELECT count(*) FROM {described(SEMANTIC, 'columns')}"), len(columns))
 check("sample values the agent shares from data filtered by state", 0, sum(
     any(column.get(option) for option in ("enable_format_assistance", "enable_entity_matching", "get_example_values", "build_value_dictionary"))
     for column in columns))
 
-# Dev is for the data team alone, gold and metric views included. The owner needs no permission, so any line is someone else.
+# Dev and the raw files are for the data team alone, and nobody else can even enter their catalogs (decision 0028).
+# The owner needs no permission, so any line is someone else.
 me = value("SELECT current_user()")
-objects = [f"CATALOG {CATALOG}", "VOLUME landing.olist"]
-for schema in ("landing", BRONZE, SILVER, GOLD, SEMANTIC, ACCESS):
-    objects.append(f"SCHEMA {schema}")
-    objects += [f"TABLE {schema}.{table}" for (table,) in
-                query(f"SELECT table_name FROM information_schema.tables WHERE table_schema = '{schema}'")]
+objects = ["CATALOG landing", "SCHEMA landing.olist", "VOLUME landing.olist.files"]
+for layer in LAYERS:
+    objects += [f"CATALOG {layer.split('.')[0]}", f"SCHEMA {layer}"]
+    objects += [f"TABLE {layer}.{table}" for (table,) in query(f"SELECT table_name FROM {described(layer, 'tables')}")]
 # With permission to run mask_code, anyone who knows an original code could find that person in gold.
 objects += [f"FUNCTION {ACCESS}.{name}" for name in ("can_see_state", "mask_code")]
 with ThreadPoolExecutor(8) as pool:
     grants = list(pool.map(lambda name: query(f"SHOW GRANTS ON {name}"), objects))
-check("permissions in dev given to anyone else", 0, sum(
-    row[0] != me and row[1] != "USE CATALOG" for rows in grants for row in rows))
+check("permissions in dev and landing given to anyone else", 0, sum(
+    row[0] != me for rows in grants for row in rows))
 
 people = client.api_client.do("GET", f"/api/2.0/permissions/genie/{AGENT}")["access_control_list"]
 check("permissions on the agent given to anyone else than its owner and the administrators", 0, sum(

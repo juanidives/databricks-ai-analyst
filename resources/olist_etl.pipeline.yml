@@ -2,8 +2,8 @@ resources:
   pipelines:
     olist_etl:
       name: olist_etl_${bundle.target}
-      catalog: ${var.catalog}
-      schema: ${var.bronze_schema}
+      catalog: ${bundle.target}_bronze
+      schema: ${var.project}
       serverless: true
       continuous: false
       root_path: ../src/olist_etl
@@ -11,8 +11,8 @@ resources:
         - glob:
             include: ../src/olist_etl/transformations/**
       configuration:
-        landing_path: /Volumes/${var.catalog}/landing/olist
-        bronze_schema: ${var.bronze_schema}
-        silver_schema: ${var.silver_schema}
-        gold_schema: ${var.gold_schema}
-        access_schema: ${var.access_schema}
+        landing_path: ${var.landing_path}
+        bronze_schema: ${bundle.target}_bronze.${var.project}
+        silver_schema: ${bundle.target}_silver.${var.project}
+        gold_schema: ${bundle.target}_gold.${var.project}
+        access_schema: ${bundle.target}_access.${var.project}

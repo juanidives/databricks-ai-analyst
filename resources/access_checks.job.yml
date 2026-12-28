@@ -12,12 +12,11 @@ targets:
               spark_python_task:
                 python_file: ../tests/access/access_rules.py
                 parameters:
-                  - ${var.catalog}
-                  - ${var.bronze_schema}
-                  - ${var.silver_schema}
-                  - ${var.gold_schema}
-                  - ${var.semantic_schema}
-                  - ${var.access_schema}
+                  - ${bundle.target}_bronze.${var.project}
+                  - ${bundle.target}_silver.${var.project}
+                  - ${bundle.target}_gold.${var.project}
+                  - ${bundle.target}_semantic.${var.project}
+                  - ${bundle.target}_access.${var.project}
                   - ${resources.genie_spaces.sales_analyst.id}
           environments:
             - environment_key: default

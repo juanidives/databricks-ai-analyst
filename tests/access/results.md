@@ -149,3 +149,27 @@ By default, Databricks lets every user of the workspace create tables, materiali
 | The second login creates a table | refused, for lack of the permission |
 | The second login creates a volume | refused, for lack of the permission |
 | The second login creates a materialized view | refused earlier: this user has no access to the tool that builds it. The proof is the list of permissions |
+
+## After the move to one catalog per environment and layer
+
+The tables moved from `workspace.dev_gold` to `dev_gold.olist`, and so did the other layers ([decision 0028](../../docs/decisions/0028-one-catalog-per-layer.md)). The access list and the mask key were copied, not created again.
+
+- Date: December 2026
+- Commit: `e3af61b`, deployed to `dev`
+- Command: `databricks bundle run access_checks -t dev --profile <profile>`
+- Result: 93 of 93 checks match
+
+| Compared with the old schemas, before they are deleted | Result |
+| --- | --- |
+| Masked customer codes that stay the same, worked out with the key of each schema | 99,441 of 99,441 |
+| People in the access list with another role or state | 0 |
+| Permissions to enter the catalogs of `dev`, `landing` and `sandbox`, for anyone but the owner | none |
+| Permissions on their schemas, for anyone but the owner | none, apart from the one that Databricks gives everyone on `information_schema`, which needs the entry to the catalog |
+
+The check on permissions is stricter than before: it also covers the catalog `landing`, and it no longer accepts that every user can enter a catalog of `dev`.
+
+| With the second login, a business user | Result |
+| --- | --- |
+| Reads `dev_gold.olist.dim_product`, which has no customer data | refused: no permission to enter the catalog `dev_gold` |
+| Lists the catalogs | No catalog of `dev`, and neither `landing` nor `sandbox`, is in the list |
+| Reads the same table in `prod`, not moved yet | 32,951 products |

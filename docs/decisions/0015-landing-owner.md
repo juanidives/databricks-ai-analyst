@@ -4,6 +4,8 @@
 
 Decided in December 2026. Juani approves by merging (decision 0003).
 
+Changed by decision 0028 in December 2026: the files live in a catalog of their own, `landing`, in the Volume `files` of the schema `olist`. The target `dev` still owns the schema and the Volume.
+
 ## Context
 
 Dev and prod read the same raw files, uploaded once. In a bundle, each target manages its own resources, and two targets cannot own the same schema or Volume.

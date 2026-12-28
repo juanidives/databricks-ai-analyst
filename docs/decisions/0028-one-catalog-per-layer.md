@@ -1,0 +1,47 @@
+# 0028 — One catalog per environment and layer
+
+## Status
+
+Decided by Juani, December 2026. Changes where the raw files live (decision 0015) and how a business user enters the data (decision 0017). The KPI rules, the questions and their answer keys stay the same.
+
+A first version, with one catalog per environment, was built in `dev`. Juani changed it before the merge, after comparing the two side by side.
+
+## Context
+
+Every table lived in `workspace`, the default catalog of Free Edition, with the environment as a prefix of the schema: `dev_gold`, `prd_gold`. Three things did not scale:
+
+- Only a prefix separated `dev` from production, and a business user had permission to enter the catalog that also holds `dev`.
+- No schema named its project. A second project with a table `customers` would collide with the one of Olist.
+- Production had two names: `prod` in the jobs, the pipeline and the agent, and `prd` in the schemas.
+
+Unity Catalog has three levels, catalog, schema and table, and no folders inside a schema. Environment, layer, project and table are four, so two of them share a name. The options:
+
+| Option | Example | For | Against |
+| --- | --- | --- | --- |
+| Catalog per environment, schema per project and layer | `dev.olist_gold.fct_orders` | The [pattern of Databricks for small organizations](https://docs.databricks.com/aws/en/getting-started/starter-journey/data-governance-strategy/small-organizations). Between `dev` and `prod` only the catalog changes | The project is a prefix, not a level. Business users enter the catalog that also holds bronze and silver |
+| Catalog per environment and layer, schema per project | `dev_gold.olist.fct_orders` | A Databricks employee [supports it](https://community.databricks.com/t5/administration-architecture/unity-catalog-design-in-single-workspace-dev-prod-catalogs-and/td-p/143250) for a single workspace | Ten catalogs instead of two, with the KPIs and the access list. The number stays the same when projects are added |
+| Catalog per project and environment | `olist_dev.gold.fct_orders` | Each project is closed in itself | [Advised against](https://community.databricks.com/t5/technical-blog/how-to-structure-unity-catalog-like-a-pro-real-world-hierarchy/ba-p/120125): the catalogs multiply |
+
+## Decision
+
+- Each catalog is one environment and one layer: `dev_bronze`, `dev_silver`, `dev_gold`, `dev_semantic`, `dev_access`, and the same five with `prod`.
+- Each project is one schema, with the same name in every catalog: `prod_gold.olist.fct_orders`. A new project adds its schema and touches no other.
+- The raw files live once, in the catalog `landing`, with one schema per project. Both environments only read them, so production never depends on `dev`.
+- `sandbox` holds courses and trials. Nothing in `dev` or `prod` reads from it. It is created by hand and is not part of the project.
+- The group `data_admin` owns the catalogs and schemas, not a person. Business users can enter `prod_gold` and `prod_semantic` only.
+- Permissions to read are given per project, on the schema, and never on a whole catalog.
+- One word for production everywhere: `prod`.
+
+## Consequences
+
+- Free Edition has a single workspace, so permissions separate the environments. A company would also use one workspace for each.
+- The metric views keep their own catalog. The pattern of Databricks puts them in gold; here a reader tells an official KPI from a table for free analysis by its catalog (decision 0017).
+- A permission on a whole catalog would open the next project to the same readers, whatever it holds. That is why the permissions stay on the schema.
+- The catalogs belong to no project. `src/platform/catalogs.sql` creates them, sets their owner and lets the business users enter two of them. It runs by hand, because in Free Edition a bundle cannot create a catalog: tried in December 2026, the API asks for a storage address and SQL does not. Two parts go before the first deploy, and one after the first deploy to each target, to give its schemas to `data_admin`. Inside `landing`, the target `dev` owns the schema and the Volume of Olist, because two targets cannot own the same resource (decision 0015).
+- The group `data_admin` is created by hand, like the group of the business users. An owner can do everything, also delete production and read the original customer codes. When the team grows, the people who only work with the data get another group, `data_ai`.
+- The filter and the mask live in `prod_access`, which business users cannot enter. Databricks applied them without a permission on their schema when everything shared one catalog ([access results](../../tests/access/results.md#a-second-login-in-prod)). With separate catalogs this is not tested yet: the second login runs its checks again after `prod` moves, before anyone else joins the group and before the old schemas are deleted.
+- `access_checks` runs only on the catalogs of `dev`. It also checks that nobody else can enter them, or `landing`.
+- The agent reads tables with other names and the same content. The published score belongs to the version before this change, and the next final test measures the new one.
+- A deploy over the old names deletes the old schemas before the new ones hold any data. In each target, the old schemas, the Volume and the pipeline are taken out of the bundle first (`databricks bundle deployment unbind`), and `databricks bundle plan` shows no deletion before the deploy. The old pipeline also gets another name, because Databricks refuses two with the same one. They are deleted by hand at the end, together with the catalog `dev` of the first version, when every check matches and with Juani's go.
+- The access list and the mask key are copied from the old schema before the first pipeline update. With a new key every masked code would change (decision 0017).
+- This change also writes in `scripts/prebuild.py`, `evaluation/score.py` and `tests/access/access_rules.py`, because they build the names of the tables.

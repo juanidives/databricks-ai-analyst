@@ -1,6 +1,6 @@
 resources:
   schemas:
     bronze:
-      catalog_name: ${var.catalog}
-      name: ${var.bronze_schema}
+      catalog_name: ${bundle.target}_bronze
+      name: ${var.project}
       comment: Faithful copy of the Olist CSV files

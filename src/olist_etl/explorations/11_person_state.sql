@@ -1,8 +1,8 @@
 -- How many people have sales in more than one state, and whether another rule than the latest sale would settle their state (decision 0016).
 WITH sales AS (
   SELECT c.customer_unique_id, c.customer_state, o.order_id, CAST(o.order_purchase_timestamp AS TIMESTAMP) AS purchased_at
-  FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true, inferSchema => false) AS o
-  JOIN read_files('/Volumes/workspace/landing/olist/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false) AS c ON c.customer_id = o.customer_id
+  FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true, inferSchema => false) AS o
+  JOIN read_files('/Volumes/landing/olist/files/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false) AS c ON c.customer_id = o.customer_id
   WHERE o.order_status NOT IN ('canceled', 'unavailable')
 ),
 by_state AS (

@@ -2,12 +2,12 @@
 -- A pair is a sale and the previous sale of the same person.
 WITH payments AS (
   SELECT order_id, array_join(array_sort(collect_set(payment_type)), ', ') AS payment_types
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_payments_dataset.csv', format => 'csv', header => true, inferSchema => false)
+  FROM read_files('/Volumes/landing/olist/files/olist_order_payments_dataset.csv', format => 'csv', header => true, inferSchema => false)
   GROUP BY order_id
 ),
 items AS (
   SELECT order_id, collect_set(seller_id) AS sellers, collect_set(product_id) AS products
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_items_dataset.csv', format => 'csv', header => true, inferSchema => false)
+  FROM read_files('/Volumes/landing/olist/files/olist_order_items_dataset.csv', format => 'csv', header => true, inferSchema => false)
   GROUP BY order_id
 ),
 sales AS (
@@ -19,8 +19,8 @@ sales AS (
     p.payment_types,
     i.sellers,
     i.products
-  FROM read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true, inferSchema => false) AS o
-  JOIN read_files('/Volumes/workspace/landing/olist/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false) AS c ON c.customer_id = o.customer_id
+  FROM read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true, inferSchema => false) AS o
+  JOIN read_files('/Volumes/landing/olist/files/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false) AS c ON c.customer_id = o.customer_id
   LEFT JOIN payments AS p ON p.order_id = o.order_id
   LEFT JOIN items AS i ON i.order_id = o.order_id
   WHERE o.order_status NOT IN ('canceled', 'unavailable')

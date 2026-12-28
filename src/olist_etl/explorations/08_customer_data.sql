@@ -1,6 +1,6 @@
 -- How easily the customer fields point to one person, and how many orders cross states (decision 0017).
 WITH customers AS (
-  SELECT * FROM read_files('/Volumes/workspace/landing/olist/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false)
+  SELECT * FROM read_files('/Volumes/landing/olist/files/olist_customers_dataset.csv', format => 'csv', header => true, inferSchema => false)
 ),
 prefixes AS (
   SELECT count(DISTINCT customer_unique_id) AS people FROM customers GROUP BY customer_zip_code_prefix
@@ -10,9 +10,9 @@ cities AS (
 ),
 item_orders AS (
   SELECT i.order_id, max(CASE WHEN s.seller_state <> c.customer_state THEN 1 ELSE 0 END) AS crosses
-  FROM read_files('/Volumes/workspace/landing/olist/olist_order_items_dataset.csv', format => 'csv', header => true) AS i
-  JOIN read_files('/Volumes/workspace/landing/olist/olist_sellers_dataset.csv', format => 'csv', header => true) AS s ON s.seller_id = i.seller_id
-  JOIN read_files('/Volumes/workspace/landing/olist/olist_orders_dataset.csv', format => 'csv', header => true) AS o ON o.order_id = i.order_id
+  FROM read_files('/Volumes/landing/olist/files/olist_order_items_dataset.csv', format => 'csv', header => true) AS i
+  JOIN read_files('/Volumes/landing/olist/files/olist_sellers_dataset.csv', format => 'csv', header => true) AS s ON s.seller_id = i.seller_id
+  JOIN read_files('/Volumes/landing/olist/files/olist_orders_dataset.csv', format => 'csv', header => true) AS o ON o.order_id = i.order_id
   JOIN customers AS c ON c.customer_id = o.customer_id
   GROUP BY i.order_id
 )
