@@ -205,7 +205,7 @@ def ask_all():
     with ThreadPoolExecutor(10) as pool:
         for code, status in pool.map(attempt, items.items()):
             print(code, status, flush=True)
-    check_role(args.role, "The role changed while asking, so these answers do not count: start again in a new folder.")
+    check_role(args.role, "The role changed while asking. Ask nothing again: Juani decides which answers do not count.")
     print(f"Asked as: {args.role}. Readers of this round: {', '.join(readers)}.")
 
 
