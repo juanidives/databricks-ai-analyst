@@ -1,6 +1,6 @@
 ---
 name: stage-agent
-description: Runs stage 3 (Agent release) of the Databricks AI Analyst project, from the five conversations with the agent to the version in prod that business users can ask in Genie, published with its README and demo. Use for any work on the conversations, the prod target, the permissions of the business users, the second login, the GitHub checks, the README or the demo video before gate G3.
+description: Runs stage 3 (Agent release) of the Databricks AI Analyst project, from the five conversations with the agent to the version in prod that business users can ask in Genie, published with its README and demo. Use for any work on the conversations, the prod target, the permissions of the business users, the second login, the GitHub checks, the README or the demo before gate G3.
 ---
 
 # Stage 3: Agent release
