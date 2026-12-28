@@ -94,7 +94,7 @@ Not run yet.
 6. What the readers are told. The data team recommends and does not control (decision 0009). How does a reader learn what it recommends? **Answered: each person gets this message when they enter the group:**
    - Ask in Chat mode. It was right more often in our tests.
    - If the text and the table disagree, trust the table.
-   - The agent makes more mistakes when it compares. Before you decide something important with a comparison, ask the data team to check it.
+   - Before you decide something important with a comparison, ask the data team to check it.
    - The data team can read your questions.
 7. The schema `default`. Databricks lets every user of the workspace create tables there, so a business user could save a copy of what they already see. Is that permission taken out? **Answered: yes. In December 2026 the permission to create tables, materialized views and volumes there was taken from every user ([access results](../tests/access/results.md#the-schema-default)).**
 
